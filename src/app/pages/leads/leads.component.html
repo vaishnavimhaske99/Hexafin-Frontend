@@ -590,20 +590,48 @@
             </td>
 
             <!-- ACTION -->
-            <td>
+<!-- ACTION -->
+<td class="action-cell">
 
-              <button
-                class="btn btn-outline btn-sm"
-                (click)="
-                  $event.stopPropagation();
-                  openLeadProfile(lead.id)
-                ">
+  <div class="action-buttons">
 
-                View
+    <!-- VIEW -->
+    <button
+      type="button"
+      class="action-icon view-action"
+      title="View Enquiry"
+      (click)="$event.stopPropagation(); openLeadProfile(lead.id)">
 
-              </button>
+      <i class="bi bi-eye-fill"></i>
 
-            </td>
+    </button>
+
+    <!-- EDIT -->
+    <button
+      type="button"
+      class="action-icon edit-action"
+      title="Edit Enquiry"
+      (click)="$event.stopPropagation(); editLead(lead.id)">
+
+      <i class="bi bi-pencil-square"></i>
+
+    </button>
+
+    <!-- DELETE -->
+    <button
+      *ngIf="userRole === 'ADMIN'"
+      type="button"
+      class="action-icon delete-action"
+      title="Delete Enquiry"
+      (click)="$event.stopPropagation(); deleteLead(lead.id)">
+
+      <i class="bi bi-trash-fill"></i>
+
+    </button>
+
+  </div>
+
+</td>
 
           </tr>
 
@@ -680,5 +708,71 @@
     </section>
 
   </ng-container>
+<!-- DELETE CONFIRMATION MODAL -->
+<div
+  class="delete-modal-overlay"
+  *ngIf="showDeleteModal"
+  (click)="cancelDelete()">
 
+  <div
+    class="delete-modal"
+    (click)="$event.stopPropagation()">
+
+    <!-- CLOSE BUTTON -->
+    <button
+      type="button"
+      class="delete-modal-close"
+      [disabled]="isDeleting"
+      (click)="cancelDelete()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+
+    <!-- ICON -->
+    <div class="delete-modal-icon">
+      <i class="bi bi-trash3-fill"></i>
+    </div>
+
+    <!-- CONTENT -->
+    <h3>Delete Enquiry?</h3>
+
+    <p class="delete-modal-description">
+      Are you sure you want to delete this enquiry?
+      This action cannot be undone.
+    </p>
+
+    <div class="delete-modal-info">
+      <span>ENQUIRY ID</span>
+      <strong>#{{ selectedDeleteLeadId }}</strong>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="delete-modal-actions">
+
+      <button
+        type="button"
+        class="delete-cancel-btn"
+        [disabled]="isDeleting"
+        (click)="cancelDelete()">
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="delete-confirm-btn"
+        [disabled]="isDeleting"
+        (click)="confirmDelete()">
+
+        <i
+          class="bi"
+          [ngClass]="isDeleting ? 'bi-arrow-repeat' : 'bi-trash3'">
+        </i>
+
+        {{ isDeleting ? 'Deleting...' : 'Delete Enquiry' }}
+
+      </button>
+
+    </div>
+
+  </div>
+</div>
 </div>

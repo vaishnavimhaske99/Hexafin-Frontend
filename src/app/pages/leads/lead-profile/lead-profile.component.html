@@ -122,33 +122,284 @@
         </nav>
 
         <!-- ==================== 1. OVERVIEW TAB ==================== -->
-        <section class="content-card" *ngIf="activeTab === 'overview'">
-          <div class="section-heading">
-            <h2>Lead Overview</h2>
-          </div>
-          <div class="info-grid">
-            <div class="info-item">
-              <label>Loan Product</label>
-              <p>{{ lead.product || '—' }}</p>
-            </div>
-            <div class="info-item">
-              <label>Source</label>
-              <p>{{ lead.source || '—' }}</p>
-            </div>
-            <div class="info-item">
-              <label>City</label>
-              <p>{{ lead.city || '—' }}</p>
-            </div>
-            <div class="info-item">
-              <label>Status</label>
-              <p>{{ (lead.status || '').replace('_', ' ') }}</p>
-            </div>
-          </div>
-          <div class="description-section">
-            <label>Description</label>
-            <p>{{ lead.description || 'No description added.' }}</p>
-          </div>
-        </section>
+        
+<!-- ==================== 1. OVERVIEW TAB ==================== -->
+<section class="content-card" *ngIf="activeTab === 'overview'">
+
+  <!-- SECTION HEADER -->
+  <div class="section-heading edit-section-heading">
+    <div>
+      <h2>Lead Overview</h2>
+      <p *ngIf="!isEditMode">View and manage lead information.</p>
+      <p *ngIf="isEditMode">Update the lead details below.</p>
+    </div>
+
+    <button
+      *ngIf="!isEditMode"
+      type="button"
+      class="btn btn-primary"
+      (click)="startEdit()">
+      ✏️ Edit Details
+    </button>
+  </div>
+
+  <!-- SUCCESS MESSAGE -->
+  <div class="edit-success-message" *ngIf="editSuccessMessage">
+    ✅ {{ editSuccessMessage }}
+  </div>
+
+  <!-- ERROR MESSAGE -->
+  <div class="edit-error-message" *ngIf="editErrorMessage">
+    ⚠️ {{ editErrorMessage }}
+  </div>
+
+  <!-- ==================== EDIT FORM ==================== -->
+  <ng-container *ngIf="isEditMode">
+
+    <div class="form-grid lead-edit-grid">
+
+      <div class="form-group">
+        <label>First Name <span class="required">*</span></label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="editForm.firstName"
+          placeholder="Enter first name">
+      </div>
+
+      <div class="form-group">
+        <label>Last Name</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="editForm.lastName"
+          placeholder="Enter last name">
+      </div>
+
+      <div class="form-group">
+        <label>Company Name</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="editForm.companyName"
+          placeholder="Enter company name">
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input
+          type="email"
+          class="form-control"
+          [(ngModel)]="editForm.email"
+          placeholder="Enter email">
+      </div>
+
+      <div class="form-group">
+        <label>Phone <span class="required">*</span></label>
+        <input
+          type="tel"
+          class="form-control"
+          [(ngModel)]="editForm.phone"
+          placeholder="Enter phone number">
+      </div>
+
+      <div class="form-group">
+        <label>Loan Product</label>
+        <select
+          class="form-control"
+          [(ngModel)]="editForm.product">
+          <option [ngValue]="null">Select Loan Product</option>
+          <option value="HOME_LOAN">Home Loan</option>
+          <option value="PERSONAL_LOAN">Personal Loan</option>
+          <option value="BUSINESS_LOAN">Business Loan</option>
+          <option value="LOAN_AGAINST_PROPERTY">Loan Against Property</option>
+          <option value="CAR_LOAN">Car Loan</option>
+          <option value="LOAN_AGAINST_SECURITIES">Loan Against Securities</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Source</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="editForm.source"
+          placeholder="Enter lead source">
+      </div>
+
+      <div class="form-group">
+        <label>Address Line 1</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="editForm.addressLine1"
+          placeholder="Enter address">
+      </div>
+
+      <div class="form-group">
+        <label>Address Line 2</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="editForm.addressLine2"
+          placeholder="Enter additional address">
+      </div>
+
+      <div class="form-group">
+        <label>City</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="editForm.city"
+          placeholder="Enter city">
+      </div>
+
+      <div class="form-group">
+        <label>State</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="editForm.state"
+          placeholder="Enter state">
+      </div>
+
+      <div class="form-group">
+        <label>Country</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="editForm.country"
+          placeholder="Enter country">
+      </div>
+
+      <div class="form-group">
+        <label>Pincode</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="editForm.pincode"
+          placeholder="Enter pincode">
+      </div>
+
+      <div class="form-group span-2">
+        <label>Description</label>
+        <textarea
+          class="form-control"
+          rows="4"
+          [(ngModel)]="editForm.description"
+          placeholder="Enter lead description">
+        </textarea>
+      </div>
+
+    </div>
+
+    <!-- FORM ACTIONS -->
+    <div class="lead-edit-actions">
+      <button
+        type="button"
+        class="btn btn-outline"
+        (click)="cancelEdit()"
+        [disabled]="isSavingLead">
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="saveLeadChanges()"
+        [disabled]="isSavingLead || !editForm.firstName.trim() || !editForm.phone.trim()">
+        {{ isSavingLead ? '⏳ Saving...' : '💾 Save Changes' }}
+      </button>
+    </div>
+
+  </ng-container>
+
+  <!-- ==================== VIEW MODE ==================== -->
+  <ng-container *ngIf="!isEditMode">
+
+    <div class="info-grid">
+
+      <div class="info-item">
+        <label>First Name</label>
+        <p>{{ lead.firstName || '—' }}</p>
+      </div>
+
+      <div class="info-item">
+        <label>Last Name</label>
+        <p>{{ lead.lastName || '—' }}</p>
+      </div>
+
+      <div class="info-item">
+        <label>Company Name</label>
+        <p>{{ lead.companyName || '—' }}</p>
+      </div>
+
+      <div class="info-item">
+        <label>Email</label>
+        <p>{{ lead.email || '—' }}</p>
+      </div>
+
+      <div class="info-item">
+        <label>Phone</label>
+        <p>{{ lead.phone || '—' }}</p>
+      </div>
+
+      <div class="info-item">
+        <label>Loan Product</label>
+        <p>{{ lead.product || '—' }}</p>
+      </div>
+
+      <div class="info-item">
+        <label>Source</label>
+        <p>{{ lead.source || '—' }}</p>
+      </div>
+
+      <div class="info-item">
+        <label>Address</label>
+        <p>{{ lead.addressLine1 || '—' }}</p>
+      </div>
+
+      <div class="info-item">
+        <label>Address Line 2</label>
+        <p>{{ lead.addressLine2 || '—' }}</p>
+      </div>
+
+      <div class="info-item">
+        <label>City</label>
+        <p>{{ lead.city || '—' }}</p>
+      </div>
+
+      <div class="info-item">
+        <label>State</label>
+        <p>{{ lead.state || '—' }}</p>
+      </div>
+
+      <div class="info-item">
+        <label>Country</label>
+        <p>{{ lead.country || '—' }}</p>
+      </div>
+
+      <div class="info-item">
+        <label>Pincode</label>
+        <p>{{ lead.pincode || '—' }}</p>
+      </div>
+
+      <div class="info-item">
+        <label>Status</label>
+        <p>{{ (lead.status || '').replace('_', ' ') }}</p>
+      </div>
+
+    </div>
+
+    <div class="description-section">
+      <label>Description</label>
+      <p>{{ lead.description || 'No description added.' }}</p>
+    </div>
+
+  </ng-container>
+
+</section>
+
 
         <!-- ==================== 2. STATUS HISTORY TAB ==================== -->
         <section class="content-card" *ngIf="activeTab === 'status-history'">

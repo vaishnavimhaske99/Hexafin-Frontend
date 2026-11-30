@@ -1,7 +1,7 @@
 
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -17,6 +17,8 @@ interface SalesUser {
     roleName?: string;
   };
   roleName?: string;
+  reportsToId?: number;
+  reportsToName?: string;
 }
 
 @Component({
@@ -29,42 +31,82 @@ interface SalesUser {
 export class SalesUsersComponent implements OnInit {
 
   salesUsers: SalesUser[] = [];
+
   isLoading = false;
   errorMessage = '';
+  successMessage = '';
+
   searchText = '';
   selectedStatus = 'ALL';
-private readonly usersUrl = 'https://api.hexafin.cloud/api/users';
 
-  constructor(private http: HttpClient,
-     private router: Router
+  // Modal state
+  showUserModal = false;
+  showDeleteModal = false;
+
+  isEditMode = false;
+  isSaving = false;
+  isDeleting = false;
+  actionLoadingId: number | null = null;
+
+  selectedUser: SalesUser | null = null;
+
+  // User form
+  userForm = {
+    firstName: '',
+    lastName: '',
+    email: '',
+    mobile: '',
+    password: '',
+    role: 'SALES'
+  };
+
+  deleteUserId: number | null = null;
+
+  private readonly usersUrl =
+    'https://api.hexafin.cloud/api/users';
+
+  constructor(
+    private http: HttpClient,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
     this.loadSalesUsers();
   }
 
- 
-loadSalesUsers(): void {
-  this.isLoading = true;
-  this.errorMessage = '';
+  // =====================================
+  // LOAD USERS
+  // =====================================
+  loadSalesUsers(): void {
 
-  this.http.get<SalesUser[]>(this.usersUrl).subscribe({
-    next: (users) => {
-      // Display ALL users, regardless of role
-      this.salesUsers = users || [];
-      this.isLoading = false;
-    },
-    error: (error) => {
-      console.error('Users API error:', error);
-      this.salesUsers = [];
-      this.errorMessage =
-        'Users load झाले नाहीत. Users API तपासा.';
-      this.isLoading = false;
-    }
-  });
-}
+    this.isLoading = true;
+    this.errorMessage = '';
 
+    this.http.get<SalesUser[]>(this.usersUrl).subscribe({
+
+      next: (users) => {
+        this.salesUsers = users || [];
+        this.isLoading = false;
+      },
+
+      error: (error) => {
+        console.error('Users API error:', error);
+
+        this.salesUsers = [];
+
+        this.errorMessage =
+          'Users load झाले नाहीत. कृपया पुन्हा प्रयत्न करा.';
+
+        this.isLoading = false;
+      }
+    });
+  }
+
+  // =====================================
+  // GET ROLE NAME
+  // =====================================
   getRoleName(user: SalesUser): string {
+
     const role = user.role;
 
     const name =
@@ -78,27 +120,386 @@ loadSalesUsers(): void {
     return name.toUpperCase();
   }
 
-openSalesUserDashboard(userId: number): void {
-  this.router.navigate(['/users', userId, 'profile']);
-}
+  // =====================================
+  // OPEN USER PROFILE
+  // =====================================
+  openSalesUserDashboard(userId: number): void {
+    this.router.navigate(['/users', userId, 'profile']);
+  }
 
+  // =====================================
+  // ADD USER MODAL
+  // =====================================
+  openAddUserModal(): void {
+
+    this.isEditMode = false;
+    this.selectedUser = null;
+
+    this.userForm = {
+      firstName: '',
+      lastName: '',
+      email: '',
+      mobile: '',
+      password: '',
+      role: 'SALES'
+    };
+
+    this.showUserModal = true;
+    this.successMessage = '';
+    this.errorMessage = '';
+  }
+
+  // =====================================
+  // EDIT USER MODAL
+  // =====================================
+  openEditUserModal(user: SalesUser, event?: Event): void {
+
+    event?.stopPropagation();
+
+    this.isEditMode = true;
+    this.selectedUser = user;
+
+    this.userForm = {
+      firstName: user.firstName || '',
+      lastName: user.lastName || '',
+      email: user.email || '',
+      mobile: user.mobile || '',
+      password: '',
+      role: this.getRoleName(user) || 'SALES'
+    };
+
+    this.showUserModal = true;
+    this.successMessage = '';
+    this.errorMessage = '';
+  }
+
+  // =====================================
+  // CLOSE USER MODAL
+  // =====================================
+  closeUserModal(): void {
+    if (this.isSaving) return;
+
+    this.showUserModal = false;
+    this.selectedUser = null;
+  }
+
+  // =====================================
+  // SAVE USER
+  // =====================================
+  saveUser(): void {
+
+    if (this.isSaving) return;
+
+    if (
+      !this.userForm.firstName.trim() ||
+      !this.userForm.email.trim() ||
+      !this.userForm.role
+    ) {
+      this.errorMessage =
+        'First Name, Email आणि Role आवश्यक आहेत.';
+      return;
+    }
+
+    if (!this.isEditMode && this.userForm.password.length < 8) {
+      this.errorMessage =
+        'Password कमीत कमी 8 characters चा असावा.';
+      return;
+    }
+
+    this.isSaving = true;
+    this.errorMessage = '';
+
+    const payload: any = {
+      firstName: this.userForm.firstName.trim(),
+      lastName: this.userForm.lastName.trim(),
+      email: this.userForm.email.trim(),
+      mobile: this.userForm.mobile.trim(),
+      role: this.userForm.role
+    };
+
+    let request;
+
+    if (this.isEditMode && this.selectedUser) {
+
+      request = this.http.put(
+        `${this.usersUrl}/${this.selectedUser.id}`,
+        payload
+      );
+
+    } else {
+
+      payload.password = this.userForm.password;
+
+      request = this.http.post(
+        this.usersUrl,
+        payload
+      );
+    }
+
+    request.subscribe({
+
+      next: () => {
+
+        this.isSaving = false;
+        this.showUserModal = false;
+
+        this.successMessage = this.isEditMode
+          ? 'User details updated successfully.'
+          : 'New user created successfully.';
+
+        this.loadSalesUsers();
+      },
+
+      error: (error) => {
+
+        console.error('Save user error:', error);
+
+        this.isSaving = false;
+
+        this.errorMessage =
+          error.error?.message ||
+          error.error?.error ||
+          'User save करताना error आला.';
+      }
+    });
+  }
+
+  // =====================================
+  // CHANGE USER ROLE
+  // =====================================
+  changeUserRole(user: SalesUser, event: Event): void {
+
+    event.stopPropagation();
+
+    const newRole =
+      this.getRoleName(user);
+
+    const role = window.prompt(
+      'Enter new role: ADMIN, MANAGER, TEAM_LEAD or SALES',
+      newRole
+    );
+
+    if (!role) return;
+
+    const allowedRoles = [
+      'ADMIN',
+      'MANAGER',
+      'TEAM_LEAD',
+      'SALES'
+    ];
+
+    const selectedRole = role.trim().toUpperCase();
+
+    if (!allowedRoles.includes(selectedRole)) {
+      window.alert('Invalid role selected.');
+      return;
+    }
+
+    if (selectedRole === newRole) return;
+
+    this.actionLoadingId = user.id;
+
+    const params = new HttpParams()
+      .set('role', selectedRole);
+
+    this.http.put(
+      `${this.usersUrl}/${user.id}/role`,
+      {},
+      { params }
+    ).subscribe({
+
+      next: () => {
+        this.actionLoadingId = null;
+        this.successMessage = 'User role updated successfully.';
+        this.loadSalesUsers();
+      },
+
+      error: (error) => {
+        this.actionLoadingId = null;
+
+        window.alert(
+          error.error?.message ||
+          error.error?.error ||
+          'Role update failed.'
+        );
+      }
+    });
+  }
+
+  // =====================================
+  // ACTIVATE / DEACTIVATE USER
+  // =====================================
+  toggleUserStatus(user: SalesUser, event: Event): void {
+
+    event.stopPropagation();
+
+    const isActive =
+      (user.status || '').toUpperCase() === 'ACTIVE';
+
+    const action = isActive
+      ? 'deactivate'
+      : 'reactivate';
+
+    const message = isActive
+      ? `Are you sure you want to deactivate ${user.firstName}?`
+      : `Are you sure you want to activate ${user.firstName}?`;
+
+    if (!window.confirm(message)) return;
+
+    this.actionLoadingId = user.id;
+
+    let request;
+
+    if (isActive) {
+
+      const reason = window.prompt(
+        'Enter deactivation reason:',
+        'Deactivated by ADMIN'
+      );
+
+      if (reason === null) {
+        this.actionLoadingId = null;
+        return;
+      }
+
+      const params = new HttpParams()
+        .set('reason', reason);
+
+      request = this.http.put(
+        `${this.usersUrl}/${user.id}/deactivate`,
+        {},
+        { params }
+      );
+
+    } else {
+
+      request = this.http.put(
+        `${this.usersUrl}/${user.id}/reactivate`,
+        {}
+      );
+    }
+
+    request.subscribe({
+
+      next: () => {
+        this.actionLoadingId = null;
+
+        this.successMessage = isActive
+          ? 'User deactivated successfully.'
+          : 'User activated successfully.';
+
+        this.loadSalesUsers();
+      },
+
+      error: (error) => {
+        this.actionLoadingId = null;
+
+        window.alert(
+          error.error?.message ||
+          error.error?.error ||
+          `Unable to ${action} user.`
+        );
+      }
+    });
+  }
+
+  // =====================================
+  // OPEN DELETE CONFIRMATION
+  // =====================================
+  openDeleteModal(user: SalesUser, event: Event): void {
+
+    event.stopPropagation();
+
+    this.selectedUser = user;
+    this.deleteUserId = user.id;
+    this.showDeleteModal = true;
+  }
+
+  // =====================================
+  // CLOSE DELETE MODAL
+  // =====================================
+  closeDeleteModal(): void {
+
+    if (this.isDeleting) return;
+
+    this.showDeleteModal = false;
+    this.deleteUserId = null;
+    this.selectedUser = null;
+  }
+
+  // =====================================
+  // PERMANENT DELETE USER
+  // =====================================
+  confirmDeleteUser(): void {
+
+    if (!this.deleteUserId || this.isDeleting) return;
+
+    this.isDeleting = true;
+
+    this.http.delete(
+      `${this.usersUrl}/${this.deleteUserId}`
+    ).subscribe({
+
+      next: () => {
+
+        this.isDeleting = false;
+        this.showDeleteModal = false;
+        this.deleteUserId = null;
+        this.selectedUser = null;
+
+        this.successMessage =
+          'User permanently deleted successfully.';
+
+        this.loadSalesUsers();
+      },
+
+      error: (error) => {
+
+        console.error('Delete user error:', error);
+
+        this.isDeleting = false;
+
+        window.alert(
+          error.error?.message ||
+          error.error?.error ||
+          'User delete करता आला नाही. संबंधित records तपासा.'
+        );
+      }
+    });
+  }
+
+  // =====================================
+  // FILTER USERS
+  // =====================================
   get filteredSalesUsers(): SalesUser[] {
+
     const search = this.searchText.trim().toLowerCase();
 
     return this.salesUsers.filter(user => {
+
       const matchesSearch =
         !search ||
         `${user.firstName || ''} ${user.lastName || ''}`
-          .toLowerCase().includes(search) ||
+          .toLowerCase()
+          .includes(search) ||
         (user.email || '').toLowerCase().includes(search) ||
         (user.mobile || '').includes(search) ||
         String(user.id).includes(search);
 
       const matchesStatus =
         this.selectedStatus === 'ALL' ||
-        (user.status || '').toUpperCase() === this.selectedStatus;
+        (user.status || '').toUpperCase() ===
+          this.selectedStatus;
 
       return matchesSearch && matchesStatus;
     });
+  }
+
+  // =====================================
+  // RESET FILTERS
+  // =====================================
+  resetFilters(): void {
+    this.searchText = '';
+    this.selectedStatus = 'ALL';
   }
 }

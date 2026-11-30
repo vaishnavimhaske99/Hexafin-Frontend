@@ -1266,3 +1266,106 @@
   .form-grid { grid-template-columns: 1fr; }
   .customer-modal-header { flex-direction: column; }
 }
+
+/* ================= LEAD EDIT FORM ================= */
+
+.edit-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.edit-section-heading p {
+  color: #64748b;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.lead-edit-grid {
+  margin-top: 22px;
+}
+
+.lead-edit-grid .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.lead-edit-grid .form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.lead-edit-grid .form-control {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+  background: #fff;
+  color: #1e293b;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.lead-edit-grid .form-control:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.lead-edit-grid textarea.form-control {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.required {
+  color: #dc2626;
+}
+
+.lead-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.edit-success-message,
+.edit-error-message {
+  padding: 12px 15px;
+  margin-top: 15px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.edit-success-message {
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.edit-error-message {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+@media (max-width: 600px) {
+  .edit-section-heading {
+    align-items: flex-start;
+  }
+
+  .lead-edit-actions {
+    flex-direction: column-reverse;
+  }
+
+  .lead-edit-actions .btn {
+    width: 100%;
+  }
+}

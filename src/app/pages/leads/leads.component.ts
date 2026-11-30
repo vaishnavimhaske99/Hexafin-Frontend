@@ -49,7 +49,9 @@ export class LeadsComponent implements OnInit {
   // DATA
   leads: Lead[] = [];
   allUsers: UserDto[] = [];
-
+showDeleteModal = false;
+selectedDeleteLeadId: number | null = null;
+isDeleting = false;
   apiUrl = 'https://api.hexafin.cloud/api';
 
   userRole: string = (
@@ -771,12 +773,95 @@ export class LeadsComponent implements OnInit {
       }
     });
   }
+  
 
   // ADD LEAD
   openAddLead(): void {
     this.router.navigate(['/leads/add']);
   }
+  editLead(leadId: number): void {
+  this.router.navigate(['/leads', leadId], {
+    queryParams: { edit: true }
+  });
+}
 
+// DELETE LEAD
+// OPEN DELETE CONFIRMATION
+deleteLead(leadId: number): void {
+
+  if (this.userRole !== 'ADMIN') {
+    this.assignmentError = 'Only ADMIN can delete enquiries.';
+    return;
+  }
+
+  this.selectedDeleteLeadId = leadId;
+  this.showDeleteModal = true;
+}
+
+// CLOSE DELETE MODAL
+cancelDelete(): void {
+
+  if (this.isDeleting) {
+    return;
+  }
+
+  this.showDeleteModal = false;
+  this.selectedDeleteLeadId = null;
+}
+
+// CONFIRM DELETE
+confirmDelete(): void {
+
+  if (!this.selectedDeleteLeadId || this.isDeleting) {
+    return;
+  }
+
+  const leadId = this.selectedDeleteLeadId;
+
+  this.isDeleting = true;
+  this.successMessage = '';
+  this.assignmentError = '';
+
+  this.leadService.deleteLead(leadId).subscribe({
+
+    next: () => {
+
+      this.isDeleting = false;
+      this.showDeleteModal = false;
+      this.selectedDeleteLeadId = null;
+
+      this.successMessage =
+        `Enquiry #${leadId} deleted successfully.`;
+
+      this.leads = this.leads.filter(
+        lead => lead.id !== leadId
+      );
+
+      this.totalElements = Math.max(
+        0,
+        this.totalElements - 1
+      );
+
+      if (this.leads.length === 0 && this.currentPage > 0) {
+        this.currentPage--;
+      }
+
+      this.loadLeads();
+    },
+
+    error: (error) => {
+
+      console.error('Delete Lead Error:', error);
+
+      this.isDeleting = false;
+
+      this.assignmentError =
+        error?.error?.message ||
+        'Unable to delete enquiry. Please try again.';
+    }
+
+  });
+}
   // BULK UPLOAD
   openBulkUpload(): void {
     this.router.navigate(['/leads/bulk-upload']);

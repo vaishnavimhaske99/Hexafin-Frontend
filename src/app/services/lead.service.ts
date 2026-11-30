@@ -642,6 +642,34 @@ export class LeadService {
   }
 
   // ==========================================
+  // UPDATE LEAD
+  // ==========================================
+
+  updateLead(
+    leadId: number,
+    request: CreateLeadRequest
+  ): Observable<Lead> {
+
+    return this.http.put<Lead>(
+      `${this.apiUrl}/${leadId}`,
+      request,
+      { headers: this.getAuthHeaders() }
+    );
+  }
+
+  // ==========================================
+  // DELETE LEAD
+  // ==========================================
+
+  deleteLead(leadId: number): Observable<void> {
+
+    return this.http.delete<void>(
+      `${this.apiUrl}/${leadId}`,
+      { headers: this.getAuthHeaders() }
+    );
+  }
+
+  // ==========================================
   // OLD BULK UPLOAD API
   // ==========================================
 

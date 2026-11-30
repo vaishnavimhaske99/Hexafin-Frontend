@@ -4,7 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 
-import { Lead, LeadActivity, LeadService, LeadNote } from 'src/app/services/lead.service';
+import {
+  Lead,
+  LeadActivity,
+  LeadService,
+  LeadNote,
+  CreateLeadRequest,
+  LoanProductType
+} from 'src/app/services/lead.service';
 import { CustomerService, CustomerRequest } from '../../../services/customer.service';
 
 @Component({
@@ -17,6 +24,29 @@ import { CustomerService, CustomerRequest } from '../../../services/customer.ser
 export class LeadProfileComponent implements OnInit, OnDestroy {
 
   lead: Lead | null = null;
+
+  // Lead Edit
+isEditMode = false;
+isSavingLead = false;
+editSuccessMessage = '';
+editErrorMessage = '';
+
+editForm: CreateLeadRequest = {
+  firstName: '',
+  lastName: '',
+  companyName: '',
+  email: '',
+  phone: '',
+  addressLine1: '',
+  addressLine2: '',
+  city: '',
+  state: '',
+  country: 'India',
+  pincode: '',
+  source: null,
+  product: null,
+  description: ''
+};
   loading = true;
   errorMessage = '';
   activeTab = 'overview';
@@ -182,17 +212,23 @@ export class LeadProfileComponent implements OnInit, OnDestroy {
     private leadService: LeadService,
     private customerService: CustomerService
   ) {}
+ngOnInit(): void {
+  const id = Number(this.route.snapshot.paramMap.get('id'));
 
-  ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    if (!id || Number.isNaN(id)) {
-      this.errorMessage = 'Invalid lead ID.';
-      this.loading = false;
-      return;
-    }
-    this.leadId = id;
-    this.loadLead(id);
+  if (!id || Number.isNaN(id)) {
+    this.errorMessage = 'Invalid lead ID.';
+    this.loading = false;
+    return;
   }
+
+  this.leadId = id;
+
+  // Table मधून Edit click केले असल्यास
+  const editRequested =
+    this.route.snapshot.queryParamMap.get('edit') === 'true';
+
+  this.loadLead(id, editRequested);
+}
 
   ngOnDestroy(): void {
     this.stopCallTimer();
@@ -201,19 +237,86 @@ export class LeadProfileComponent implements OnInit, OnDestroy {
   // ==========================================
   // LOAD LEAD
   // ==========================================
-  loadLead(id: number): void {
-    this.loading = true;
-    this.leadService.getLeadById(id).subscribe({
-      next: (res: Lead) => {
-        this.lead = res;
-        this.loading = false;
-      },
-      error: () => {
-        this.errorMessage = 'Lead details load zale nahit.';
-        this.loading = false;
+ loadLead(id: number, openEdit = false): void {
+  this.loading = true;
+
+  this.leadService.getLeadById(id).subscribe({
+    next: (res: Lead) => {
+      this.lead = res;
+      this.loading = false;
+
+      // Lead load झाल्यानंतर Edit Mode सुरू करा
+      if (openEdit) {
+        this.startEdit();
       }
-    });
+    },
+    error: () => {
+      this.errorMessage = 'Lead details load zale nahit.';
+      this.loading = false;
+    }
+  });
+}
+  // ==========================================
+// LEAD EDIT
+// ==========================================
+startEdit(): void {
+  if (!this.lead) return;
+
+  this.editForm = {
+    firstName: this.lead.firstName || '',
+    lastName: this.lead.lastName || '',
+    companyName: this.lead.companyName || '',
+    email: this.lead.email || '',
+    phone: this.lead.phone || '',
+    addressLine1: this.lead.addressLine1 || '',
+    addressLine2: this.lead.addressLine2 || '',
+    city: this.lead.city || '',
+    state: this.lead.state || '',
+    country: this.lead.country || 'India',
+    pincode: this.lead.pincode || '',
+    source: this.lead.source || null,
+   product: (this.lead.product as LoanProductType) || null,
+    description: this.lead.description || ''
+  };
+
+  this.editErrorMessage = '';
+  this.editSuccessMessage = '';
+  this.isEditMode = true;
+}
+
+cancelEdit(): void {
+  this.isEditMode = false;
+  this.editErrorMessage = '';
+}
+
+saveLeadChanges(): void {
+  if (!this.leadId || !this.lead) return;
+
+  if (!this.editForm.firstName.trim() || !this.editForm.phone.trim()) {
+    this.editErrorMessage = 'First Name and Phone are required.';
+    return;
   }
+
+  this.isSavingLead = true;
+  this.editErrorMessage = '';
+
+  this.leadService.updateLead(this.leadId, this.editForm).subscribe({
+    next: (updatedLead) => {
+      this.lead = { ...this.lead!, ...updatedLead };
+      this.isSavingLead = false;
+      this.isEditMode = false;
+      this.editSuccessMessage = 'Lead details updated successfully.';
+
+      setTimeout(() => this.editSuccessMessage = '', 3000);
+    },
+    error: (err) => {
+      this.isSavingLead = false;
+      this.editErrorMessage =
+        err?.error?.message || 'Lead update failed. Please try again.';
+      console.error(err);
+    }
+  });
+}
 
   // ==========================================
   // STATUS CHANGE
