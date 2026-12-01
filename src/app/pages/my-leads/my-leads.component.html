@@ -1,74 +1,218 @@
 
 <div class="my-leads-page">
+
+  <!-- PAGE HEADER -->
   <div class="page-heading">
     <div>
-      <h1>My Leads</h1>
-      <p>All leads assigned to your account</p>
+      <div class="page-breadcrumb">
+        <span>CRM Workspace</span>
+        <i class="bi bi-chevron-right"></i>
+        <span>My Enquiries</span>
+      </div>
+
+      <h1>My Enquiries</h1>
+      <p>View and manage all enquiries assigned to your account.</p>
     </div>
 
-    <span class="lead-count">{{ leads.length }} Leads</span>
+    <div class="heading-actions">
+      <div class="lead-count">
+        <i class="bi bi-people"></i>
+        <span>{{ leads.length }} Enquiries</span>
+      </div>
+
+      <button
+        type="button"
+        class="refresh-button"
+        (click)="loadMyLeads()"
+        [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i>
+        Refresh
+      </button>
+    </div>
   </div>
 
-  <div *ngIf="loading" class="message">
-    Loading your leads...
+  <!-- LOADING -->
+  <div *ngIf="loading" class="message loading-message">
+    <div class="spinner-border text-primary"></div>
+    <h4>Loading Enquiries</h4>
+    <p>Please wait while we fetch your assigned enquiries.</p>
   </div>
 
-  <div *ngIf="!loading && errorMessage" class="message error">
+  <!-- ERROR -->
+  <div *ngIf="!loading && errorMessage" class="message error-message">
+    <i class="bi bi-exclamation-circle"></i>
+    <h4>Unable to Load Enquiries</h4>
     <p>{{ errorMessage }}</p>
-    <button type="button" (click)="loadMyLeads()">Retry</button>
+
+    <button type="button" (click)="loadMyLeads()">
+      <i class="bi bi-arrow-repeat"></i>
+      Try Again
+    </button>
   </div>
 
+  <!-- EMPTY -->
   <div
     *ngIf="!loading && !errorMessage && leads.length === 0"
-    class="message">
-    No leads are assigned to you yet.
+    class="message empty-message">
+
+    <i class="bi bi-inbox"></i>
+    <h4>No Enquiries Assigned</h4>
+    <p>Enquiries assigned to you will appear here.</p>
   </div>
 
+  <!-- TABLE -->
   <div
-    class="table-wrapper"
+    class="leads-card"
     *ngIf="!loading && !errorMessage && leads.length > 0">
 
-    <table>
-      <thead>
-        <tr>
-          <th>Lead Name</th>
-          <th>Company</th>
-          <th>Email</th>
-          <th>Phone</th>
-          <th>Product</th>
-          <th>Status</th>
-          <th>Action</th>
-        </tr>
-      </thead>
+    <div class="table-card-header">
+      <div>
+        <h3>Assigned Enquiries</h3>
+        <p>Your latest assigned enquiries are displayed first.</p>
+      </div>
 
-      <tbody>
-        <tr *ngFor="let lead of leads">
-          <td>
-            <button
-              class="lead-link"
-              type="button"
-              (click)="openLead(lead.id)">
-              {{ getLeadName(lead) }}
-            </button>
-          </td>
+      <span class="records-badge">
+        {{ filteredLeads.length }} Records
+      </span>
+    </div>
 
-          <td>{{ lead.companyName || '—' }}</td>
-          <td>{{ lead.email || '—' }}</td>
-          <td>{{ lead.phone || '—' }}</td>
-          <td>{{ lead.product || '—' }}</td>
-          <td>
-            <span class="status">{{ lead.status }}</span>
-          </td>
-          <td>
-            <button
-              type="button"
-              class="view-button"
-              (click)="openLead(lead.id)">
-              View Profile
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="leads-table">
+
+        <thead>
+          <tr>
+            <th>Sr. No.</th>
+            <th>Enquiry Details</th>
+            <th>Company</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Product</th>
+            <th>Status</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let lead of paginatedLeads; let i = index">
+
+            <td class="serial-cell">
+              {{ (currentPage - 1) * pageSize + i + 1 }}
+            </td>
+
+            <td>
+              <div class="lead-details">
+                <div class="lead-avatar">
+                  {{ getLeadName(lead).charAt(0).toUpperCase() }}
+                </div>
+
+                <div>
+                  <strong>{{ getLeadName(lead) }}</strong>
+                  <small>Enquiry #{{ lead.id }}</small>
+                </div>
+              </div>
+            </td>
+
+            <td>{{ lead.companyName || '—' }}</td>
+
+            <td>{{ lead.email || '—' }}</td>
+
+            <td>{{ lead.phone || '—' }}</td>
+
+            <td>
+              <span class="product-text">
+                {{ lead.product || '—' }}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="'status-' + getStatusClass(lead.status)">
+                {{ getStatusLabel(lead.status) }}
+              </span>
+            </td>
+
+            <td>
+              <div class="row-actions">
+
+                <button
+                  type="button"
+                  class="icon-action view-action"
+                  title="View Enquiry"
+                  aria-label="View Enquiry"
+                  (click)="openLead(lead.id)">
+                  <i class="bi bi-eye"></i>
+                </button>
+
+                <button
+                  type="button"
+                  class="icon-action edit-action"
+                  title="Edit Enquiry"
+                  aria-label="Edit Enquiry"
+                  (click)="editLead(lead.id)">
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+
+              </div>
+            </td>
+
+          </tr>
+
+          <!-- FILTER EMPTY -->
+          <tr *ngIf="filteredLeads.length === 0">
+            <td colspan="8">
+              <div class="table-empty">
+                <i class="bi bi-search"></i>
+                <strong>No enquiries found</strong>
+                <span>No records are available for this selection.</span>
+              </div>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="table-footer" *ngIf="filteredLeads.length > 0">
+
+      <div class="pagination-info">
+        Showing
+        <strong>{{ startRecord }}–{{ endRecord }}</strong>
+        of
+        <strong>{{ filteredLeads.length }}</strong>
+        enquiries
+        <span class="page-size-info">100 per page</span>
+      </div>
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          class="pagination-button"
+          (click)="previousPage()"
+          [disabled]="currentPage === 1">
+          <i class="bi bi-chevron-left"></i>
+          Previous
+        </button>
+
+        <div class="page-number">
+          Page <strong>{{ currentPage }}</strong>
+          of <strong>{{ totalPages }}</strong>
+        </div>
+
+        <button
+          type="button"
+          class="pagination-button"
+          (click)="nextPage()"
+          [disabled]="currentPage >= totalPages">
+          Next
+          <i class="bi bi-chevron-right"></i>
+        </button>
+
+      </div>
+    </div>
+
   </div>
 </div>

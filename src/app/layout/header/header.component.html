@@ -1,31 +1,44 @@
+
 <header class="crm-header">
-  
+
   <!-- LEFT SIDE: Logo & Brand Name -->
   <div class="header-left">
+
     <div class="brand-logo">
       <img src="assets/logo1.jpeg" alt="Hexafin Logo" />
     </div>
+
     <div class="brand-name">
       <h1>HEXAFIN</h1>
       <span>CRM Workspace</span>
     </div>
+
   </div>
 
   <!-- RIGHT SIDE: Notifications & Profile -->
   <div class="header-right">
-    
-    <!-- Notification Bell -->
-    <app-notification></app-notification>
-    <!-- Profile Dropdown -->
-    <div class="profile-section">
+
+    <!-- Profile Section -->
+    <div
+      class="profile-section"
+      role="button"
+      tabindex="0"
+      title="View My Profile"
+      (click)="openProfile()"
+      (keydown.enter)="openProfile()"
+      (keydown.space)="openProfile()">
+
       <div class="profile-info">
         <span class="profile-name">{{ userName }}</span>
         <span class="profile-role">{{ userRole }}</span>
       </div>
+
       <div class="profile-avatar">
         {{ initials }}
       </div>
+
     </div>
 
   </div>
+
 </header>

@@ -52,7 +52,7 @@ import { CustomerProfileComponent } from './pages/customers/customer-profile/cus
 import { ManagerSidebarComponent } from './layout/manager-sidebar/manager-sidebar.component';
 import { AnnouncementsComponent } from './pages/announcements/announcements.component';
 import { ChatComponent } from './pages/chat/chat.component';
-import { NotificationComponent } from './pages/notification/notification.component';
+
 
 @NgModule({
   declarations: [
@@ -80,7 +80,7 @@ import { NotificationComponent } from './pages/notification/notification.compone
     ManagerSidebarComponent,
     AnnouncementsComponent,
     ChatComponent,
-    NotificationComponent,
+  
     
   ],
   imports: [

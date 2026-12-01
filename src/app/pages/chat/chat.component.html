@@ -15,12 +15,14 @@
       <span class="total-unread" *ngIf="totalUnreadCount > 0">
         {{ totalUnreadCount }} unread
       </span>
-
-      <button class="refresh-btn"
-              (click)="loadConversations()"
-              [disabled]="loadingConversations">
-        ↻ Refresh
-      </button>
+<button class="refresh-btn"
+        type="button"
+        (click)="loadConversations()"
+        [disabled]="loadingConversations">
+  <i class="bi bi-arrow-clockwise"
+     [class.spin]="loadingConversations"></i>
+  Refresh
+</button>
     </div>
   </header>
 
@@ -41,14 +43,13 @@
 
       <!-- SEARCH -->
       <div class="search-box">
-        <span>⌕</span>
-
-        <input
-          type="text"
-          [(ngModel)]="searchConversation"
-          (input)="filterConversations()"
-          placeholder="Search conversations...">
-      </div>
+  <i class="bi bi-search"></i>
+  <input
+    type="text"
+    [(ngModel)]="searchConversation"
+    (input)="filterConversations()"
+    placeholder="Search conversations...">
+</div>
 
       <!-- FILTERS -->
       <div class="chat-filters">
@@ -304,16 +305,17 @@
   [disabled]="sendingMessage"
   (keydown)="handleMessageKeydown($event)">
 </textarea>
+<button
+  type="button"
+  class="send-button"
+  (click)="sendMessage()"
+  [disabled]="sendingMessage || !newMessage.trim()"
+  aria-label="Send message">
 
-          <button
-            class="send-button"
-            (click)="sendMessage()"
-            [disabled]="sendingMessage || !newMessage.trim()">
-
-            {{ sendingMessage ? '...' : '➤' }}
-
-          </button>
-
+  <i class="bi bi-send-fill" *ngIf="!sendingMessage"></i>
+  <span *ngIf="sendingMessage"
+        class="spinner-border spinner-border-sm"></span>
+</button>
         </div>
 
         <div class="composer-hint">
@@ -323,28 +325,35 @@
       </ng-container>
 
       <!-- NO CHAT SELECTED -->
-      <ng-template #emptyChat>
+     <!-- NO CHAT SELECTED -->
+<ng-template #emptyChat>
 
-        <div class="empty-chat-screen">
+  <div class="empty-chat-screen">
 
-          <div class="empty-chat-illustration">✉</div>
+    <div class="empty-chat-illustration">
+      <i class="bi bi-chat-square-text"></i>
+    </div>
 
-          <h2>Welcome to Team Chat</h2>
+    <h2>Welcome to Team Chat</h2>
 
-          <p>
-            Select a conversation from the sidebar
-            or start a new conversation with your team.
-          </p>
+    <p>
+      Select a conversation from the sidebar
+      or start a new conversation with your team.
+    </p>
 
-          <button (click)="openNewChat()">
-            + Start New Chat
-          </button>
+    <button
+      class="btn btn-primary"
+      type="button"
+      (click)="openNewChat()">
 
-        </div>
+      <i class="bi bi-plus-lg"></i>
+      Start New Chat
 
-      </ng-template>
+    </button>
 
-    </main>
+  </div>
+
+</ng-template>    </main>
 
   </div>
 

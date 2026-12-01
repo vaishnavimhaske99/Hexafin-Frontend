@@ -24,6 +24,10 @@ export class MyLeadsComponent implements OnInit {
 
   selectedFilter: LeadFilter = 'ALL';
 
+  // Pagination
+  readonly pageSize = 100;
+  currentPage = 1;
+
   readonly filters: LeadFilter[] = [
     'ALL',
     'NEW',
@@ -45,13 +49,8 @@ export class MyLeadsComponent implements OnInit {
     private route: ActivatedRoute
   ) {}
 
-  // ==========================================
-  // INITIALIZATION
-  // ==========================================
-
   ngOnInit(): void {
 
-    // Read filter from dashboard query parameters
     this.route.queryParamMap.subscribe(params => {
 
       const status = params.get('status')?.trim().toUpperCase();
@@ -60,15 +59,13 @@ export class MyLeadsComponent implements OnInit {
         ? status as LeadFilter
         : 'ALL';
 
+      this.currentPage = 1;
     });
 
     this.loadMyLeads();
   }
 
-  // ==========================================
-  // LOAD LOGGED-IN SALES USER LEADS
-  // ==========================================
-
+  // LOAD ASSIGNED LEADS
   loadMyLeads(): void {
 
     this.loading = true;
@@ -80,6 +77,7 @@ export class MyLeadsComponent implements OnInit {
 
         this.leads = response ?? [];
 
+        this.currentPage = 1;
         this.loading = false;
       },
 
@@ -109,10 +107,7 @@ export class MyLeadsComponent implements OnInit {
     });
   }
 
-  // ==========================================
   // FILTER SELECTION
-  // ==========================================
-
   selectFilter(filter: LeadFilter): void {
 
     this.router.navigate([], {
@@ -124,13 +119,9 @@ export class MyLeadsComponent implements OnInit {
     });
   }
 
-  // ==========================================
   // FILTERED AND SORTED LEADS
-  // ==========================================
-
   get filteredLeads(): Lead[] {
 
-    // Sort newest leads first
     const sortedLeads = [...this.leads].sort((a, b) => {
 
       const dateA = a.createdAt
@@ -144,12 +135,10 @@ export class MyLeadsComponent implements OnInit {
       return dateB - dateA;
     });
 
-    // All assigned leads
     if (this.selectedFilter === 'ALL') {
       return sortedLeads;
     }
 
-    // Filter by lead status
     return sortedLeads.filter(lead => {
 
       const status = (lead.status ?? '').trim().toUpperCase();
@@ -162,10 +151,60 @@ export class MyLeadsComponent implements OnInit {
     });
   }
 
-  // ==========================================
-  // PAGE TITLE
-  // ==========================================
+  // TOTAL PAGES
+  get totalPages(): number {
 
+    return Math.max(
+      1,
+      Math.ceil(this.filteredLeads.length / this.pageSize)
+    );
+  }
+
+  // CURRENT PAGE LEADS
+  get paginatedLeads(): Lead[] {
+
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+
+    return this.filteredLeads.slice(
+      startIndex,
+      startIndex + this.pageSize
+    );
+  }
+
+  // START RECORD NUMBER
+  get startRecord(): number {
+
+    return this.filteredLeads.length === 0
+      ? 0
+      : (this.currentPage - 1) * this.pageSize + 1;
+  }
+
+  // END RECORD NUMBER
+  get endRecord(): number {
+
+    return Math.min(
+      this.currentPage * this.pageSize,
+      this.filteredLeads.length
+    );
+  }
+
+  // PREVIOUS PAGE
+  previousPage(): void {
+
+    if (this.currentPage > 1) {
+      this.currentPage--;
+    }
+  }
+
+  // NEXT PAGE
+  nextPage(): void {
+
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+    }
+  }
+
+  // PAGE TITLE
   get pageTitle(): string {
 
     const titles: Record<LeadFilter, string> = {
@@ -179,10 +218,7 @@ export class MyLeadsComponent implements OnInit {
     return titles[this.selectedFilter];
   }
 
-  // ==========================================
   // FILTER COUNTS
-  // ==========================================
-
   getFilterCount(filter: LeadFilter): number {
 
     if (filter === 'ALL') {
@@ -201,24 +237,33 @@ export class MyLeadsComponent implements OnInit {
     }).length;
   }
 
-  // ==========================================
-  // LEAD PROFILE NAVIGATION
-  // ==========================================
-
+  // VIEW LEAD PROFILE
   openLead(leadId: number): void {
-    this.router.navigate(['/my-leads', leadId]);
+
+    this.router.navigate(['/leads', leadId]);
   }
 
-  // ==========================================
-  // DISPLAY HELPERS
-  // ==========================================
+  // EDIT LEAD
+  editLead(leadId: number): void {
 
+    this.router.navigate(
+      ['/leads', leadId],
+      {
+        queryParams: {
+          edit: true
+        }
+      }
+    );
+  }
+
+  // DISPLAY LEAD NAME
   getLeadName(lead: Lead): string {
 
     return `${lead.firstName ?? ''} ${lead.lastName ?? ''}`.trim()
       || 'Unnamed Lead';
   }
 
+  // STATUS LABEL
   getStatusLabel(status: string): string {
 
     return (status ?? '')
@@ -227,6 +272,7 @@ export class MyLeadsComponent implements OnInit {
       .replace(/_/g, ' ') || 'Unknown';
   }
 
+  // STATUS CLASS
   getStatusClass(status: string): string {
 
     return (status ?? '')
