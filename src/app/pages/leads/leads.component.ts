@@ -63,7 +63,7 @@ isDeleting = false;
 
   // PAGINATION
   currentPage = 0;
-  pageSize = 25;
+  pageSize = 100;
   totalElements = 0;
   totalPages = 0;
   isFirstPage = true;
