@@ -238,11 +238,9 @@ export class MyLeadsComponent implements OnInit {
   }
 
   // VIEW LEAD PROFILE
-  openLead(leadId: number): void {
-
-    this.router.navigate(['/leads', leadId]);
-  }
-
+openLead(id: number): void {
+  this.router.navigate(['/my-leads', id]);
+}
   // EDIT LEAD
   editLead(leadId: number): void {
 
@@ -271,6 +269,7 @@ export class MyLeadsComponent implements OnInit {
       .toUpperCase()
       .replace(/_/g, ' ') || 'Unknown';
   }
+  
 
   // STATUS CLASS
   getStatusClass(status: string): string {

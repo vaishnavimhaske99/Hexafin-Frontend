@@ -452,11 +452,32 @@ nextPage(): void {
     this.currentPage++;
   }
 }
-  onStatClick(filter: LeadFilter): void {
+ onStatClick(filter: LeadFilter): void {
 
-    this.selectFilter(filter);
+  if (this.salesUserId !== null) {
+
+    this.router.navigate(
+      ['/sales-user-leads', this.salesUserId],
+      {
+        queryParams: {
+          status: filter === 'ALL' ? null : filter
+        }
+      }
+    );
+
+  } else {
+
+    this.router.navigate(
+      ['/my-leads'],
+      {
+        queryParams: {
+          status: filter === 'ALL' ? null : filter
+        }
+      }
+    );
+
   }
-
+}
   get filteredLeads(): Lead[] {
 
     if (this.selectedFilter === 'ALL') {

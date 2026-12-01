@@ -10,21 +10,44 @@ import { AuthService } from '../../services/auth.service';
 })
 export class UserSidebarComponent {
 
+  isMobileMenuOpen = false;
+
   constructor(
     private router: Router,
     private authService: AuthService
   ) {}
 
   navigateTo(path: string): void {
-    this.router.navigate([path]);
+    const targetPath = path.startsWith('/') ? path : `/${path}`;
+
+    this.closeMenu();
+
+    this.router.navigateByUrl(targetPath).then(success => {
+      if (!success) {
+        console.error('Navigation failed:', targetPath);
+      }
+    }).catch(error => {
+      console.error('Navigation error:', error);
+    });
   }
 
   isActive(path: string): boolean {
-    return this.router.url === path ||
-      this.router.url.startsWith(path + '/');
+    const targetPath = path.startsWith('/') ? path : `/${path}`;
+
+    return this.router.url === targetPath ||
+      this.router.url.startsWith(targetPath + '/');
+  }
+
+  toggleMenu(): void {
+    this.isMobileMenuOpen = !this.isMobileMenuOpen;
+  }
+
+  closeMenu(): void {
+    this.isMobileMenuOpen = false;
   }
 
   logout(): void {
+    this.closeMenu();
     this.authService.logout();
     this.router.navigate(['/login']);
   }

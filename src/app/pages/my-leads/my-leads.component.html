@@ -94,7 +94,10 @@
 
         <tbody>
 
-          <tr *ngFor="let lead of paginatedLeads; let i = index">
+       <tr
+  *ngFor="let lead of paginatedLeads; let i = index"
+  class="clickable-row"
+  (click)="openLead(lead.id)">
 
             <td class="serial-cell">
               {{ (currentPage - 1) * pageSize + i + 1 }}
@@ -136,14 +139,14 @@
             <td>
               <div class="row-actions">
 
-                <button
-                  type="button"
-                  class="icon-action view-action"
-                  title="View Enquiry"
-                  aria-label="View Enquiry"
-                  (click)="openLead(lead.id)">
-                  <i class="bi bi-eye"></i>
-                </button>
+               <button
+  type="button"
+  class="icon-action edit-action"
+  title="Edit Enquiry"
+  aria-label="Edit Enquiry"
+  (click)="$event.stopPropagation(); editLead(lead.id)">
+  <i class="bi bi-pencil-square"></i>
+</button>
 
                 <button
                   type="button"

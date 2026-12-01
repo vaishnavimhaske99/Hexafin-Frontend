@@ -228,7 +228,7 @@ export class LeadService {
   private readonly apiUrl = 'https://api.hexafin.cloud/api/leads';
   private readonly adminUrl = 'https://api.hexafin.cloud/api/admin';
 
-  private readonly defaultPageSize = 25;
+private readonly defaultPageSize = 100;
 
   constructor(private http: HttpClient) {}
 
@@ -469,7 +469,7 @@ export class LeadService {
   getImportBatchLeads(
     batchId: number,
     page: number = 0,
-    size: number = 25
+    size: number = 100
   ): Observable<ImportBatchResponse> {
 
     const params = this.getPageParams(page, size);
@@ -489,11 +489,10 @@ export class LeadService {
 
   // OLD METHOD - FIRST PAGE ONLY
 
-  getMyLeads(): Observable<Lead[]> {
-
-    return this.getMyLeadsPage()
-      .pipe(map(response => response.content));
-  }
+getMyLeads(): Observable<Lead[]> {
+  return this.getMyLeadsPage(0, 100)
+    .pipe(map(response => response.content));
+}
 
   // NEW PAGINATED METHOD
 

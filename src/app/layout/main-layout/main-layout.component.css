@@ -30,7 +30,8 @@ app-header {
 
 /* Mobile Responsive Layout */
 
-/* Mobile Responsive Layout */
+/* MOBILE RESPONSIVE LAYOUT */
+
 @media screen and (max-width: 768px) {
 
   .crm-layout {
@@ -38,23 +39,28 @@ app-header {
     flex-direction: row;
     width: 100%;
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
+    position: relative;
   }
 
-  /* Sidebar should not occupy layout space */
   app-sidebar {
+    display: block;
     flex: 0 0 0 !important;
     width: 0 !important;
+    min-width: 0 !important;
     height: 0 !important;
+    overflow: visible !important;
   }
 
   .main-content {
     flex: 1 1 100%;
     width: 100%;
     min-width: 0;
+    position: relative;
   }
 
   app-header {
+    display: block;
     width: 100%;
   }
 
@@ -63,8 +69,7 @@ app-header {
     min-width: 0;
     padding: 10px;
     box-sizing: border-box;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
 }
-

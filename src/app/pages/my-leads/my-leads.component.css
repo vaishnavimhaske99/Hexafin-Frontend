@@ -491,3 +491,15 @@
     font-size: 23px;
   }
 }
+.clickable-row {
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.clickable-row:hover {
+  background: #f1f5f9;
+}
+
+.clickable-row td {
+  cursor: pointer;
+}
