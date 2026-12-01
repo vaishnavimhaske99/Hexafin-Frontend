@@ -17,39 +17,83 @@
   <ng-container *ngIf="!loading && lead">
 
     <!-- HEADER -->
-    <header class="page-header">
-      <div class="header-left">
-        <button class="back-button" (click)="goBack()">← Back to Leads</button>
-        <h1>{{ fullName }}</h1>
-        <p class="company-name">
-          {{ lead.companyName || 'No Company' }}
-          <span class="lead-id">Lead #{{ lead.id }}</span>
-        </p>
-      </div>
-      <div class="header-right">
-        <!-- Status Dropdown -->
-        <div class="status-dropdown-wrapper">
-          <select
-            class="status-dropdown"
-            [ngClass]="'status-' + (lead.status || '').toLowerCase()"
-            [ngModel]="lead.status"
-            (ngModelChange)="changeStatus($event)"
-            [disabled]="isUpdatingStatus">
-            <option *ngFor="let s of statusOptions" [value]="s">
-              {{ s.replace('_', ' ') }}
-            </option>
-          </select>
-        </div>
+    
+<!-- HEADER -->
+<header class="page-header">
 
-        <!-- Convert to Customer Button -->
-        <button
-          *ngIf="(userRole === 'ADMIN' || userRole === 'SALES' || userRole === 'TEAM_LEAD' || userRole === 'MANAGER') && lead.status !== 'WON'"
-          class="btn btn-success convert-btn"
-          (click)="openConvertForm()">
-          ✅ Convert to Customer
-        </button>
-      </div>
-    </header>
+  <div class="header-left">
+    <button
+      type="button"
+      class="back-button"
+      (click)="goBack()">
+      ← Back to Leads
+    </button>
+
+    <h1>{{ fullName }}</h1>
+
+    <p class="company-name">
+      {{ lead.companyName || 'No Company' }}
+      <span class="lead-id">Lead #{{ lead.id }}</span>
+    </p>
+  </div>
+
+  <div class="header-right">
+
+    <!-- PREVIOUS / NEXT NAVIGATION -->
+   <div class="lead-navigation">
+
+  <button
+    type="button"
+    class="navigation-btn"
+    [disabled]="!previousLeadId || loading"
+    (click)="previousLead()">
+    ← Previous
+  </button>
+
+  <button
+    type="button"
+    class="navigation-btn"
+    [disabled]="loading"
+    (click)="nextLead()">
+    Next →
+  </button>
+
+</div>
+    <!-- STATUS DROPDOWN -->
+    <div class="status-dropdown-wrapper">
+      <select
+        class="status-dropdown"
+        [ngClass]="'status-' + (lead.status || '').toLowerCase()"
+        [ngModel]="lead.status"
+        (ngModelChange)="changeStatus($event)"
+        [disabled]="isUpdatingStatus">
+
+        <option *ngFor="let s of statusOptions" [value]="s">
+          {{ s.replace('_', ' ') }}
+        </option>
+
+      </select>
+    </div>
+
+    <!-- CONVERT TO CUSTOMER -->
+    <button
+      type="button"
+      *ngIf="
+        (userRole === 'ADMIN' ||
+         userRole === 'SALES' ||
+         userRole === 'TEAM_LEAD' ||
+         userRole === 'MANAGER') &&
+         lead.status !== 'WON'
+      "
+      class="btn btn-success convert-btn"
+      (click)="openConvertForm()">
+      ✅ Convert to Customer
+    </button>
+
+  </div>
+
+</header>
+
 
     <!-- Status Success Message -->
     <div class="status-success-msg" *ngIf="statusSuccessMessage">

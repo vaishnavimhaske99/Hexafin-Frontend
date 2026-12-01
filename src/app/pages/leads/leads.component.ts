@@ -779,9 +779,15 @@ isDeleting = false;
   openAddLead(): void {
     this.router.navigate(['/leads/add']);
   }
-  editLead(leadId: number): void {
+editLead(leadId: number): void {
+
+  const leadIds = this.filteredLeads.map(lead => lead.id);
+
   this.router.navigate(['/leads', leadId], {
-    queryParams: { edit: true }
+    queryParams: { edit: true },
+    state: {
+      leadIds: leadIds
+    }
   });
 }
 
@@ -862,13 +868,20 @@ confirmDelete(): void {
 
   });
 }
+
   // BULK UPLOAD
   openBulkUpload(): void {
     this.router.navigate(['/leads/bulk-upload']);
   }
 
-  // LEAD PROFILE
-  openLeadProfile(leadId: number): void {
-    this.router.navigate(['/leads', leadId]);
-  }
+openLeadProfile(leadId: number): void {
+
+  const leadIds = this.filteredLeads.map(lead => lead.id);
+
+  this.router.navigate(['/leads', leadId], {
+    state: {
+      leadIds: leadIds
+    }
+  });
+}
 }

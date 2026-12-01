@@ -62,8 +62,11 @@
 
       <tbody>
 
-        <tr *ngFor="let activity of activities">
-
+     <tr
+  *ngFor="let activity of activities"
+  (click)="openLead(activity.leadId)"
+  style="cursor: pointer;"
+>
           <td>
             <span class="activity-type">
               {{ getActivityIcon(activity.type) }}

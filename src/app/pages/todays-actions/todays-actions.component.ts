@@ -10,6 +10,7 @@ import {
   catchError,
   of
 } from 'rxjs';
+import { Router } from '@angular/router';
 
 interface TodaysActivity {
   id: number;
@@ -41,7 +42,10 @@ export class TodaysActionsComponent implements OnInit, OnDestroy {
   private apiUrl =
     'https://api.hexafin.cloud/api/leads/activities/today';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient,
+    
+  private router: Router
+  ) {}
 
   // LOAD TODAY'S ACTIVITIES
   ngOnInit(): void {
@@ -114,6 +118,18 @@ export class TodaysActionsComponent implements OnInit, OnDestroy {
       });
   }
 
+openLead(leadId: number): void {
+  console.log('Clicked Lead ID:', leadId);
+
+  if (!leadId) {
+    alert('Lead ID is missing!');
+    return;
+  }
+
+  this.router.navigate(['/leads', leadId]).then(success => {
+    console.log('Navigation success:', success);
+  });
+}
   // ACTIVITY ICON
   getActivityIcon(type: string): string {
 

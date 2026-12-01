@@ -182,32 +182,57 @@ private readonly apiUrl = 'https://api.hexafin.cloud/api/auth';
     return localStorage.getItem('crm_status');
   }
 
-  // CHECK LOGIN
-  isLoggedIn(): boolean {
-    const token = this.getToken();
 
-    if (!token) {
-      return false;
-    }
+// CHECK LOGIN
+isLoggedIn(): boolean {
+  const token = this.getToken();
 
-    try {
-      const parts = token.split('.');
-
-      if (parts.length !== 3) {
-        return false;
-      }
-
-      const payload = JSON.parse(atob(parts[1]));
-      const expiration = payload.exp;
-
-      return typeof expiration === 'number'
-        && expiration * 1000 > Date.now();
-
-    } catch (error) {
-      console.error('Invalid login token:', error);
-      return false;
-    }
+  if (!token) {
+    return false;
   }
+
+  try {
+    const parts = token.split('.');
+
+    if (parts.length !== 3) {
+      console.error('Invalid JWT token format');
+      return false;
+    }
+
+    // Convert Base64URL to Base64
+    let payload = parts[1]
+      .replace(/-/g, '+')
+      .replace(/_/g, '/');
+
+    // Add required padding
+    while (payload.length % 4 !== 0) {
+      payload += '=';
+    }
+
+    const decodedPayload = atob(payload);
+    const bytes = Uint8Array.from(
+      decodedPayload,
+      char => char.charCodeAt(0)
+    );
+
+    const jsonPayload = new TextDecoder().decode(bytes);
+    const tokenData = JSON.parse(jsonPayload);
+
+    const expiration = Number(tokenData.exp);
+
+    if (!Number.isFinite(expiration)) {
+      console.error('JWT expiration missing or invalid');
+      return false;
+    }
+
+    return expiration * 1000 > Date.now();
+
+  } catch (error) {
+    console.error('Invalid login token:', error);
+    return false;
+  }
+}
+
 
   // CHECK USER ID
   hasUserId(): boolean {
