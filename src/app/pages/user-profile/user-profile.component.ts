@@ -340,61 +340,61 @@ export class UserProfileComponent implements OnInit {
   // LOAD ASSIGNED LEADS
   // =========================================
 
-  loadAssignedLeads(): void {
-    if (!this.profile.id) {
-      return;
-    }
-
-    this.leadsLoading = true;
-    this.leadsErrorMessage = '';
-
-    this.http.get<Lead[] | LeadPageResponse>(
-      `${this.apiUrl}/leads/assigned-to/${this.profile.id}`,
-      { headers: this.getHeaders() }
-    ).subscribe({
-      next: (response) => {
-
-        const leadList: Lead[] = Array.isArray(response)
-          ? response
-          : (response?.content || []);
-
-        this.leads = leadList.map(lead => ({
-          id: lead.id,
-
-          name:
-            `${lead.firstName ?? ''} ${lead.lastName ?? ''}`
-              .trim() || 'Unnamed',
-
-          company: lead.companyName ?? '—',
-
-          status: lead.status ?? '',
-
-          statusClass: (lead.status ?? '')
-            .toLowerCase()
-            .replace(/_/g, '-'),
-
-          updated: lead.updatedAt
-            ? new Date(lead.updatedAt).toLocaleDateString()
-            : '—',
-
-          assignedToId: lead.assignedToId
-        }));
-
-        this.updateProfileStats();
-
-        this.loadConvertedCustomers(leadList);
-
-        this.leadsLoading = false;
-      },
-      error: (err) => {
-        this.leadsLoading = false;
-
-        this.leadsErrorMessage =
-          err?.error?.message ||
-          'Failed to load leads.';
-      }
-    });
+  
+loadAssignedLeads(): void {
+  if (!this.profile.id) {
+    return;
   }
+
+  this.leadsLoading = true;
+  this.leadsErrorMessage = '';
+
+  this.http.get<Lead[] | LeadPageResponse>(
+    `${this.apiUrl}/leads/assigned-to/${this.profile.id}?page=0&size=100`,
+    { headers: this.getHeaders() }
+  ).subscribe({
+    next: (response) => {
+
+      const leadList: Lead[] = Array.isArray(response)
+        ? response
+        : (response?.content || []);
+
+      this.leads = leadList.map(lead => ({
+        id: lead.id,
+
+        name:
+          `${lead.firstName ?? ''} ${lead.lastName ?? ''}`
+            .trim() || 'Unnamed',
+
+        company: lead.companyName ?? '—',
+
+        status: lead.status ?? '',
+
+        statusClass: (lead.status ?? '')
+          .toLowerCase()
+          .replace(/_/g, '-'),
+
+        updated: lead.updatedAt
+          ? new Date(lead.updatedAt).toLocaleDateString()
+          : '—',
+
+        assignedToId: lead.assignedToId
+      }));
+
+      this.updateProfileStats();
+      this.loadConvertedCustomers(leadList);
+
+      this.leadsLoading = false;
+    },
+    error: (err) => {
+      this.leadsLoading = false;
+
+      this.leadsErrorMessage =
+        err?.error?.message ||
+        'Failed to load leads.';
+    }
+  });
+}
 
   // =========================================
   // PROFILE STATISTICS
