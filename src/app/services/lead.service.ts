@@ -143,7 +143,27 @@ export interface LeadNote {
 export interface LeadNoteRequest {
   content: string;
 }
+// ==========================================
+// SCHEDULED CALL
+// ==========================================
 
+export interface ScheduledCall {
+  id: number;
+  leadId: number;
+  scheduledById: number;
+  scheduledAt: string;
+  reminderAt: string;
+  notes: string;
+  status: 'PENDING' | 'COMPLETED' | 'CANCELLED';
+  reminderSent: boolean;
+}
+
+export interface ScheduledCallRequest {
+  leadId: number;
+  scheduledAt: string;
+  reminderAt: string;
+  notes: string;
+}
 // ==========================================
 // RAW LEAD
 // ==========================================
@@ -227,7 +247,8 @@ export class LeadService {
 
   private readonly apiUrl = 'https://api.hexafin.cloud/api/leads';
   private readonly adminUrl = 'https://api.hexafin.cloud/api/admin';
-
+private readonly scheduledCallUrl =
+  'https://api.hexafin.cloud/api/scheduled-calls';
 private readonly defaultPageSize = 100;
 
   constructor(private http: HttpClient) {}
@@ -741,5 +762,94 @@ getMyLeads(): Observable<Lead[]> {
       { headers: this.getAuthHeaders() }
     );
   }
+// ==========================================
+// SCHEDULED CALL APIs
+// ==========================================
 
+// CREATE SCHEDULED CALL
+
+createScheduledCall(
+  request: ScheduledCallRequest
+): Observable<ScheduledCall> {
+
+  return this.http.post<ScheduledCall>(
+    this.scheduledCallUrl,
+    request,
+    { headers: this.getAuthHeaders() }
+  );
+}
+
+
+// GET SCHEDULED CALLS BY LEAD
+
+getScheduledCallsByLead(
+  leadId: number
+): Observable<ScheduledCall[]> {
+
+  return this.http.get<ScheduledCall[]>(
+    `${this.scheduledCallUrl}/lead/${leadId}`,
+    { headers: this.getAuthHeaders() }
+  );
+}
+
+
+// UPDATE SCHEDULED CALL
+
+updateScheduledCall(
+  id: number,
+  request: ScheduledCallRequest
+): Observable<ScheduledCall> {
+
+  return this.http.put<ScheduledCall>(
+    `${this.scheduledCallUrl}/${id}`,
+    request,
+    { headers: this.getAuthHeaders() }
+  );
+}
+
+
+// CANCEL SCHEDULED CALL
+
+cancelScheduledCall(id: number): Observable<any> {
+
+  return this.http.delete(
+    `${this.scheduledCallUrl}/${id}`,
+    { headers: this.getAuthHeaders() }
+  );
+}
+
+
+// COMPLETE SCHEDULED CALL
+
+completeScheduledCall(id: number): Observable<ScheduledCall> {
+
+  return this.http.put<ScheduledCall>(
+    `${this.scheduledCallUrl}/${id}/complete`,
+    {},
+    { headers: this.getAuthHeaders() }
+  );
+}
+
+
+// GET MY DUE REMINDERS
+
+getMyDueReminders(): Observable<ScheduledCall[]> {
+
+  return this.http.get<ScheduledCall[]>(
+    `${this.scheduledCallUrl}/my-reminders/due`,
+    { headers: this.getAuthHeaders() }
+  );
+}
+
+
+// MARK REMINDER AS SENT
+
+markReminderSent(id: number): Observable<ScheduledCall> {
+
+  return this.http.put<ScheduledCall>(
+    `${this.scheduledCallUrl}/${id}/reminder-sent`,
+    {},
+    { headers: this.getAuthHeaders() }
+  );
+}
 }

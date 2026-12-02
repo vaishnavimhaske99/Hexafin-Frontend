@@ -10,7 +10,9 @@ import {
   LeadService,
   LeadNote,
   CreateLeadRequest,
-  LoanProductType
+  LoanProductType,
+   ScheduledCall,
+  ScheduledCallRequest
 } from 'src/app/services/lead.service';
 
 import {
@@ -318,7 +320,10 @@ this.nextLeadId = id + 1;
     this.activities = [];
     this.notes = [];
     this.statusHistory = [];
-
+    this.loadScheduledCalls();
+this.scheduledCalls = [];
+this.scheduledCallsError = '';
+this.scheduledCallsLoading = false;
     this.activitiesError = '';
     this.notesError = '';
     this.statusHistoryError = '';
@@ -883,6 +888,201 @@ nextLead(): void {
       }
     });
   }
+  // ==========================================
+// SCHEDULE CALL MANAGEMENT
+// ==========================================
+
+loadScheduledCalls(): void {
+
+  if (!this.leadId) return;
+
+  this.scheduledCallsLoading = true;
+  this.scheduledCallsError = '';
+
+  this.leadService.getScheduledCallsByLead(this.leadId).subscribe({
+    next: (res) => {
+
+      this.scheduledCalls = (res || []).sort(
+        (a, b) =>
+          new Date(a.scheduledAt).getTime() -
+          new Date(b.scheduledAt).getTime()
+      );
+
+      this.scheduledCallsLoading = false;
+    },
+    error: (err) => {
+
+      this.scheduledCallsError = 'Scheduled calls load is not here';
+      this.scheduledCallsLoading = false;
+
+      console.error('Scheduled Calls Error:', err);
+    }
+  });
+}
+
+
+openScheduleCallModal(): void {
+
+  this.editingScheduledCallId = null;
+  this.scheduleCallDateTime = '';
+  this.scheduleCallReminderMinutes = 15;
+  this.scheduleCallNotes = '';
+
+  this.showScheduleCallModal = true;
+}
+
+
+editScheduledCall(call: ScheduledCall): void {
+
+  this.editingScheduledCallId = call.id;
+
+  this.scheduleCallDateTime = call.scheduledAt?.substring(0, 16) || '';
+
+  this.scheduleCallReminderMinutes = Math.max(
+    0,
+    Math.round(
+      (new Date(call.scheduledAt).getTime() -
+       new Date(call.reminderAt).getTime()) / 60000
+    )
+  );
+
+  this.scheduleCallNotes = call.notes || '';
+
+  this.showScheduleCallModal = true;
+}
+
+
+closeScheduleCallModal(): void {
+
+  this.showScheduleCallModal = false;
+  this.editingScheduledCallId = null;
+}
+
+
+private toLocalDateTimeString(date: Date): string {
+
+  const pad = (value: number) => String(value).padStart(2, '0');
+
+  return (
+    date.getFullYear() + '-' +
+    pad(date.getMonth() + 1) + '-' +
+    pad(date.getDate()) + 'T' +
+    pad(date.getHours()) + ':' +
+    pad(date.getMinutes()) + ':' +
+    pad(date.getSeconds())
+  );
+}
+
+
+saveScheduledCall(): void {
+
+  if (!this.leadId || !this.scheduleCallDateTime) {
+    alert('Please select call date and time.');
+    return;
+  }
+
+  const scheduledDate = new Date(this.scheduleCallDateTime);
+
+  if (Number.isNaN(scheduledDate.getTime())) {
+    alert('Please select a valid date and time.');
+    return;
+  }
+
+  if (scheduledDate.getTime() <= Date.now()) {
+    alert('Please select a future date and time.');
+    return;
+  }
+
+  const reminderDate = new Date(
+    scheduledDate.getTime() -
+    this.scheduleCallReminderMinutes * 60 * 1000
+  );
+
+  const request: ScheduledCallRequest = {
+    leadId: this.leadId,
+    scheduledAt: this.toLocalDateTimeString(scheduledDate),
+    reminderAt: this.toLocalDateTimeString(reminderDate),
+    notes: this.scheduleCallNotes.trim()
+  };
+
+  this.isSavingScheduledCall = true;
+
+  const request$ = this.editingScheduledCallId
+    ? this.leadService.updateScheduledCall(
+        this.editingScheduledCallId,
+        request
+      )
+    : this.leadService.createScheduledCall(request);
+const isEditing = this.editingScheduledCallId !== null;
+  request$.subscribe({
+
+    next: () => {
+
+      this.isSavingScheduledCall = false;
+      this.closeScheduleCallModal();
+
+      this.loadScheduledCalls();
+
+      alert(
+        this.editingScheduledCallId
+          ? 'Scheduled call updated successfully.'
+          : 'Call scheduled successfully.'
+      );
+    },
+
+    error: (err) => {
+
+      this.isSavingScheduledCall = false;
+
+      console.error('Schedule Call Save Error:', err);
+
+      alert(
+        err?.error?.message ||
+        'Unable to save scheduled call. Please try again.'
+      );
+    }
+  });
+}
+
+
+cancelScheduledCall(call: ScheduledCall): void {
+
+  if (!confirm('Are you sure you want to cancel this scheduled call?')) {
+    return;
+  }
+
+  this.leadService.cancelScheduledCall(call.id).subscribe({
+
+    next: () => {
+      this.loadScheduledCalls();
+    },
+
+    error: (err) => {
+      console.error(err);
+      alert('Unable to cancel scheduled call.');
+    }
+  });
+}
+
+
+completeScheduledCall(call: ScheduledCall): void {
+
+  if (!confirm('Mark this call as completed?')) {
+    return;
+  }
+
+  this.leadService.completeScheduledCall(call.id).subscribe({
+
+    next: () => {
+      this.loadScheduledCalls();
+    },
+
+    error: (err) => {
+      console.error(err);
+      alert('Unable to complete scheduled call.');
+    }
+  });
+}
 
   // ==========================================
   // FOLLOW-UP
@@ -901,7 +1101,31 @@ nextLead(): void {
 
     alert('Follow-up scheduled!');
   }
+// ==========================================
+// SCHEDULE CALL
+// ==========================================
 
+showScheduleCallModal = false;
+
+scheduledCalls: ScheduledCall[] = [];
+scheduledCallsLoading = false;
+scheduledCallsError = '';
+
+isSavingScheduledCall = false;
+
+editingScheduledCallId: number | null = null;
+
+scheduleCallDateTime = '';
+scheduleCallReminderMinutes = 15;
+scheduleCallNotes = '';
+
+reminderOptions = [
+  { label: 'At call time', value: 0 },
+  { label: '5 minutes before', value: 5 },
+  { label: '15 minutes before', value: 15 },
+  { label: '30 minutes before', value: 30 },
+  { label: '1 hour before', value: 60 }
+];
   // ==========================================
   // CUSTOMER CONVERSION
   // ==========================================

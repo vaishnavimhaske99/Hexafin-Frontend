@@ -1526,3 +1526,265 @@
     font-size: 12px;
   }
 }
+
+/* =========================================
+   SCHEDULE CALL - NOTES HEADER
+========================================= */
+
+.schedule-notes-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.notes-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.note-count {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =========================================
+   SCHEDULED CALLS SECTION
+========================================= */
+
+.scheduled-calls-section {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.scheduled-calls-section .section-heading {
+  margin-bottom: 18px;
+}
+
+.scheduled-call-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scheduled-call-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.scheduled-call-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.scheduled-call-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.scheduled-call-date {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.scheduled-call-date strong {
+  font-weight: 700;
+}
+
+.scheduled-call-date span {
+  color: #475569;
+  font-weight: 600;
+}
+
+.scheduled-call-notes {
+  margin: 10px 0;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.scheduled-call-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.scheduled-call-meta .status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.scheduled-call-meta .status-pending {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.scheduled-call-meta .status-completed {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.scheduled-call-meta .status-cancelled {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+/* =========================================
+   SCHEDULED CALL ACTIONS
+========================================= */
+
+.scheduled-call-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.scheduled-call-actions .btn {
+  white-space: nowrap;
+}
+
+.scheduled-call-actions .danger {
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.scheduled-call-actions .danger:hover {
+  background: #fef2f2;
+}
+
+/* =========================================
+   SCHEDULE CALL MODAL
+========================================= */
+
+.schedule-call-modal {
+  width: 100%;
+  max-width: 520px;
+}
+
+.schedule-call-modal .modal-header {
+  align-items: flex-start;
+}
+
+.schedule-call-modal .modal-header h2 {
+  margin: 0;
+}
+
+.schedule-call-modal .modal-header p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.schedule-call-modal .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.schedule-call-modal .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.schedule-call-modal .form-control {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.schedule-call-modal textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.schedule-call-modal .modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 16px;
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+  .schedule-notes-heading {
+    align-items: flex-start;
+  }
+
+  .notes-heading-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .scheduled-call-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+  }
+
+  .scheduled-call-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .scheduled-call-actions .btn:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .schedule-call-modal {
+    max-width: calc(100vw - 24px);
+  }
+
+  .schedule-call-modal .modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .schedule-call-modal .modal-actions .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .scheduled-call-date {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .scheduled-call-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .scheduled-call-actions .btn:last-child {
+    grid-column: auto;
+  }
+}

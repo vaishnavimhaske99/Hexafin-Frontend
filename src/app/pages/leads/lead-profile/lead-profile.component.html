@@ -151,22 +151,21 @@
 <!-- ==================== 1. OVERVIEW TAB ==================== -->
 <section class="content-card" *ngIf="activeTab === 'overview'">
 
-  <!-- SECTION HEADER -->
-  <div class="section-heading edit-section-heading">
-    <div>
-      <h2>Lead Overview</h2>
-      <p *ngIf="!isEditMode">View and manage lead information.</p>
-      <p *ngIf="isEditMode">Update the lead details below.</p>
-    </div>
-
-    <button
-      *ngIf="!isEditMode"
-      type="button"
-      class="btn btn-primary"
-      (click)="startEdit()">
-      ✏️ Edit Details
-    </button>
+<!-- SECTION HEADER -->
+<div class="section-heading">
+  <div>
+    <h2>Enquiry Details</h2>
+    <p>View and manage enquiry information.</p>
   </div>
+
+  <button
+    *ngIf="!isEditMode"
+    type="button"
+    class="btn btn-primary"
+    (click)="startEdit()">
+    ✏️ Edit Details
+  </button>
+</div>
 
   <!-- SUCCESS MESSAGE -->
   <div class="edit-success-message" *ngIf="editSuccessMessage">
@@ -505,70 +504,304 @@
         </section>
 
         <!-- ==================== 4. NOTES TAB ==================== -->
-        <section class="content-card" *ngIf="activeTab === 'notes'">
-          <div class="section-heading">
-            <div>
-              <h2>Lead Notes</h2>
-              <p>Internal notes about this lead.</p>
-            </div>
-            <span class="note-count">{{ notes.length }} notes</span>
+       
+<!-- ==================== 4. NOTES TAB ==================== -->
+<section class="content-card" *ngIf="activeTab === 'notes'">
+
+  <!-- NOTES HEADER -->
+  <div class="section-heading schedule-notes-heading">
+
+    <div>
+      <h2>Lead Notes</h2>
+      <p>Internal notes about this enquiry.</p>
+    </div>
+
+    <div class="notes-heading-actions">
+
+      <span class="note-count">
+        {{ notes.length }} notes
+      </span>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="openScheduleCallModal()">
+        📅 Schedule Call
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ADD NOTE -->
+  <div class="add-note-box">
+
+    <textarea
+      [(ngModel)]="newNoteContent"
+      placeholder="Write a note (e.g. Client needs ₹50L at 8.5% interest)..."
+      rows="3"
+      [disabled]="isSavingNote">
+    </textarea>
+
+    <div class="note-form-footer">
+
+      <small>Logged in as: {{ userRole }}</small>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="saveNote()"
+        [disabled]="!newNoteContent.trim() || isSavingNote">
+
+        {{ isSavingNote ? 'Saving...' : '+ Add Note' }}
+
+      </button>
+
+    </div>
+  </div>
+
+  <!-- NOTES LOADING -->
+  <div class="state-message" *ngIf="notesLoading">
+    <div class="loader"></div>
+    <p>Loading notes...</p>
+  </div>
+
+  <!-- NOTES LIST -->
+  <div class="notes-list" *ngIf="!notesLoading">
+
+    <div class="empty-state" *ngIf="notes.length === 0">
+      <span class="empty-icon">📝</span>
+      <h3>No notes yet</h3>
+      <p>Add the first note about this enquiry using the form above.</p>
+    </div>
+
+    <div class="note-card" *ngFor="let note of notes">
+
+      <ng-container *ngIf="editingNoteId !== note.id">
+
+        <div class="note-content">
+          {{ note.content }}
+        </div>
+
+        <div class="note-footer">
+
+          <div class="note-meta">
+            <span>
+              📅 {{ note.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+            </span>
+
+            <span class="note-author">
+              👤 {{ note.createdByName || 'Unknown User' }}
+            </span>
           </div>
 
-          <div class="add-note-box">
-            <textarea
-              [(ngModel)]="newNoteContent"
-              placeholder="Write a note (e.g. 'Client needs ₹50L at 8.5% interest')..."
-              rows="3"
-              [disabled]="isSavingNote">
-            </textarea>
-            <div class="note-form-footer">
-              <small>Logged in as: {{ userRole }}</small>
-              <button
-                class="btn btn-primary"
-                (click)="saveNote()"
-                [disabled]="!newNoteContent.trim() || isSavingNote">
-                {{ isSavingNote ? 'Saving...' : '+ Add Note' }}
-              </button>
-            </div>
+          <div class="note-actions">
+
+            <button
+              type="button"
+              class="btn-icon"
+              (click)="startEditNote(note)"
+              title="Edit">
+              ✏
+            </button>
+
+            <button
+              type="button"
+              class="btn-icon danger"
+              (click)="deleteNote(note.id)"
+              title="Delete">
+              🗑
+            </button>
+
+          </div>
+        </div>
+
+      </ng-container>
+
+      <!-- EDIT NOTE -->
+      <ng-container *ngIf="editingNoteId === note.id">
+
+        <textarea
+          [(ngModel)]="editingNoteContent"
+          rows="3"
+          class="edit-textarea">
+        </textarea>
+
+        <div class="edit-actions">
+
+          <button
+            type="button"
+            class="btn btn-outline"
+            (click)="cancelEditNote()">
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="updateNote()">
+            Save Changes
+          </button>
+
+        </div>
+
+      </ng-container>
+
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- SCHEDULED CALLS -->
+  <!-- ========================================== -->
+
+  <div class="scheduled-calls-section">
+
+    <div class="section-heading">
+
+      <div>
+        <h2>Scheduled Calls</h2>
+        <p>Upcoming calls and previous scheduled calls.</p>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-outline"
+        (click)="loadScheduledCalls()"
+        [disabled]="scheduledCallsLoading">
+        Refresh
+      </button>
+
+    </div>
+
+    <!-- LOADING -->
+    <div class="state-message" *ngIf="scheduledCallsLoading">
+      <div class="loader"></div>
+      <p>Loading scheduled calls...</p>
+    </div>
+
+    <!-- ERROR -->
+    <div
+      class="error-message"
+      *ngIf="!scheduledCallsLoading && scheduledCallsError">
+
+      <p>{{ scheduledCallsError }}</p>
+
+      <button
+        type="button"
+        class="btn btn-outline"
+        (click)="loadScheduledCalls()">
+        Retry
+      </button>
+
+    </div>
+
+    <!-- EMPTY -->
+    <div
+      class="empty-state"
+      *ngIf="!scheduledCallsLoading &&
+             !scheduledCallsError &&
+             scheduledCalls.length === 0">
+
+      <span class="empty-icon">📅</span>
+      <h3>No scheduled calls</h3>
+      <p>Schedule your first call using the button above.</p>
+
+    </div>
+
+    <!-- CALL LIST -->
+    <div
+      class="scheduled-call-list"
+      *ngIf="!scheduledCallsLoading && !scheduledCallsError">
+
+      <div
+        class="scheduled-call-card"
+        *ngFor="let call of scheduledCalls">
+
+        <div class="scheduled-call-info">
+
+          <div class="scheduled-call-date">
+
+            <strong>
+              📅 {{ call.scheduledAt | date:'dd MMM yyyy' }}
+            </strong>
+
+            <span>
+              {{ call.scheduledAt | date:'hh:mm a' }}
+            </span>
+
           </div>
 
-          <div class="state-message" *ngIf="notesLoading">
-            <div class="loader"></div>
-            <p>Loading notes...</p>
+          <p class="scheduled-call-notes">
+            {{ call.notes || 'No additional notes' }}
+          </p>
+
+          <div class="scheduled-call-meta">
+
+            <span
+              class="status-badge"
+              [ngClass]="{
+                'status-pending': call.status === 'PENDING',
+                'status-completed': call.status === 'COMPLETED',
+                'status-cancelled': call.status === 'CANCELLED'
+              }">
+
+              {{ call.status }}
+
+            </span>
+
+            <span *ngIf="call.reminderSent">
+              ✓ Reminder sent
+            </span>
+
+            <span
+              *ngIf="!call.reminderSent && call.status === 'PENDING'">
+              Reminder pending
+            </span>
+
           </div>
 
-          <div class="notes-list" *ngIf="!notesLoading">
-            <div class="empty-state" *ngIf="notes.length === 0">
-              <span class="empty-icon">📝</span>
-              <h3>No notes yet</h3>
-              <p>Add the first note about this lead using the form above.</p>
-            </div>
+        </div>
 
-            <div class="note-card" *ngFor="let note of notes">
-              <ng-container *ngIf="editingNoteId !== note.id">
-                <div class="note-content">{{ note.content }}</div>
-                <div class="note-footer">
-                  <div class="note-meta">
-                    <span>📅 {{ note.createdAt | date:'dd MMM yyyy, hh:mm a' }}</span>
-                    <span class="note-author">👤 {{ note.createdByName || 'Unknown User' }}</span>
-                  </div>
-                  <div class="note-actions">
-                    <button class="btn-icon" (click)="startEditNote(note)" title="Edit">✏</button>
-                    <button class="btn-icon danger" (click)="deleteNote(note.id)" title="Delete">🗑</button>
-                  </div>
-                </div>
-              </ng-container>
+        <!-- ACTIONS -->
+        <div
+          class="scheduled-call-actions"
+          *ngIf="call.status === 'PENDING'">
 
-              <ng-container *ngIf="editingNoteId === note.id">
-                <textarea [(ngModel)]="editingNoteContent" rows="3" class="edit-textarea"></textarea>
-                <div class="edit-actions">
-                  <button class="btn btn-outline" (click)="cancelEditNote()">Cancel</button>
-                  <button class="btn btn-primary" (click)="updateNote()">Save Changes</button>
-                </div>
-              </ng-container>
-            </div>
-          </div>
-        </section>
+          <button
+            type="button"
+            class="btn btn-outline"
+            (click)="editScheduledCall(call)">
+            ✏ Edit
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="completeScheduledCall(call)">
+            ✓ Complete
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-outline danger"
+            (click)="cancelScheduledCall(call)">
+            Cancel
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- SCHEDULED CALLS -->
+<!-- ========================================== -->
+
+
+
+
 
         <!-- ==================== 5. ACTIVITY HISTORY TAB ==================== -->
         <section class="content-card" *ngIf="activeTab === 'history'">
@@ -739,6 +972,134 @@
       </div>
     </div>
   </div>
+<!-- ========================================== -->
+<!-- SCHEDULE CALL MODAL -->
+<!-- ========================================== -->
+
+<!-- ========================================== -->
+<!-- SCHEDULE CALL MODAL -->
+<!-- ========================================== -->
+
+<div
+  class="modal-backdrop"
+  *ngIf="showScheduleCallModal"
+  (click)="closeScheduleCallModal()">
+
+  <div
+    class="modal-box schedule-call-modal"
+    (click)="$event.stopPropagation()">
+
+    <!-- HEADER -->
+    <div class="modal-header">
+
+      <div>
+        <h2>
+          {{ editingScheduledCallId
+            ? '✏ Edit Scheduled Call'
+            : '📅 Schedule Call' }}
+        </h2>
+
+        <p>Set a date, time and reminder for this enquiry.</p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-close"
+        (click)="closeScheduleCallModal()">
+        ✕
+      </button>
+
+    </div>
+
+    <!-- BODY -->
+    <div class="modal-body">
+
+      <!-- DATE & TIME -->
+      <div class="form-group">
+
+        <label class="form-label">
+          Call Date & Time <span class="required">*</span>
+        </label>
+
+        <input
+          type="datetime-local"
+          class="form-control"
+          [(ngModel)]="scheduleCallDateTime"
+          required />
+
+      </div>
+
+      <!-- REMINDER -->
+      <div class="form-group">
+
+        <label class="form-label">
+          Reminder
+        </label>
+
+        <select
+          class="form-control"
+          [(ngModel)]="scheduleCallReminderMinutes">
+
+          <option
+            *ngFor="let option of reminderOptions"
+            [ngValue]="option.value">
+            {{ option.label }}
+          </option>
+
+        </select>
+
+      </div>
+
+      <!-- NOTES -->
+      <div class="form-group">
+
+        <label class="form-label">
+          Call Purpose / Notes
+        </label>
+
+        <textarea
+          class="form-control"
+          rows="4"
+          [(ngModel)]="scheduleCallNotes"
+          placeholder="Example: Discuss loan eligibility, interest rate and required documents...">
+        </textarea>
+
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="modal-actions">
+
+      <button
+        type="button"
+        class="btn btn-outline"
+        (click)="closeScheduleCallModal()"
+        [disabled]="isSavingScheduledCall">
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="saveScheduledCall()"
+        [disabled]="isSavingScheduledCall || !scheduleCallDateTime">
+
+        {{
+          isSavingScheduledCall
+            ? 'Saving...'
+            : editingScheduledCallId
+              ? 'Update Schedule'
+              : 'Save Schedule'
+        }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
 
   <!-- ==================== CUSTOMER CONVERSION FORM MODAL ==================== -->
   <!-- ==================== CUSTOMER CONVERSION FORM MODAL ==================== -->
