@@ -34,6 +34,7 @@ export class UserLayoutComponent implements OnInit, OnDestroy {
 
     this.leadService.getMyDueReminders().subscribe({
       next: (reminders) => {
+        console.log('MY DUE REMINDERS RESPONSE:', reminders);
         const dueReminder = (reminders || []).find(
           reminder => !this.shownReminderIds.has(reminder.id)
         );
