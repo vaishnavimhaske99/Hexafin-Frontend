@@ -21,8 +21,10 @@ export class UserLayoutComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     console.log('SALES REMINDER POLLING STARTED');
 
+    // Check immediately after login
     this.checkDueReminders();
 
+    // Check every 30 seconds
     this.reminderSubscription = interval(30000).subscribe(() => {
       console.log('CHECKING SALES REMINDERS...');
       this.checkDueReminders();
@@ -30,48 +32,70 @@ export class UserLayoutComponent implements OnInit, OnDestroy {
   }
 
   checkDueReminders(): void {
+
     if (this.reminderPopupVisible) return;
 
     this.leadService.getMyDueReminders().subscribe({
+
       next: (reminders) => {
+
         console.log('MY DUE REMINDERS RESPONSE:', reminders);
+
         const dueReminder = (reminders || []).find(
           reminder => !this.shownReminderIds.has(reminder.id)
         );
 
-        if (!dueReminder) return;
+        console.log('SELECTED REMINDER:', dueReminder);
+
+        if (!dueReminder) {
+          console.log('NO DUE REMINDER FOUND');
+          return;
+        }
 
         this.currentReminder = dueReminder;
         this.reminderPopupVisible = true;
         this.shownReminderIds.add(dueReminder.id);
 
-        console.log('DUE REMINDER FOUND:', dueReminder);
+        console.log('POPUP OPEN:', this.currentReminder);
       },
+
       error: (err) => {
-        console.error('Reminder check failed:', err);
+        console.error('REMINDER API FAILED:', err);
+        console.error('STATUS:', err.status);
+        console.error('ERROR DETAILS:', err.error);
       }
+
     });
   }
 
   closeReminderPopup(): void {
-    this.reminderPopupVisible = false;
 
     if (!this.currentReminder) return;
 
     const reminderId = this.currentReminder.id;
 
     this.leadService.markReminderSent(reminderId).subscribe({
+
       next: () => {
+        console.log('REMINDER MARKED AS SENT:', reminderId);
+
+        this.reminderPopupVisible = false;
         this.currentReminder = null;
       },
+
       error: (err) => {
-        console.error('Unable to mark reminder as sent:', err);
+        console.error('UNABLE TO MARK REMINDER AS SENT:', err);
+
+        this.reminderPopupVisible = false;
         this.currentReminder = null;
       }
+
     });
   }
 
   ngOnDestroy(): void {
     this.reminderSubscription?.unsubscribe();
+    console.log('SALES REMINDER POLLING STOPPED');
   }
+
 }
