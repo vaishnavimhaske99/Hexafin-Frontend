@@ -320,7 +320,7 @@ this.nextLeadId = id + 1;
     this.activities = [];
     this.notes = [];
     this.statusHistory = [];
-    this.loadScheduledCalls();
+   
 this.scheduledCalls = [];
 this.scheduledCallsError = '';
 this.scheduledCallsLoading = false;
@@ -359,7 +359,7 @@ this.scheduledCallsLoading = false;
       next: (res: Lead) => {
         this.lead = res;
         this.loading = false;
-
+this.loadScheduledCalls();
         if (openEdit) {
           this.startEdit();
         }

@@ -73,3 +73,107 @@ app-header {
   }
 
 }
+
+/* SCHEDULED CALL REMINDER POPUP */
+
+.reminder-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.reminder-popup {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 30px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: reminderPopupIn 0.25s ease;
+}
+
+.reminder-icon {
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.reminder-popup h2 {
+  margin: 0 0 8px;
+  color: #0f172a;
+  font-size: 22px;
+}
+
+.reminder-subtitle {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.reminder-details {
+  text-align: left;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 22px;
+}
+
+.reminder-detail-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+.reminder-detail-row:last-child {
+  margin-bottom: 0;
+}
+
+.reminder-detail-row span {
+  color: #64748b;
+}
+
+.reminder-detail-row strong {
+  color: #1e293b;
+  overflow-wrap: anywhere;
+}
+
+.reminder-dismiss-btn {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reminder-dismiss-btn:hover {
+  background: #1d4ed8;
+}
+
+@keyframes reminderPopupIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .reminder-popup {
+    padding: 22px;
+  }
+}
