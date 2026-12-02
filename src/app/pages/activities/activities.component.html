@@ -1,0 +1,224 @@
+
+<div class="activities-page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="breadcrumb">
+        <span>CRM Workspace</span>
+        <i class="bi bi-chevron-right"></i>
+        <span>Activities</span>
+      </div>
+
+      <h1>Activities & Work History</h1>
+      <p>Monitor your interactions, customer communication and daily work history.</p>
+    </div>
+
+    <button class="refresh-btn"
+            type="button"
+            (click)="loadActivities()"
+            [disabled]="loading">
+      <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i>
+      Refresh
+    </button>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="summary-grid">
+
+    <div class="summary-card total-card">
+      <div class="summary-info">
+        <span>Total Activities</span>
+        <h2>{{ activities.length }}</h2>
+        <small>All recorded interactions</small>
+      </div>
+      <div class="summary-icon purple">
+        <i class="bi bi-activity"></i>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-info">
+        <span>Calls</span>
+        <h2>{{ getActivityCount('CALL') }}</h2>
+        <small>Call interactions</small>
+      </div>
+      <div class="summary-icon blue">
+        <i class="bi bi-telephone"></i>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-info">
+        <span>Meetings</span>
+        <h2>{{ getActivityCount('MEETING') }}</h2>
+        <small>Customer meetings</small>
+      </div>
+      <div class="summary-icon orange">
+        <i class="bi bi-calendar-event"></i>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-info">
+        <span>Messages & Emails</span>
+        <h2>{{ getActivityCount('WHATSAPP') + getActivityCount('EMAIL') + getActivityCount('TEXT') }}</h2>
+        <small>Digital communication</small>
+      </div>
+      <div class="summary-icon green">
+        <i class="bi bi-chat-dots"></i>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ACTIVITY PANEL -->
+  <div class="activity-panel">
+
+    <div class="panel-heading">
+      <div>
+        <h2>Activity Timeline</h2>
+        <p>Review your recent enquiry interactions</p>
+      </div>
+
+      <span class="record-count">
+        <i class="bi bi-clock-history"></i>
+        {{ activities.length }} Records
+      </span>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input
+          type="text"
+          placeholder="Search enquiry, description or activity..."
+          [(ngModel)]="searchText">
+      </div>
+
+      <select [(ngModel)]="selectedType" class="filter-select">
+        <option value="ALL">All Activities</option>
+        <option value="CALL">Calls</option>
+        <option value="WHATSAPP">WhatsApp</option>
+        <option value="EMAIL">Emails</option>
+        <option value="TEXT">Messages</option>
+        <option value="MEETING">Meetings</option>
+        <option value="OTHER">Other</option>
+      </select>
+
+    </div>
+
+    <!-- LOADING -->
+    <div class="state-container" *ngIf="loading">
+      <div class="loader"></div>
+      <h3>Loading Activities</h3>
+      <p>Please wait while we fetch your work history.</p>
+    </div>
+
+    <!-- ERROR -->
+    <div class="state-container error-state"
+         *ngIf="!loading && errorMessage">
+      <div class="state-icon error-icon">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+      <h3>Unable to Load Activities</h3>
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="loadActivities()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Try Again
+      </button>
+    </div>
+
+    <!-- EMPTY -->
+    <div class="state-container"
+         *ngIf="!loading && !errorMessage && activities.length === 0">
+      <div class="state-icon empty-icon">
+        <i class="bi bi-calendar2-x"></i>
+      </div>
+      <h3>No Activities Yet</h3>
+      <p>Your calls, meetings, messages and other enquiry interactions will appear here.</p>
+    </div>
+
+    <!-- NO FILTER RESULTS -->
+    <div class="state-container"
+         *ngIf="!loading && !errorMessage && activities.length > 0 && filteredActivities.length === 0">
+      <div class="state-icon empty-icon">
+        <i class="bi bi-search"></i>
+      </div>
+      <h3>No Matching Activities</h3>
+      <p>Try changing your search or activity filter.</p>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="timeline"
+         *ngIf="!loading && !errorMessage && filteredActivities.length > 0">
+
+      <div class="timeline-date">
+        <span>ACTIVITY HISTORY</span>
+        <div></div>
+      </div>
+
+      <div class="timeline-item"
+           *ngFor="let activity of filteredActivities; trackBy: trackByActivityId">
+
+        <div class="timeline-left">
+          <div class="timeline-icon"
+               [ngClass]="'type-' + activity.type.toLowerCase()">
+            <i class="bi" [ngClass]="getActivityIcon(activity.type)"></i>
+          </div>
+        </div>
+
+        <div class="timeline-content">
+
+          <div class="activity-top">
+            <div class="activity-heading">
+              <h3>{{ getActivityLabel(activity.type) }}</h3>
+              <span class="activity-status">
+                <i class="bi bi-check-circle-fill"></i>
+                Recorded
+              </span>
+            </div>
+
+            <span class="activity-time">
+              <i class="bi bi-clock"></i>
+              {{ activity.activityDateTime | date:'dd MMM yyyy, hh:mm a' }}
+            </span>
+          </div>
+
+          <div class="enquiry-details">
+            <i class="bi bi-person-lines-fill"></i>
+            <span>{{ activity.leadName || ('Enquiry #' + activity.leadId) }}</span>
+            <span class="enquiry-id">ID: #{{ activity.leadId }}</span>
+          </div>
+
+          <p class="activity-description">
+            {{ activity.description || 'No description provided.' }}
+          </p>
+
+          <div class="activity-footer">
+            <span *ngIf="activity.userName">
+              <i class="bi bi-person-circle"></i>
+              {{ activity.userName }}
+            </span>
+
+            <span>
+              <i class="bi bi-calendar3"></i>
+              {{ activity.createdAt | date:'dd MMM yyyy' }}
+            </span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="page-footer" *ngIf="!loading && !errorMessage && activities.length > 0">
+    <span>Showing {{ filteredActivities.length }} of {{ activities.length }} activities</span>
+    <span><i class="bi bi-shield-check"></i> Your personal work history</span>
+  </div>
+
+</div>

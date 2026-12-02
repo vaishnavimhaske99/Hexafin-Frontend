@@ -8,12 +8,12 @@
         <span>CRM Workspace</span>
         <i class="bi bi-chevron-right"></i>
         <span>My Enquiries</span>
-      </div>
+      
 
-      <h1>My Enquiries</h1>
+   
       <p>View and manage all enquiries assigned to your account.</p>
     </div>
-
+   
     <div class="heading-actions">
       <div class="lead-count">
         <i class="bi bi-people"></i>
@@ -30,7 +30,9 @@
       </button>
     </div>
   </div>
-
+<h1>My Enquiries</h1></div> <div><button class="btn btn-primary" (click)="openAddLead()">
+        + Add Enquiry
+      </button></div>  
   <!-- LOADING -->
   <div *ngIf="loading" class="message loading-message">
     <div class="spinner-border text-primary"></div>

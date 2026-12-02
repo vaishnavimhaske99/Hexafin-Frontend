@@ -477,7 +477,9 @@ nextPage(): void {
     );
 
   }
-}
+} 
+
+  
   get filteredLeads(): Lead[] {
 
     if (this.selectedFilter === 'ALL') {

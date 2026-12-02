@@ -52,6 +52,7 @@ import { CustomerProfileComponent } from './pages/customers/customer-profile/cus
 import { ManagerSidebarComponent } from './layout/manager-sidebar/manager-sidebar.component';
 import { AnnouncementsComponent } from './pages/announcements/announcements.component';
 import { ChatComponent } from './pages/chat/chat.component';
+import { ActivitiesComponent } from './pages/activities/activities.component';
 
 
 @NgModule({
@@ -80,6 +81,7 @@ import { ChatComponent } from './pages/chat/chat.component';
     ManagerSidebarComponent,
     AnnouncementsComponent,
     ChatComponent,
+    ActivitiesComponent,
   
     
   ],

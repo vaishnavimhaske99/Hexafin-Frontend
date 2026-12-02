@@ -36,6 +36,7 @@ import { AnnouncementsComponent } from './pages/announcements/announcements.comp
 import { ChatComponent } from './pages/chat/chat.component';
 import { LocationTrackingComponent } from './pages/location-tracking/location-tracking.component';
 import { AdminLocationDashboardComponent } from './pages/admin-location-dashboard/admin-location-dashboard.component';
+import { ActivitiesComponent } from './pages/activities/activities.component';
 
 const routes: Routes = [
 
@@ -193,23 +194,23 @@ const routes: Routes = [
     canMatch: [canMatchRole(['SALES'])],
 
     children: [
-{ path: 'announcements', component: AnnouncementsComponent },
-{ path: 'chat', component: ChatComponent },
-{ path: 'location-tracking', component: LocationTrackingComponent },
-      { path: 'user-dashboard', component: UserDashboardComponent },
+  { path: 'announcements', component: AnnouncementsComponent },
+  { path: 'chat', component: ChatComponent },
+  { path: 'location-tracking', component: LocationTrackingComponent },
 
-      { path: 'user-profile', component: UserProfileComponent },
+  { path: 'user-dashboard', component: UserDashboardComponent },
 
-      { path: 'my-leads', component: MyLeadsComponent },
+  { path: 'activities', component: ActivitiesComponent },
+{ path: 'leads/add', component: AddLeadComponent },
+  { path: 'user-profile', component: UserProfileComponent },
 
-      { path: 'my-leads/:id', component: LeadProfileComponent },
+  { path: 'my-leads', component: MyLeadsComponent },
+  { path: 'my-leads/:id', component: LeadProfileComponent },
 
-      // Customers
-      { path: 'customers', component: CustomersComponent },
-      { path: 'customers/:id', component: CustomerProfileComponent }
-
-    ]
-  },
+  // Customers
+  { path: 'customers', component: CustomersComponent },
+  { path: 'customers/:id', component: CustomerProfileComponent }
+] },
 
   // Fallback Route
   {

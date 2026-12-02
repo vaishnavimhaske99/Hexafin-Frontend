@@ -241,6 +241,9 @@ export class MyLeadsComponent implements OnInit {
 openLead(id: number): void {
   this.router.navigate(['/my-leads', id]);
 }
+openAddLead(): void {
+    this.router.navigate(['/leads/add']);
+  }
   // EDIT LEAD
   editLead(leadId: number): void {
 
