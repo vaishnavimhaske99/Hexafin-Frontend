@@ -1,3 +1,4 @@
+
 <div class="user-layout">
 
   <app-user-sidebar></app-user-sidebar>
@@ -10,4 +11,47 @@
     </main>
   </div>
 
+</div>
+
+<!-- SCHEDULED CALL REMINDER POPUP -->
+<div
+  class="reminder-overlay"
+  *ngIf="reminderPopupVisible && currentReminder">
+
+  <div class="reminder-popup">
+
+    <div class="reminder-icon">📞</div>
+
+    <h2>Scheduled Call Reminder</h2>
+
+    <p class="reminder-subtitle">
+      It's time for your scheduled call!
+    </p>
+
+    <div class="reminder-details">
+
+      <div class="reminder-detail-row">
+        <span>📅 Date & Time</span>
+        <strong>
+          {{ currentReminder.scheduledAt | date:'dd MMM yyyy, hh:mm a' }}
+        </strong>
+      </div>
+
+      <div class="reminder-detail-row">
+        <span>📝 Notes</span>
+        <strong>
+          {{ currentReminder.notes || 'No additional notes' }}
+        </strong>
+      </div>
+
+    </div>
+
+    <button
+      type="button"
+      class="reminder-dismiss-btn"
+      (click)="closeReminderPopup()">
+      OK, Got it
+    </button>
+
+  </div>
 </div>
