@@ -495,7 +495,7 @@
               <strong>Log a Meeting</strong>
               <small>Record meeting notes</small>
             </div>
-            <div class="action-card" (click)="openFollowUpModal()">
+          <div class="action-card" (click)="openScheduleCallModal()">
               <span class="action-icon">📅</span>
               <strong>Schedule Follow-up</strong>
               <small>Set a reminder</small>
@@ -653,10 +653,34 @@
   <!-- SCHEDULED CALLS -->
   <!-- ========================================== -->
 
+ 
+
+</section>
+
+
+
+
+<!-- ==================== 5. FOLLOW-UP TAB ==================== -->
+
+<section class="content-card" *ngIf="activeTab === 'follow-up'">
+
+  <div class="section-heading">
+    <div>
+      <h2>Follow-up Management</h2>
+      <p>Manage upcoming calls and previous follow-up activities.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="openScheduleCallModal()">
+      + Schedule Call
+    </button>
+  </div>
+
   <div class="scheduled-calls-section">
 
     <div class="section-heading">
-
       <div>
         <h2>Scheduled Calls</h2>
         <p>Upcoming calls and previous scheduled calls.</p>
@@ -669,45 +693,35 @@
         [disabled]="scheduledCallsLoading">
         Refresh
       </button>
-
     </div>
 
-    <!-- LOADING -->
     <div class="state-message" *ngIf="scheduledCallsLoading">
       <div class="loader"></div>
       <p>Loading scheduled calls...</p>
     </div>
 
-    <!-- ERROR -->
     <div
       class="error-message"
       *ngIf="!scheduledCallsLoading && scheduledCallsError">
-
       <p>{{ scheduledCallsError }}</p>
-
       <button
         type="button"
         class="btn btn-outline"
         (click)="loadScheduledCalls()">
         Retry
       </button>
-
     </div>
 
-    <!-- EMPTY -->
     <div
       class="empty-state"
       *ngIf="!scheduledCallsLoading &&
              !scheduledCallsError &&
              scheduledCalls.length === 0">
-
       <span class="empty-icon">📅</span>
       <h3>No scheduled calls</h3>
       <p>Schedule your first call using the button above.</p>
-
     </div>
 
-    <!-- CALL LIST -->
     <div
       class="scheduled-call-list"
       *ngIf="!scheduledCallsLoading && !scheduledCallsError">
@@ -719,7 +733,6 @@
         <div class="scheduled-call-info">
 
           <div class="scheduled-call-date">
-
             <strong>
               📅 {{ call.scheduledAt | date:'dd MMM yyyy' }}
             </strong>
@@ -727,7 +740,6 @@
             <span>
               {{ call.scheduledAt | date:'hh:mm a' }}
             </span>
-
           </div>
 
           <p class="scheduled-call-notes">
@@ -743,9 +755,7 @@
                 'status-completed': call.status === 'COMPLETED',
                 'status-cancelled': call.status === 'CANCELLED'
               }">
-
               {{ call.status }}
-
             </span>
 
             <span *ngIf="call.reminderSent">
@@ -758,10 +768,8 @@
             </span>
 
           </div>
-
         </div>
 
-        <!-- ACTIONS -->
         <div
           class="scheduled-call-actions"
           *ngIf="call.status === 'PENDING'">
@@ -796,11 +804,7 @@
 
 </section>
 
-<!-- SCHEDULED CALLS -->
-<!-- ========================================== -->
-
-
-
+<!-- ==================== 6. ACTIVITY HISTORY TAB ==================== -->
 
 
         <!-- ==================== 5. ACTIVITY HISTORY TAB ==================== -->

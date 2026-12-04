@@ -3,14 +3,12 @@
   import { AuthService } from '../services/auth.service';
 
   // ==========================================
-  // ✅ canMatchRole — Infinite Loop थांबवण्यासाठी
-  // (जर role match नाही, तर Angular पुढचा route तपासतो)
+ 
   // ==========================================
   export const canMatchRole = (allowedRoles: string[]): CanMatchFn => {
     return () => {
       const authService = inject(AuthService);
 
-      // लॉगिन नसेल तर route load करू नका
       if (!authService.isLoggedIn()) {
         return false;
       }
@@ -20,9 +18,7 @@
     };
   };
 
-  // ==========================================
-  // ✅ roleGuard — जुन्या code साठी (CanActivateFn)
-  // (जर role match नाही, तर स्वतःच्या dashboard वर पाठव)
+
   // ==========================================
   export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
     return () => {
@@ -42,7 +38,7 @@
         return true;
       }
 
-      // 4. ⚠️ Infinite loop टाळण्यासाठी — स्वतःच्या dashboard वर पाठव
+      
       console.warn(
         `Access denied. Role "${role}" cannot access this route. Redirecting to own dashboard.`
       );

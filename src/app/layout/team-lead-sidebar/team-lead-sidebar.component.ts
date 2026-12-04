@@ -1,5 +1,7 @@
+
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-team-lead-sidebar',
@@ -8,12 +10,13 @@ import { Router } from '@angular/router';
 })
 export class TeamLeadSidebarComponent {
 
-  constructor(private router: Router) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router
+  ) {}
 
   logout(): void {
-    // ✅ LocalStorage Clear कर
-    localStorage.clear();
-    // ✅ Login Page वर पाठव
+    this.authService.logout();
     this.router.navigate(['/login']);
   }
 }

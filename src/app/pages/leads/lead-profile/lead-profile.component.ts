@@ -265,13 +265,14 @@ nextLeadId: number | null = null;
     );
   }
 
-  tabs = [
-    { id: 'overview', label: 'Overview' },
-    { id: 'status-history', label: 'Status History' },
-    { id: 'actions', label: 'Actions' },
-    { id: 'notes', label: 'Notes' },
-    { id: 'history', label: 'Activity History' }
-  ];
+tabs = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'status-history', label: 'Status History' },
+  { id: 'actions', label: 'Actions' },
+  { id: 'notes', label: 'Notes' },
+  { id: 'follow-up', label: 'Follow-up' },
+  { id: 'history', label: 'Activity History' }
+];
 
   constructor(
     private route: ActivatedRoute,
