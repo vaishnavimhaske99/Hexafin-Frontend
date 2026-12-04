@@ -774,5 +774,174 @@
     </div>
 
   </div>
+
+  
+</div>
+<!-- FOLLOW-UP MODAL -->
+<div class="modal-overlay" *ngIf="showFollowUpModal">
+
+  <div class="modal-container follow-up-modal">
+
+    <div class="modal-header">
+      <div>
+        <h2>Schedule Follow-up</h2>
+        <p>Create a new customer follow-up activity</p>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        (click)="closeFollowUpModal()">
+        &times;
+      </button>
+    </div>
+
+    <form (ngSubmit)="saveFollowUp()">
+
+      <div class="form-group">
+        <label>Enquiry ID</label>
+        <input
+          type="number"
+          name="leadId"
+          [(ngModel)]="followUpForm.leadId"
+          required
+          min="1"
+          placeholder="Enter Enquiry ID">
+      </div>
+
+      <div class="form-group">
+        <label>Follow-up Type</label>
+        <select
+          name="type"
+          [(ngModel)]="followUpForm.type"
+          required>
+          <option value="CALL">Call</option>
+          <option value="WHATSAPP">WhatsApp</option>
+          <option value="EMAIL">Email</option>
+          <option value="MEETING">Meeting</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Scheduled Date & Time</label>
+        <input
+          type="datetime-local"
+          name="scheduledAt"
+          [(ngModel)]="followUpForm.scheduledAt"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label>Reminder Date & Time</label>
+        <input
+          type="datetime-local"
+          name="reminderAt"
+          [(ngModel)]="followUpForm.reminderAt">
+      </div>
+
+      <div class="form-group">
+        <label>Purpose</label>
+        <input
+          type="text"
+          name="purpose"
+          [(ngModel)]="followUpForm.purpose"
+          placeholder="e.g. Loan requirement discussion">
+      </div>
+
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea
+          name="notes"
+          [(ngModel)]="followUpForm.notes"
+          rows="3"
+          placeholder="Enter follow-up notes">
+        </textarea>
+      </div>
+
+      <div class="error-message" *ngIf="followUpError">
+        {{ followUpError }}
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn-cancel"
+          (click)="closeFollowUpModal()">
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="isSavingFollowUp">
+          {{ isSavingFollowUp ? 'Saving...' : 'Save Follow-up' }}
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+<!-- FOLLOW-UP LIST -->
+<div class="follow-up-list" *ngIf="followUps.length > 0">
+
+  <div class="follow-up-card"
+       *ngFor="let item of followUps">
+
+    <div class="follow-up-card-header">
+
+      <div>
+        <h3>{{ item.purpose || item.type }}</h3>
+        <span class="follow-up-type">
+          {{ item.type }}
+        </span>
+      </div>
+
+      <span
+        class="follow-up-status"
+        [ngClass]="item.status?.toLowerCase()">
+        {{ item.status }}
+      </span>
+
+    </div>
+
+    <div class="follow-up-details">
+
+      <p>
+        <strong>Enquiry:</strong>
+        {{ item.leadName || ('#' + item.leadId) }}
+      </p>
+
+      <p>
+        <strong>Scheduled:</strong>
+        {{ item.scheduledAt | date:'dd MMM yyyy, hh:mm a' }}
+      </p>
+
+      <p *ngIf="item.reminderAt">
+        <strong>Reminder:</strong>
+        {{ item.reminderAt | date:'dd MMM yyyy, hh:mm a' }}
+      </p>
+
+      <p *ngIf="item.assignedToName">
+        <strong>Assigned To:</strong>
+        {{ item.assignedToName }}
+      </p>
+
+      <p *ngIf="item.notes">
+        <strong>Notes:</strong>
+        {{ item.notes }}
+      </p>
+
+    </div>
+
+  </div>
+
+</div>
+
+<div class="empty-follow-ups"
+     *ngIf="followUps.length === 0">
+
+  <p>No follow-ups found for this enquiry.</p>
+
 </div>
 </div>

@@ -1,0 +1,118 @@
+<div class="follow-up-page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div>
+      <h1>Follow-up Management</h1>
+      <p>Manage customer follow-ups and track your activities.</p>
+    </div>
+
+    <button class="add-followup-btn" type="button">
+      + Add Follow-up
+    </button>
+  </div>
+
+  <!-- DASHBOARD CARDS -->
+  <div class="followup-stats">
+
+    <div class="stat-card">
+      <div class="stat-icon today">📅</div>
+      <div>
+        <p>Today's Follow-ups</p>
+        <h2>{{ todayCount }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon upcoming">⏰</div>
+      <div>
+        <p>Upcoming</p>
+        <h2>{{ upcomingCount }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon overdue">⚠️</div>
+      <div>
+        <p>Overdue</p>
+        <h2>{{ overdueCount }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon completed">✓</div>
+      <div>
+        <p>Completed</p>
+        <h2>{{ completedCount }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOLLOW-UP TABLE -->
+  <div class="followup-table-section">
+
+    <div class="table-header">
+      <div>
+        <h2>All Follow-ups</h2>
+        <p>View and manage your scheduled customer activities.</p>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="loading-message">
+      Loading follow-ups...
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && followUps.length === 0">
+      <div class="empty-icon">📋</div>
+      <h3>No Follow-ups Found</h3>
+      <p>Your scheduled customer follow-ups will appear here.</p>
+    </div>
+
+    <div class="table-responsive" *ngIf="followUps.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>Enquiry</th>
+            <th>Type</th>
+            <th>Purpose</th>
+            <th>Scheduled Date</th>
+            <th>Assigned To</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of followUps">
+            <td>
+              {{ item.leadName || ('Enquiry #' + item.leadId) }}
+            </td>
+
+            <td>{{ item.type }}</td>
+
+            <td>{{ item.purpose || '-' }}</td>
+
+            <td>
+              {{ item.scheduledAt | date:'dd MMM yyyy, hh:mm a' }}
+            </td>
+
+            <td>{{ item.assignedToName || '-' }}</td>
+
+            <td>
+              <span class="status-badge"
+                    [ngClass]="item.status.toLowerCase()">
+                {{ item.status }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>

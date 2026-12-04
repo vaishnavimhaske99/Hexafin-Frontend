@@ -9,9 +9,11 @@ import { forkJoin } from 'rxjs';
 import {
   Lead,
   LeadService,
+  
   LoanProductType,
   PageResponse
 } from '../../services/lead.service';
+import { FollowUp, FollowUpService } from 'src/app/services/follow-up.service';
 
 interface UserDto {
   id: number;
@@ -121,12 +123,30 @@ isDeleting = false;
     'WON',
     'LOST'
   ];
+followUps: FollowUp[] = [];
 
+showFollowUpModal = false;
+isSavingFollowUp = false;
+followUpError = '';
+followUpSuccess = '';
+
+selectedFollowUpLeadId: number | null = null;
+
+followUpForm: FollowUp = {
+  leadId: 0,
+  type: 'CALL',
+  scheduledAt: '',
+  reminderAt: '',
+  purpose: '',
+  notes: '',
+  status: 'PENDING'
+};
   constructor(
     private leadService: LeadService,
     private router: Router,
     private route: ActivatedRoute,
-    private http: HttpClient
+    private http: HttpClient,
+    private followUpService: FollowUpService
   ) {}
 
   // INITIALIZATION
@@ -883,5 +903,123 @@ openLeadProfile(leadId: number): void {
       leadIds: leadIds
     }
   });
+}
+// OPEN FOLLOW-UP MODAL
+openFollowUpModal(leadId?: number): void {
+
+  this.followUpError = '';
+  this.followUpSuccess = '';
+
+  this.selectedFollowUpLeadId = leadId || null;
+
+  this.followUpForm = {
+    leadId: leadId || 0,
+    type: 'CALL',
+    scheduledAt: '',
+    reminderAt: '',
+    purpose: '',
+    notes: '',
+    status: 'PENDING'
+  };
+
+  this.showFollowUpModal = true;
+}
+
+// SAVE FOLLOW-UP
+saveFollowUp(): void {
+
+  if (
+    !this.followUpForm.leadId ||
+    !this.followUpForm.type ||
+    !this.followUpForm.scheduledAt
+  ) {
+    this.followUpError = 'Please fill all required fields.';
+    return;
+  }
+
+  const scheduledDate = new Date(this.followUpForm.scheduledAt);
+  const reminderDate = this.followUpForm.reminderAt
+    ? new Date(this.followUpForm.reminderAt)
+    : null;
+
+  if (scheduledDate <= new Date()) {
+    this.followUpError = 'Please select a future date and time.';
+    return;
+  }
+
+  if (reminderDate && reminderDate > scheduledDate) {
+    this.followUpError = 'Reminder must be before scheduled time.';
+    return;
+  }
+
+  this.isSavingFollowUp = true;
+  this.followUpError = '';
+
+  const payload: FollowUp = {
+    ...this.followUpForm,
+    leadId: Number(this.followUpForm.leadId),
+    scheduledAt: scheduledDate.toISOString(),
+    reminderAt: reminderDate ? reminderDate.toISOString() : undefined,
+    status: 'PENDING'
+  };
+
+  this.followUpService.createFollowUp(payload).subscribe({
+
+    next: (response) => {
+
+      this.isSavingFollowUp = false;
+      this.showFollowUpModal = false;
+
+      this.followUpSuccess = 'Follow-up created successfully.';
+
+      console.log('Follow-up Created:', response);
+    },
+
+    error: (error) => {
+
+      console.error('Create Follow-up Error:', error);
+
+      this.isSavingFollowUp = false;
+
+      this.followUpError =
+        error?.error?.message ||
+        error?.error ||
+        'Unable to create follow-up. Please try again.';
+    }
+  });
+}
+
+// LOAD FOLLOW-UPS FOR SELECTED LEAD
+loadFollowUps(leadId: number): void {
+
+  this.followUpService.getFollowUpsByLead(leadId).subscribe({
+
+    next: (response) => {
+      this.followUps = response || [];
+      console.log('Follow-ups Loaded:', this.followUps);
+    },
+
+    error: (error) => {
+      console.error('Load Follow-ups Error:', error);
+      this.followUps = [];
+    }
+  });
+}
+
+// OPEN FOLLOW-UP FOR A LEAD
+viewLeadFollowUps(leadId: number): void {
+
+  this.selectedFollowUpLeadId = leadId;
+  this.loadFollowUps(leadId);
+}
+// CLOSE FOLLOW-UP MODAL
+closeFollowUpModal(): void {
+
+  if (this.isSavingFollowUp) {
+    return;
+  }
+
+  this.showFollowUpModal = false;
+  this.followUpError = '';
 }
 }

@@ -53,6 +53,7 @@ import { ManagerSidebarComponent } from './layout/manager-sidebar/manager-sideba
 import { AnnouncementsComponent } from './pages/announcements/announcements.component';
 import { ChatComponent } from './pages/chat/chat.component';
 import { ActivitiesComponent } from './pages/activities/activities.component';
+import { FollowUpComponent } from './pages/follow-up/follow-up.component';
 
 
 @NgModule({
@@ -82,7 +83,7 @@ import { ActivitiesComponent } from './pages/activities/activities.component';
     AnnouncementsComponent,
     ChatComponent,
     ActivitiesComponent,
-  
+   
     
   ],
   imports: [

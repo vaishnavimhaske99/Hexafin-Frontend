@@ -37,6 +37,7 @@ import { ChatComponent } from './pages/chat/chat.component';
 import { LocationTrackingComponent } from './pages/location-tracking/location-tracking.component';
 import { AdminLocationDashboardComponent } from './pages/admin-location-dashboard/admin-location-dashboard.component';
 import { ActivitiesComponent } from './pages/activities/activities.component';
+import { FollowUpComponent } from './pages/follow-up/follow-up.component';
 
 const routes: Routes = [
 
@@ -72,7 +73,7 @@ const routes: Routes = [
 { path: 'chat', component: ChatComponent },
 
       { path: 'dashboard', component: DashboardComponent },
-
+{ path: 'follow-ups', component: FollowUpComponent },
       { path: 'my-organization', component: MyOrganizationComponent },
 
       { path: 'sales-users', component: SalesUsersComponent },
@@ -115,7 +116,7 @@ const routes: Routes = [
     children: [
 
       { path: 'manager-dashboard', component: ManagerDashboardComponent },
-
+{ path: 'follow-ups', component: FollowUpComponent },
       { path: 'my-organization', component: MyOrganizationComponent },
 
       // Leads
@@ -163,12 +164,14 @@ const routes: Routes = [
       // Leads
      // Leads
 { path: 'leads', component: LeadsComponent },
+
 { path: 'leads/all', component: LeadsComponent },
 { path: 'leads/assigned', component: LeadsComponent },
 { path: 'leads/unassigned', component: LeadsComponent },
 { path: 'leads/products', component: LeadsComponent },
 { path: 'leads/product/:product', component: LeadsComponent },
 { path: 'leads/:id', component: LeadProfileComponent },
+{ path: 'follow-ups', component: FollowUpComponent },
 
       // User
       { path: 'sales-user-dashboard/:userId', component: UserDashboardComponent },
@@ -197,7 +200,7 @@ const routes: Routes = [
   { path: 'announcements', component: AnnouncementsComponent },
   { path: 'chat', component: ChatComponent },
   { path: 'location-tracking', component: LocationTrackingComponent },
-
+{ path: 'follow-ups', component: FollowUpComponent },
   { path: 'user-dashboard', component: UserDashboardComponent },
 
   { path: 'activities', component: ActivitiesComponent },
