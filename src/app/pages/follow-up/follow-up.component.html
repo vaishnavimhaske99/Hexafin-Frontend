@@ -1,3 +1,4 @@
+
 <div class="follow-up-page">
 
   <!-- PAGE HEADER -->
@@ -15,7 +16,9 @@
   <!-- DASHBOARD CARDS -->
   <div class="followup-stats">
 
-    <div class="stat-card">
+    <div class="stat-card"
+         (click)="setFilter('TODAY')"
+         [class.active]="selectedFilter === 'TODAY'">
       <div class="stat-icon today">📅</div>
       <div>
         <p>Today's Follow-ups</p>
@@ -23,7 +26,9 @@
       </div>
     </div>
 
-    <div class="stat-card">
+    <div class="stat-card"
+         (click)="setFilter('UPCOMING')"
+         [class.active]="selectedFilter === 'UPCOMING'">
       <div class="stat-icon upcoming">⏰</div>
       <div>
         <p>Upcoming</p>
@@ -31,7 +36,9 @@
       </div>
     </div>
 
-    <div class="stat-card">
+    <div class="stat-card"
+         (click)="setFilter('OVERDUE')"
+         [class.active]="selectedFilter === 'OVERDUE'">
       <div class="stat-icon overdue">⚠️</div>
       <div>
         <p>Overdue</p>
@@ -39,7 +46,9 @@
       </div>
     </div>
 
-    <div class="stat-card">
+    <div class="stat-card"
+         (click)="setFilter('COMPLETED')"
+         [class.active]="selectedFilter === 'COMPLETED'">
       <div class="stat-icon completed">✓</div>
       <div>
         <p>Completed</p>
@@ -54,27 +63,53 @@
 
     <div class="table-header">
       <div>
-        <h2>All Follow-ups</h2>
+        <h2>
+          {{ selectedFilter === 'ALL' ? 'All Follow-ups' :
+             selectedFilter === 'TODAY' ? "Today's Follow-ups" :
+             selectedFilter === 'UPCOMING' ? 'Upcoming Follow-ups' :
+             selectedFilter === 'OVERDUE' ? 'Overdue Follow-ups' :
+             'Completed Follow-ups' }}
+        </h2>
         <p>View and manage your scheduled customer activities.</p>
       </div>
+
+      <button type="button"
+              class="add-followup-btn"
+              (click)="setFilter('ALL')">
+        View All
+      </button>
     </div>
 
+    <!-- LOADING -->
     <div *ngIf="loading" class="loading-message">
       Loading follow-ups...
     </div>
 
+    <!-- ERROR -->
     <div *ngIf="errorMessage" class="error-message">
       {{ errorMessage }}
     </div>
 
-    <div class="empty-state" *ngIf="!loading && followUps.length === 0">
+    <!-- EMPTY STATE -->
+    <div class="empty-state"
+         *ngIf="!loading && !errorMessage && filteredFollowUps.length === 0">
+
       <div class="empty-icon">📋</div>
+
       <h3>No Follow-ups Found</h3>
-      <p>Your scheduled customer follow-ups will appear here.</p>
+
+      <p>
+        No follow-ups available for this filter.
+      </p>
+
     </div>
 
-    <div class="table-responsive" *ngIf="followUps.length > 0">
+    <!-- TABLE -->
+    <div class="table-responsive"
+         *ngIf="!loading && filteredFollowUps.length > 0">
+
       <table>
+
         <thead>
           <tr>
             <th>Enquiry</th>
@@ -87,9 +122,14 @@
         </thead>
 
         <tbody>
-          <tr *ngFor="let item of followUps">
+
+        <tr *ngFor="let item of filteredFollowUps"
+    (click)="openLeadProfile(item.leadId)"
+    class="clickable-row">
             <td>
-              {{ item.leadName || ('Enquiry #' + item.leadId) }}
+              <strong>
+                {{ item.leadName || ('Enquiry #' + item.leadId) }}
+              </strong>
             </td>
 
             <td>{{ item.type }}</td>
@@ -108,9 +148,13 @@
                 {{ item.status }}
               </span>
             </td>
+
           </tr>
+
         </tbody>
+
       </table>
+
     </div>
 
   </div>

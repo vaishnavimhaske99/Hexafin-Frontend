@@ -29,7 +29,9 @@ export class FollowUpService {
 
   private apiUrl = 'https://api.hexafin.cloud/api/follow-ups';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient,
+    
+  ) {}
 
   private getHeaders(): HttpHeaders {
     const token =

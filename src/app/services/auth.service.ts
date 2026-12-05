@@ -38,7 +38,9 @@ export class AuthService {
 
 private readonly apiUrl = 'https://api.hexafin.cloud/api/auth';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient,
+    
+  ) {}
 
   // SIGNUP
   signup(request: SignupRequest): Observable<SignupResponse> {

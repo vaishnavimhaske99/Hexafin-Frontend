@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FollowUpService, FollowUp } from '../../services/follow-up.service';
+import { Router } from '@angular/router';
+import { AuthService } from 'src/app/services/auth.service';
 
 @Component({
   selector: 'app-follow-up',
@@ -13,17 +15,75 @@ import { FollowUpService, FollowUp } from '../../services/follow-up.service';
 export class FollowUpComponent implements OnInit {
 
   followUps: FollowUp[] = [];
+selectedFilter: 'ALL' | 'TODAY' | 'UPCOMING' | 'OVERDUE' | 'COMPLETED' = 'ALL';
 
+setFilter(filter: 'ALL' | 'TODAY' | 'UPCOMING' | 'OVERDUE' | 'COMPLETED'): void {
+  this.selectedFilter = filter;
+}
+
+get filteredFollowUps(): FollowUp[] {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  return this.followUps.filter(item => {
+    const date = new Date(item.scheduledAt);
+
+    switch (this.selectedFilter) {
+      case 'TODAY':
+        return date >= today && date < tomorrow && item.status === 'PENDING';
+
+      case 'UPCOMING':
+        return date >= tomorrow && item.status === 'PENDING';
+
+      case 'OVERDUE':
+        return date < now && item.status === 'PENDING';
+
+      case 'COMPLETED':
+        return item.status === 'COMPLETED';
+
+      default:
+        return true;
+    }
+  });
+}
   loading = false;
   errorMessage = '';
 
   constructor(
-    private followUpService: FollowUpService
+     private followUpService: FollowUpService,
+  private router: Router,
+  private authService: AuthService
   ) {}
 
   ngOnInit(): void {
     this.loadFollowUps();
   }
+openLeadProfile(leadId: number): void {
+
+  if (!leadId) {
+    alert('Lead ID not found.');
+    return;
+  }
+
+  const role = this.authService.getRole();
+
+  if (role === 'SALES') {
+    this.router.navigate(['/my-leads', leadId]);
+  } 
+  else if (
+    role === 'ADMIN' ||
+    role === 'MANAGER' ||
+    role === 'TEAM_LEAD'
+  ) {
+    this.router.navigate(['/leads', leadId]);
+  } 
+  else {
+    console.error('Unknown user role:', role);
+    alert('Unable to open Lead Profile.');
+  }
+}
 
  loadFollowUps(): void {
 
