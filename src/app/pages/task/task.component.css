@@ -262,3 +262,30 @@ th {
     padding: 18px;
   }
 }
+.page-header button {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  border: none;
+  padding: 11px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.20);
+  transition: all 0.25s ease;
+}
+
+.page-header button:hover {
+  background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(37, 99, 235, 0.30);
+}
+
+.page-header button:active {
+  transform: translateY(0);
+}
+
+.page-header button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.30);
+  outline-offset: 3px;
+}
