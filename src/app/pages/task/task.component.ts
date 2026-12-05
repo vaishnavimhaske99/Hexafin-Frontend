@@ -131,6 +131,22 @@ selectSalesUser(user: UserResponseDTO): void {
     `${user.firstName} ${user.lastName || ''} - ${user.email}`;
 }
 
+getLeadName(leadId?: number): string {
+  const lead = this.leads.find(l => l.id === leadId);
+
+  return lead
+    ? `${lead.firstName} ${lead.lastName || ''}`.trim()
+    : String(leadId || '-');
+}
+
+getAssignedUserName(userId?: number): string {
+  const user = this.salesUsers.find(u => u.id === userId);
+
+  return user
+    ? `${user.firstName} ${user.lastName || ''}`.trim()
+    : String(userId || '-');
+}
+
 loadLeads(): void {
   this.leadService.getAllLeads().subscribe({
     next: (response) => {

@@ -225,8 +225,8 @@
       <thead>
         <tr>
           <th>Task</th>
-          <th>Lead ID</th>
-          <th>Assigned User ID</th>
+          <th>Lead Name</th>
+         <th>Assigned To</th>
           <th>Priority</th>
           <th>Due Date</th>
           <th>Status</th>
@@ -239,8 +239,8 @@
             <strong>{{ task.title }}</strong>
             <small>{{ task.description }}</small>
           </td>
-          <td>{{ task.leadId || '-' }}</td>
-          <td>{{ task.assignedToId || '-' }}</td>
+         <td>{{ getLeadName(task.leadId) }}</td>
+<td>{{ getAssignedUserName(task.assignedToId) }}</td>
           <td>{{ task.priority }}</td>
           <td>{{ task.dueDate }}</td>
           <td>{{ task.status || 'PENDING' }}</td>
