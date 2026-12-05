@@ -2,6 +2,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { CommonModule } from '@angular/common';
 
 type ProfileTab = 'overview' | 'leads' | 'location';
 
@@ -73,6 +74,8 @@ interface ConvertedCustomer {
 
 @Component({
   selector: 'app-user-profile',
+    standalone: true,
+  imports: [CommonModule],
   templateUrl: './user-profile.component.html',
   styleUrls: ['./user-profile.component.css']
 })

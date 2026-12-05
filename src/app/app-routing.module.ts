@@ -38,6 +38,7 @@ import { LocationTrackingComponent } from './pages/location-tracking/location-tr
 import { AdminLocationDashboardComponent } from './pages/admin-location-dashboard/admin-location-dashboard.component';
 import { ActivitiesComponent } from './pages/activities/activities.component';
 import { FollowUpComponent } from './pages/follow-up/follow-up.component';
+import { TaskComponent } from './pages/task/task.component';
 
 const routes: Routes = [
 
@@ -71,7 +72,7 @@ const routes: Routes = [
       { path: 'announcements', component: AnnouncementsComponent },
     { path: 'location-tracking', component: AdminLocationDashboardComponent },
 { path: 'chat', component: ChatComponent },
-
+{ path: 'tasks', component: TaskComponent },
       { path: 'dashboard', component: DashboardComponent },
 { path: 'follow-ups', component: FollowUpComponent },
       { path: 'my-organization', component: MyOrganizationComponent },
@@ -121,6 +122,7 @@ const routes: Routes = [
 
       // Leads
     // Leads
+    { path: 'tasks', component: TaskComponent },
 { path: 'leads', component: LeadsComponent },
 { path: 'leads/all', component: LeadsComponent },
 { path: 'leads/assigned', component: LeadsComponent },
@@ -164,7 +166,7 @@ const routes: Routes = [
       // Leads
      // Leads
 { path: 'leads', component: LeadsComponent },
-
+{ path: 'tasks', component: TaskComponent },
 { path: 'leads/all', component: LeadsComponent },
 { path: 'leads/assigned', component: LeadsComponent },
 { path: 'leads/unassigned', component: LeadsComponent },
@@ -202,7 +204,7 @@ const routes: Routes = [
   { path: 'location-tracking', component: LocationTrackingComponent },
 { path: 'follow-ups', component: FollowUpComponent },
   { path: 'user-dashboard', component: UserDashboardComponent },
-
+{ path: 'tasks', component: TaskComponent },
   { path: 'activities', component: ActivitiesComponent },
 { path: 'leads/add', component: AddLeadComponent },
   { path: 'user-profile', component: UserProfileComponent },

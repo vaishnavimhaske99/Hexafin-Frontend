@@ -1,0 +1,200 @@
+
+<div class="task-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Task Management</h2>
+      <p>Manage, assign and track your team's tasks</p>
+    </div>
+   <button *ngIf="isAdmin" (click)="openCreateForm()">
+  + Add Task
+</button>
+  </div>
+
+  <div *ngIf="successMessage" class="success-message">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <!-- CREATE TASK FORM -->
+  <div class="form-overlay" *ngIf="showCreateForm">
+    <div class="task-form">
+
+      <div class="form-header">
+        <div>
+          <h3>Create New Task</h3>
+          <p>Enter task details and assign to a user</p>
+        </div>
+        <button type="button" class="close-btn"
+          (click)="closeCreateForm()">×</button>
+      </div>
+
+      <form [formGroup]="taskForm" (ngSubmit)="submitTask()">
+        <div class="form-grid">
+
+          <div class="form-group full-width">
+            <label>Task Title *</label>
+            <input type="text" formControlName="title"
+              placeholder="Enter task title">
+            <small *ngIf="taskForm.get('title')?.touched && taskForm.get('title')?.invalid">
+              Task title is required (maximum 150 characters).
+            </small>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Description</label>
+            <textarea formControlName="description"
+              placeholder="Enter task description"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Select Lead *</label>
+            <input type="number" formControlName="leadId"
+              placeholder="Enter Lead ID">
+          </div>
+
+          <div class="form-group">
+            <label>Assign To *</label>
+            <input type="number" formControlName="assignedToId"
+              placeholder="Enter User ID">
+          </div>
+
+          <div class="form-group">
+            <label>Task Type *</label>
+            <select formControlName="taskType">
+              <option value="">Select Task Type</option>
+              <option *ngFor="let type of taskTypes" [value]="type">
+                {{ type }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Priority *</label>
+            <select formControlName="priority">
+              <option value="">Select Priority</option>
+              <option *ngFor="let priority of priorities" [value]="priority">
+                {{ priority }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" formControlName="startDate">
+          </div>
+
+          <div class="form-group">
+            <label>Due Date *</label>
+            <input type="date" formControlName="dueDate">
+          </div>
+
+          <div class="form-group full-width">
+            <label>Reminder Date & Time</label>
+            <input type="datetime-local" formControlName="reminderAt">
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-btn"
+            (click)="closeCreateForm()">Cancel</button>
+
+          <button type="submit" class="save-btn" [disabled]="isSaving">
+            {{ isSaving ? 'Saving...' : 'Save Task' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <span>Total Tasks</span>
+      <h2>{{ tasks.length }}</h2>
+    </div>
+    <div class="summary-card">
+      <span>Pending</span>
+      <h2>{{ getTaskCount('PENDING') }}</h2>
+    </div>
+    <div class="summary-card">
+      <span>In Progress</span>
+      <h2>{{ getTaskCount('IN_PROGRESS') }}</h2>
+    </div>
+    <div class="summary-card">
+      <span>Completed</span>
+      <h2>{{ getTaskCount('COMPLETED') }}</h2>
+    </div>
+    <div class="summary-card">
+      <span>Overdue</span>
+      <h2>{{ getOverdueCount() }}</h2>
+    </div>
+  </div>
+
+  <!-- TASK FILTERS -->
+  <div class="task-filters">
+
+    <input
+      type="text"
+      placeholder="Search tasks..."
+      [(ngModel)]="searchText">
+
+    <select [(ngModel)]="selectedStatus">
+      <option value="">All Status</option>
+      <option value="PENDING">Pending</option>
+      <option value="IN_PROGRESS">In Progress</option>
+      <option value="COMPLETED">Completed</option>
+      <option value="CANCELLED">Cancelled</option>
+    </select>
+
+    <select [(ngModel)]="selectedPriority">
+      <option value="">All Priority</option>
+      <option value="LOW">Low</option>
+      <option value="MEDIUM">Medium</option>
+      <option value="HIGH">High</option>
+      <option value="URGENT">Urgent</option>
+    </select>
+
+  </div>
+
+  <!-- TASK TABLE -->
+  <div class="task-table-container">
+    <h3>All Tasks</h3>
+
+    <div *ngIf="filteredTasks.length === 0" class="empty-state">
+      No tasks found
+    </div>
+
+    <table *ngIf="filteredTasks.length > 0">
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Lead ID</th>
+          <th>Assigned User ID</th>
+          <th>Priority</th>
+          <th>Due Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let task of filteredTasks">
+          <td>
+            <strong>{{ task.title }}</strong>
+            <small>{{ task.description }}</small>
+          </td>
+          <td>{{ task.leadId || '-' }}</td>
+          <td>{{ task.assignedToId || '-' }}</td>
+          <td>{{ task.priority }}</td>
+          <td>{{ task.dueDate }}</td>
+          <td>{{ task.status || 'PENDING' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

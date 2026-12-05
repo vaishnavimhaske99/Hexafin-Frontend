@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';       // ✅ महत्त्वाचं
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   HTTP_INTERCEPTORS,
   HttpClientModule
@@ -54,6 +54,7 @@ import { AnnouncementsComponent } from './pages/announcements/announcements.comp
 import { ChatComponent } from './pages/chat/chat.component';
 import { ActivitiesComponent } from './pages/activities/activities.component';
 import { FollowUpComponent } from './pages/follow-up/follow-up.component';
+import { TaskComponent } from './pages/task/task.component';
 
 
 @NgModule({
@@ -62,7 +63,7 @@ import { FollowUpComponent } from './pages/follow-up/follow-up.component';
     LoginComponent,
     SignupComponent,
     DashboardComponent,
-    UserProfileComponent,
+ 
     UserDashboardComponent,
     MyLeadsComponent,
     MyOrganizationComponent,
@@ -83,6 +84,7 @@ import { FollowUpComponent } from './pages/follow-up/follow-up.component';
     AnnouncementsComponent,
     ChatComponent,
     ActivitiesComponent,
+    TaskComponent,
    
     
   ],
@@ -98,7 +100,8 @@ import { FollowUpComponent } from './pages/follow-up/follow-up.component';
     LeadProfileComponent,
     SalesUsersComponent,
     SalesUserLeadsComponent,
- 
+ ReactiveFormsModule,
+    UserProfileComponent,
    
   ],
   providers: [
