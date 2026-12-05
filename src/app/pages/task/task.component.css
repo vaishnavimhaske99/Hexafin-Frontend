@@ -288,4 +288,56 @@ th {
 .page-header button:focus-visible {
   outline: 3px solid rgba(37, 99, 235, 0.30);
   outline-offset: 3px;
+}.search-results {
+  margin-top: 5px;
+  max-height: 220px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.search-result-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #eeeeee;
+  transition: background 0.2s ease;
+}
+
+.search-result-item:last-child {
+  border-bottom: none;
+}
+
+.search-result-item:hover {
+  background: #eff6ff;
+}
+
+.search-result-item strong {
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.search-result-item small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.form-group > small {
+  display: block;
+  margin-top: 7px;
+  color: #2563eb;
+  font-size: 12px;
+}
+
+.form-group > small button {
+  margin-left: 8px;
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  font-weight: 600;
+  cursor: pointer;
 }

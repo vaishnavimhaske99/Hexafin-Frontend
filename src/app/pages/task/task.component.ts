@@ -3,6 +3,8 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TaskService, Task } from '../../services/task.service';
 import { AuthService } from '../../services/auth.service';
+import { UserService, UserResponseDTO } from '../../services/user.service';
+import { LeadService, Lead } from '../../services/lead.service';
 @Component({
   selector: 'app-task',
   templateUrl: './task.component.html',
@@ -38,9 +40,11 @@ selectedPriority = '';
   ];
 
   constructor(
-      private fb: FormBuilder,
+   private fb: FormBuilder,
   private taskService: TaskService,
-  private authService: AuthService
+  private authService: AuthService,
+  private userService: UserService,
+  private leadService: LeadService
   ) {}
 
   ngOnInit(): void {
@@ -56,6 +60,12 @@ selectedPriority = '';
       reminderAt: ['']
     });
 this.isAdmin = this.authService.getRole() === 'ADMIN';
+
+if (this.isAdmin) {
+  this.loadLeads();
+  this.loadSalesUsers();
+}
+
     this.loadTasks();
   }
 
@@ -74,6 +84,75 @@ this.isAdmin = this.authService.getRole() === 'ADMIN';
     error: (error) => {
       console.error('Error loading tasks:', error);
       this.errorMessage = 'Error is there to generate new task -Tasks load ';
+    }
+  });
+}
+
+leads: Lead[] = [];
+salesUsers: UserResponseDTO[] = [];
+
+leadSearchText = '';
+userSearchText = '';
+
+get filteredLeads(): Lead[] {
+  const search = this.leadSearchText.toLowerCase().trim();
+
+  return this.leads.filter(lead =>
+    `${lead.firstName} ${lead.lastName} ${lead.companyName} ${lead.phone}`
+      .toLowerCase()
+      .includes(search)
+  );
+}
+
+get filteredSalesUsers(): UserResponseDTO[] {
+  const search = this.userSearchText.toLowerCase().trim();
+
+  return this.salesUsers.filter(user =>
+    `${user.firstName} ${user.lastName || ''} ${user.email}`
+      .toLowerCase()
+      .includes(search)
+  );
+}
+selectLead(lead: Lead): void {
+  this.taskForm.patchValue({
+    leadId: lead.id
+  });
+
+  this.leadSearchText =
+    `${lead.firstName} ${lead.lastName || ''} - ${lead.phone}`;
+}
+
+selectSalesUser(user: UserResponseDTO): void {
+  this.taskForm.patchValue({
+    assignedToId: user.id
+  });
+
+  this.userSearchText =
+    `${user.firstName} ${user.lastName || ''} - ${user.email}`;
+}
+
+loadLeads(): void {
+  this.leadService.getAllLeads().subscribe({
+    next: (response) => {
+      this.leads = response || [];
+    },
+    error: (error) => {
+      console.error('Leads loading error:', error);
+      this.errorMessage = 'Leads load करण्यात अडचण आली.';
+    }
+  });
+}
+
+loadSalesUsers(): void {
+  this.userService.getAllUsers().subscribe({
+    next: (response) => {
+      this.salesUsers = (response || []).filter(user =>
+        user.role === 'SALES' && user.status === 'ACTIVE'
+      );
+    },
+    error: (error) => {
+      console.error('Users loading error:', error);
+      this.errorMessage = 'Sales users load करण्यात अडचण आली.';
     }
   });
 }
@@ -183,6 +262,7 @@ if (!this.isAdmin) {
         this.isSaving = false;
         this.successMessage = 'Task successfully created!';
         this.showCreateForm = false;
+        
         this.loadTasks();
         this.taskForm.reset();
       },

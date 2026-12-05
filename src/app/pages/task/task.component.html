@@ -51,16 +51,68 @@
           </div>
 
           <div class="form-group">
-            <label>Select Lead *</label>
-            <input type="number" formControlName="leadId"
-              placeholder="Enter Lead ID">
-          </div>
+  <label>Select Lead *</label>
 
-          <div class="form-group">
-            <label>Assign To *</label>
-            <input type="number" formControlName="assignedToId"
-              placeholder="Enter User ID">
-          </div>
+  <input
+    type="text"
+    [(ngModel)]="leadSearchText"
+    [ngModelOptions]="{standalone: true}"
+    placeholder="Search lead by name, company or phone">
+
+  <div class="search-results" *ngIf="leadSearchText && !taskForm.get('leadId')?.value">
+    <div
+      class="search-result-item"
+      *ngFor="let lead of filteredLeads"
+      (click)="selectLead(lead)">
+
+      <strong>{{ lead.firstName }} {{ lead.lastName }}</strong>
+      <small>{{ lead.companyName }} | {{ lead.phone }}</small>
+    </div>
+
+    <div *ngIf="filteredLeads.length === 0">
+      No leads found
+    </div>
+  </div>
+
+  <small *ngIf="taskForm.get('leadId')?.value">
+    Selected Lead ID: {{ taskForm.get('leadId')?.value }}
+    <button type="button" (click)="leadSearchText = ''; taskForm.patchValue({leadId: ''})">
+      Change
+    </button>
+  </small>
+</div>
+
+         <div class="form-group">
+  <label>Assign To *</label>
+
+  <input
+    type="text"
+    [(ngModel)]="userSearchText"
+    [ngModelOptions]="{standalone: true}"
+    placeholder="Search sales user by name or email">
+
+  <div class="search-results" *ngIf="userSearchText && !taskForm.get('assignedToId')?.value">
+    <div
+      class="search-result-item"
+      *ngFor="let user of filteredSalesUsers"
+      (click)="selectSalesUser(user)">
+
+      <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+      <small>{{ user.email }}</small>
+    </div>
+
+    <div *ngIf="filteredSalesUsers.length === 0">
+      No sales users found
+    </div>
+  </div>
+
+  <small *ngIf="taskForm.get('assignedToId')?.value">
+    Selected User ID: {{ taskForm.get('assignedToId')?.value }}
+    <button type="button" (click)="userSearchText = ''; taskForm.patchValue({assignedToId: ''})">
+      Change
+    </button>
+  </small>
+</div>
 
           <div class="form-group">
             <label>Task Type *</label>
