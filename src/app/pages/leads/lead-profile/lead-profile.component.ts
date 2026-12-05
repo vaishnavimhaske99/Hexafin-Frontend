@@ -3,7 +3,10 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-
+import {
+  FollowUpService,
+  FollowUp
+} from 'src/app/services/follow-up.service';
 import {
   Lead,
   LeadActivity,
@@ -82,9 +85,16 @@ export class LeadProfileComponent implements OnInit, OnDestroy {
   actionDescription = '';
 
   // Follow-up Modal
-  showFollowUpModal = false;
-  followUpDate = '';
+ // Follow-up Modal
+showFollowUpModal = false;
 
+followUpDate = '';
+followUpType: 'CALL' | 'WHATSAPP' | 'EMAIL' | 'MEETING' = 'CALL';
+followUpPurpose = '';
+followUpNotes = '';
+followUpReminder = '';
+
+isSavingFollowUp = false;
   // Call Modal
   showCallModal = false;
   callTimerInterval: any = null;
@@ -274,13 +284,14 @@ tabs = [
   { id: 'history', label: 'Activity History' }
 ];
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private leadService: LeadService,
-    private customerService: CustomerService,
-  private authService: AuthService
-  ) {}
+ constructor(
+  private route: ActivatedRoute,
+  private router: Router,
+  private leadService: LeadService,
+  private customerService: CustomerService,
+  private authService: AuthService,
+  private followUpService: FollowUpService
+) {}
 
   // ==========================================
   // INIT
@@ -1094,14 +1105,87 @@ completeScheduledCall(call: ScheduledCall): void {
     this.followUpDate = '';
   }
 
-  saveFollowUp(): void {
+saveFollowUp(): void {
 
-    console.log('Saving Follow-up for:', this.followUpDate);
-
-    this.showFollowUpModal = false;
-
-    alert('Follow-up scheduled!');
+  if (!this.leadId) {
+    alert('Lead not found.');
+    return;
   }
+
+  if (!this.followUpDate || !this.followUpPurpose.trim()) {
+    alert('Please enter follow-up date and purpose.');
+    return;
+  }
+
+  const scheduledDate = new Date(this.followUpDate);
+
+  if (Number.isNaN(scheduledDate.getTime()) ||
+      scheduledDate.getTime() <= Date.now()) {
+    alert('Please select a valid future date and time.');
+    return;
+  }
+
+  let reminderAt: string | undefined;
+
+  if (this.followUpReminder) {
+
+    const reminderDate = new Date(this.followUpReminder);
+
+    if (Number.isNaN(reminderDate.getTime())) {
+      alert('Please select a valid reminder date and time.');
+      return;
+    }
+
+    if (reminderDate >= scheduledDate) {
+      alert('Reminder must be before follow-up date and time.');
+      return;
+    }
+
+    reminderAt = this.toLocalDateTimeString(reminderDate);
+  }
+
+  const request: FollowUp = {
+    leadId: this.leadId,
+    type: this.followUpType,
+    scheduledAt: this.toLocalDateTimeString(scheduledDate),
+    reminderAt: reminderAt,
+    purpose: this.followUpPurpose.trim(),
+    notes: this.followUpNotes.trim(),
+    status: 'PENDING'
+  };
+
+  this.isSavingFollowUp = true;
+
+  this.followUpService.createFollowUp(request).subscribe({
+
+    next: (response) => {
+
+      this.isSavingFollowUp = false;
+      this.showFollowUpModal = false;
+
+      this.followUpDate = '';
+      this.followUpType = 'CALL';
+      this.followUpPurpose = '';
+      this.followUpNotes = '';
+      this.followUpReminder = '';
+
+      alert('Follow-up created successfully!');
+
+    },
+
+    error: (err) => {
+
+      this.isSavingFollowUp = false;
+
+      console.error('Follow-up Save Error:', err);
+
+      alert(
+        err?.error?.message ||
+        'Unable to create follow-up. Please try again.'
+      );
+    }
+  });
+}
 // ==========================================
 // SCHEDULE CALL
 // ==========================================

@@ -49,6 +49,12 @@ export class FollowUpService {
       { headers: this.getHeaders() }
     );
   }
+  getMyFollowUps(): Observable<FollowUp[]> {
+  return this.http.get<FollowUp[]>(
+    `${this.apiUrl}/my`,
+    { headers: this.getHeaders() }
+  );
+}
 
   getFollowUpsByLead(leadId: number): Observable<FollowUp[]> {
     return this.http.get<FollowUp[]>(

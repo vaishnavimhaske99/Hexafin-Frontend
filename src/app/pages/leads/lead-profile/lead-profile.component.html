@@ -669,7 +669,12 @@
       <h2>Follow-up Management</h2>
       <p>Manage upcoming calls and previous follow-up activities.</p>
     </div>
-
+<button
+  type="button"
+  class="btn btn-primary"
+  (click)="openFollowUpModal()">
+  + Create Follow-up
+</button>
     <button
       type="button"
       class="btn btn-primary"
@@ -960,22 +965,87 @@
   </div>
 
   <!-- 3. Follow-up Modal -->
-  <div class="modal-backdrop" *ngIf="showFollowUpModal" (click)="showFollowUpModal = false">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <h2>📅 Schedule Follow-up</h2>
-        <button class="btn-close" (click)="showFollowUpModal = false">✕</button>
-      </div>
-      <div class="modal-body">
-        <label class="form-label">Follow-up Date & Time</label>
-        <input type="datetime-local" [(ngModel)]="followUpDate" class="form-control" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-outline" (click)="showFollowUpModal = false">Cancel</button>
-        <button class="btn btn-primary" (click)="saveFollowUp()">Save Follow-up</button>
-      </div>
+  <div class="modal-backdrop"
+     *ngIf="showFollowUpModal"
+     (click)="showFollowUpModal = false">
+
+  <div class="modal-box" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <h2>📅 Create Follow-up</h2>
+      <button type="button"
+              class="btn-close"
+              (click)="showFollowUpModal = false">
+        ✕
+      </button>
     </div>
+
+    <div class="modal-body">
+
+      <!-- Follow-up Type -->
+      <label class="form-label">Follow-up Type *</label>
+      <select class="form-control"
+              [(ngModel)]="followUpType">
+        <option value="CALL">Call</option>
+        <option value="WHATSAPP">WhatsApp</option>
+        <option value="EMAIL">Email</option>
+        <option value="MEETING">Meeting</option>
+      </select>
+
+      <!-- Date & Time -->
+      <label class="form-label">Follow-up Date & Time *</label>
+      <input
+        type="datetime-local"
+        [(ngModel)]="followUpDate"
+        class="form-control" />
+
+      <!-- Purpose -->
+      <label class="form-label">Purpose *</label>
+      <input
+        type="text"
+        [(ngModel)]="followUpPurpose"
+        class="form-control"
+        placeholder="e.g. Discuss loan requirements" />
+
+      <!-- Notes -->
+      <label class="form-label">Notes</label>
+      <textarea
+        [(ngModel)]="followUpNotes"
+        class="form-control"
+        rows="3"
+        placeholder="Enter follow-up details...">
+      </textarea>
+
+      <!-- Reminder -->
+      <label class="form-label">Reminder Date & Time</label>
+      <input
+        type="datetime-local"
+        [(ngModel)]="followUpReminder"
+        class="form-control" />
+
+    </div>
+
+    <div class="modal-actions">
+      <button
+        type="button"
+        class="btn btn-outline"
+        (click)="showFollowUpModal = false">
+        Cancel
+      </button>
+
+     <button
+  type="button"
+  class="btn btn-primary"
+  (click)="saveFollowUp()"
+  [disabled]="isSavingFollowUp">
+
+  {{ isSavingFollowUp ? 'Saving...' : 'Save Follow-up' }}
+
+</button>
+    </div>
+
   </div>
+</div>
 <!-- ========================================== -->
 <!-- SCHEDULE CALL MODAL -->
 <!-- ========================================== -->

@@ -25,15 +25,40 @@ export class FollowUpComponent implements OnInit {
     this.loadFollowUps();
   }
 
-  loadFollowUps(): void {
-    this.loading = true;
-    this.errorMessage = '';
+ loadFollowUps(): void {
 
-    // सध्या backend मध्ये सर्व follow-ups आणण्यासाठी API नाही.
-    // त्यामुळे पुढील backend step मध्ये ही सुविधा जोडू.
-    this.loading = false;
-  }
+  this.loading = true;
+  this.errorMessage = '';
 
+  this.followUpService.getMyFollowUps().subscribe({
+
+    next: (res) => {
+
+      this.followUps = (res || []).sort(
+        (a, b) =>
+          new Date(a.scheduledAt).getTime() -
+          new Date(b.scheduledAt).getTime()
+      );
+
+      this.loading = false;
+
+    },
+
+    error: (err) => {
+
+      console.error('Load Follow-ups Error:', err);
+
+      this.followUps = [];
+      this.loading = false;
+
+      this.errorMessage =
+        err?.error?.message ||
+        'Unable to load follow-ups. Please try again.';
+
+    }
+
+  });
+}
   get todayCount(): number {
     const today = new Date().toDateString();
 
