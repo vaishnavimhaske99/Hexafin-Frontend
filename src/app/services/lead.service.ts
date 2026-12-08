@@ -347,6 +347,13 @@ private readonly defaultPageSize = 100;
     );
   }
 
+  getImportBatches(): Observable<any[]> {
+  return this.http.get<any[]>(
+    `${this.apiUrl}/leads/import-batches`,
+    { headers: this.getAuthHeaders() }
+  );
+}
+
   // ==========================================
   // LEAD STATUS APIs
   // ==========================================

@@ -123,9 +123,9 @@ export class SalesUsersComponent implements OnInit {
   // =====================================
   // OPEN USER PROFILE
   // =====================================
-  openSalesUserDashboard(userId: number): void {
-    this.router.navigate(['/users', userId, 'profile']);
-  }
+ openSalesUserDashboard(userId: number): void {
+  this.router.navigate(['/sales-user-dashboard', userId]);
+}
 
   // =====================================
   // ADD USER MODAL

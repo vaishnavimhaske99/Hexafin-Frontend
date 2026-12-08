@@ -344,3 +344,46 @@ ul {
     grid-template-columns: 1fr;
   }
 }
+
+.sheet-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.sheet-tab-btn,
+.add-sheet-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border: 1px solid #dce2ea;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.sheet-tab-btn.active {
+  background: #eaf2ff;
+  border-color: #2563eb;
+  color: #2563eb;
+}
+
+.add-sheet-btn {
+  border: 1px dashed #2563eb;
+  color: #2563eb;
+}
+
+.plus-icon {
+  font-size: 23px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.sheet-saved {
+  color: green;
+  font-weight: bold;
+}

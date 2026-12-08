@@ -71,6 +71,7 @@ export class BulkUploadComponent implements OnInit {
   ngOnInit(): void {
     this.createSheet();
     this.loadUsers();
+    this.loadSheets();
   }
 
   // CURRENT SHEET
@@ -79,6 +80,46 @@ export class BulkUploadComponent implements OnInit {
       sheet => sheet.id === this.activeSheetId
     ) || this.sheets[0];
   }
+
+ loadSheets(): void {
+  this.leadService.getImportBatches().subscribe({
+    next: (batches) => {
+
+      this.sheets = batches.map((batch: any) => ({
+        id: batch.id,
+        name: batch.fileName,
+        selectedFile: null,
+        isUploading: false,
+        isSaving: false,
+        errorMessage: '',
+        successMessage: '',
+        previewData: null,
+        importResult: null,
+        batchId: batch.id,
+        headers: [],
+        rows: [],
+        currentPage: 0,
+        pageSize: 25,
+        totalElements: batch.savedCount || 0,
+        totalPages: 0,
+        isLoadingRows: false
+      }));
+
+      if (this.sheets.length > 0) {
+        this.activeSheetId = this.sheets[0].id;
+        this.loadBatchRows(this.sheets[0], 0);
+      } else {
+        this.createSheet();
+      }
+
+      this.nextSheetId =
+        Math.max(0, ...this.sheets.map(s => s.id)) + 1;
+    },
+    error: (error) => {
+      console.error('Failed to load sheets:', error);
+    }
+  });
+}
 
   // CREATE NEW SHEET
   createSheet(): void {
@@ -216,7 +257,7 @@ export class BulkUploadComponent implements OnInit {
           response.message || 'Import completed successfully!';
 
         // Load saved records for this sheet
-        this.loadBatchRows(sheet, 0);
+      this.loadSheets();
 
         console.log('Import Result:', response);
       },
@@ -361,6 +402,8 @@ export class BulkUploadComponent implements OnInit {
       }
     });
   }
+
+  
 
   // AUTH HEADERS
   private getAuthHeaders(): HttpHeaders {

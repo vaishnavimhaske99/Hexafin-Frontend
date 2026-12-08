@@ -12,27 +12,42 @@
     </button>
   </div>
 
-  <!-- SHEET TABS -->
-  <div class="sheet-tabs">
+<!-- SHEET TABS -->
+<div class="sheet-tabs">
+
+  <div
+    class="sheet-tab"
+    *ngFor="let item of sheets; trackBy: trackBySheetId">
+
     <button
       type="button"
-      *ngFor="let item of sheets; trackBy: trackBySheetId"
+      class="sheet-tab-btn"
       [class.active]="activeSheetId === item.id"
       (click)="selectSheet(item.id)">
-      {{ item.name }}
-      <span *ngIf="item.batchId"> ✓</span>
+
+      <span class="sheet-icon">📄</span>
+      <span>{{ item.name }}</span>
+
+      <span *ngIf="item.batchId" class="sheet-saved">✓</span>
+
     </button>
 
-    <button
-      type="button"
-      class="add-sheet-btn"
-      (click)="createSheet()">
-      + Add New Sheet
-    </button>
   </div>
 
-  <ng-container *ngIf="activeSheet as sheet">
+  <!-- ADD NEW SHEET -->
+  <button
+    type="button"
+    class="add-sheet-btn"
+    (click)="createSheet()"
+    title="Add New Sheet">
 
+    <span class="plus-icon">+</span>
+    <span>New Sheet</span>
+
+  </button>
+
+</div>
+<ng-container *ngIf="activeSheet as sheet">
     <!-- UPLOAD CARD -->
     <div class="upload-card">
       <h3>{{ sheet.name }} - Upload Excel / CSV</h3>
