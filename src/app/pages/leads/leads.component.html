@@ -322,73 +322,83 @@
 
     </div>
 
-    <!-- FILTERS -->
-    <section class="lead-filters">
 
-      <div class="filter-search">
+<!-- ADVANCED ENQUIRY FILTERS -->
+<section class="lead-filters advanced-lead-filters">
 
-        <label>Search Enquiries</label>
+  <div class="filter-search">
+    <label>Search Enquiries</label>
+    <input
+      type="text"
+      [(ngModel)]="searchText"
+      (ngModelChange)="onFiltersChanged()"
+      placeholder="Search name, email, phone, city..."/>
+  </div>
 
-        <input
-          type="text"
-          [(ngModel)]="searchText"
-          (ngModelChange)="onFiltersChanged()"
-          placeholder="Search name, company, email, phone or city..."
-        />
+  <div class="filter-item">
+    <label>Enquiry ID From</label>
+    <input
+      type="number"
+      [(ngModel)]="enquiryIdFrom"
+      placeholder="Enter starting ID"/>
+  </div>
 
-      </div>
+  <div class="filter-item">
+    <label>Enquiry ID To</label>
+    <input
+      type="number"
+      [(ngModel)]="enquiryIdTo"
+      placeholder="Enter ending ID"/>
+  </div>
 
-      <div class="filter-item">
+  <div class="filter-item">
+    <label>Assignment Status</label>
+    <select
+      [(ngModel)]="assignmentStatus"
+      (ngModelChange)="onFiltersChanged()">
+      <option value="ALL">All Enquiries</option>
+      <option value="ASSIGNED">Assigned</option>
+      <option value="UNASSIGNED">Unassigned</option>
+    </select>
+  </div>
 
-        <label>Enquiry Status</label>
+  <div class="filter-item">
+    <label>Enquiry Status</label>
+    <select
+      [(ngModel)]="selectedStatus"
+      (ngModelChange)="onFiltersChanged()">
+      <option value="ALL">All Statuses</option>
+      <option *ngFor="let status of statuses" [value]="status">
+        {{ status.replace('_', ' ') }}
+      </option>
+    </select>
+  </div>
 
-        <select
-          [(ngModel)]="selectedStatus"
-          (ngModelChange)="onFiltersChanged()">
+  <div class="filter-item">
+    <label>Loan Product</label>
+    <select
+      [(ngModel)]="selectedProduct"
+      (ngModelChange)="onFiltersChanged()">
+      <option value="ALL">All Products</option>
+      <option
+        *ngFor="let product of loanProducts"
+        [ngValue]="product.value">
+        {{ product.label }}
+      </option>
+    </select>
+  </div>
 
-          <option value="ALL">All Statuses</option>
+  <div class="filter-actions">
+    <button class="btn btn-outline" (click)="clearFilters()">
+      Clear Filters
+    </button>
+    <button class="btn btn-primary" (click)="applyAdvancedFilters()">
+      Apply Filters
+    </button>
+  </div>
 
-          <option
-            *ngFor="let status of statuses"
-            [value]="status">
-            {{ status.replace('_', ' ') }}
-          </option>
+</section>
 
-        </select>
-
-      </div>
-
-      <div class="filter-item">
-
-        <label>Loan Product</label>
-
-        <select
-          [(ngModel)]="selectedProduct"
-          (ngModelChange)="onFiltersChanged()">
-
-          <option value="ALL">All Products</option>
-
-          <option
-            *ngFor="let product of loanProducts"
-            [ngValue]="product.value">
-            {{ product.label }}
-          </option>
-
-        </select>
-
-      </div>
-
-      <div class="filter-actions">
-
-        <button
-          class="btn btn-outline"
-          (click)="clearFilters()">
-          Clear Filters
-        </button>
-
-      </div>
-
-    </section>
 
     <!-- SELECTION TOOLBAR -->
     <section class="bulk-action-bar">

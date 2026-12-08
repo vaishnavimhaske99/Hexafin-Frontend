@@ -5,11 +5,10 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
-
 import {
   Lead,
   LeadService,
-  
+  LeadFilter,
   LoanProductType,
   PageResponse
 } from '../../services/lead.service';
@@ -73,7 +72,12 @@ isDeleting = false;
 
   // FILTER STATE
   activeTab: LeadTab = 'ALL';
+ enquiryIdFrom: number | null = null;
+  enquiryIdTo: number | null = null;
 
+  assignmentStatus: 'ALL' | 'ASSIGNED' | 'UNASSIGNED' = 'ALL';
+
+  isApplyingFilters = false;
   leadView:
     | 'HOME'
     | 'ALL'
@@ -238,13 +242,28 @@ followUpForm: FollowUp = {
   }
 
   // LOAD PAGINATED LEADS
+
+  // LOAD FILTERED PAGINATED LEADS
   loadLeads(): void {
 
     this.isLoading = true;
     this.errorMessage = '';
 
+    const filter: LeadFilter = {
+      enquiryIdFrom: this.enquiryIdFrom,
+      enquiryIdTo: this.enquiryIdTo,
+      assignmentStatus: this.assignmentStatus,
+      search: this.searchText,
+      status: this.selectedStatus === 'ALL'
+        ? null
+        : this.selectedStatus,
+      product: this.selectedProduct === 'ALL'
+        ? null
+        : this.selectedProduct
+    };
+
     this.leadService
-      .getAllLeadsPage(this.currentPage, this.pageSize)
+      .getFilteredLeads(filter, this.currentPage, this.pageSize)
       .subscribe({
 
         next: (response: PageResponse<Lead>) => {
@@ -262,7 +281,6 @@ followUpForm: FollowUp = {
 
           this.isLoading = false;
 
-          // Remove selections which are not on the current page.
           const currentIds = new Set(
             this.leads.map(lead => lead.id)
           );
@@ -273,23 +291,24 @@ followUpForm: FollowUp = {
             }
           });
 
-          console.log('Paginated Leads Response:', response);
+          console.log('Filtered Leads Response:', response);
+          console.log('Total Filtered Records:', this.totalElements);
           console.log('Current Page Leads:', this.leads);
-          console.log('Total Records:', this.totalElements);
-          console.log('Total Pages:', this.totalPages);
         },
 
         error: (error) => {
 
-          console.error('Load Leads Error:', error);
+          console.error('Load Filtered Leads Error:', error);
 
           this.isLoading = false;
 
           this.errorMessage =
-            'Failed to fetch leads. HTTP Status: ' + error.status;
+            'Failed to fetch filtered leads. HTTP Status: ' +
+            error.status;
         }
       });
   }
+
 
   // PAGINATION: NEXT PAGE
   nextPage(): void {
@@ -655,6 +674,27 @@ followUpForm: FollowUp = {
       .replace(/ /g, '_');
   }
 
+  // APPLY ADVANCED FILTERS
+  applyAdvancedFilters(): void {
+
+    if (
+      this.enquiryIdFrom !== null &&
+      this.enquiryIdTo !== null &&
+      this.enquiryIdFrom > this.enquiryIdTo
+    ) {
+      this.assignmentError =
+        'Enquiry ID From cannot be greater than Enquiry ID To.';
+      return;
+    }
+
+    this.assignmentError = '';
+    this.currentPage = 0;
+    this.clearSelection();
+
+    this.loadLeads();
+  }
+
+
   // CLEAR FILTERS
   clearFilters(): void {
 
@@ -663,9 +703,16 @@ followUpForm: FollowUp = {
     this.selectedProduct = 'ALL';
     this.activeTab = 'ALL';
 
+    this.enquiryIdFrom = null;
+    this.enquiryIdTo = null;
+    this.assignmentStatus = 'ALL';
+
     this.currentPage = 0;
     this.clearSelection();
+
+    this.loadLeads();
   }
+
 
   // CLEAR DASHBOARD FILTER
   clearDashboardFilter(): void {

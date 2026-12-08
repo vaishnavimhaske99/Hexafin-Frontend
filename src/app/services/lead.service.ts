@@ -221,6 +221,17 @@ export interface ImportBatchRow {
   assignedToName: string | null;
 }
 
+export interface LeadFilter {
+  enquiryIdFrom?: number | null;
+  enquiryIdTo?: number | null;
+  assignmentStatus?: 'ALL' | 'ASSIGNED' | 'UNASSIGNED';
+  assignedToId?: number | null;
+  importBatchId?: number | null;
+  status?: string | null;
+  product?: LoanProductType | null;
+  search?: string | null;
+}
+
 // ==========================================
 // IMPORT BATCH RESPONSE
 // ==========================================
@@ -351,6 +362,75 @@ getImportBatches(): Observable<any[]> {
   return this.http.get<any[]>(
     `${this.apiUrl}/import-batches`,
     { headers: this.getAuthHeaders() }
+  );
+}
+
+
+// ==========================================
+// ADVANCED FILTERED LEADS - PAGINATED
+// ==========================================
+
+getFilteredLeads(
+  filter: LeadFilter,
+  page: number = 0,
+  size: number = this.defaultPageSize
+): Observable<PageResponse<Lead>> {
+
+  let params = this.getPageParams(page, size);
+
+  if (filter.enquiryIdFrom != null) {
+    params = params.set(
+      'enquiryIdFrom',
+      filter.enquiryIdFrom.toString()
+    );
+  }
+
+  if (filter.enquiryIdTo != null) {
+    params = params.set(
+      'enquiryIdTo',
+      filter.enquiryIdTo.toString()
+    );
+  }
+
+  if (filter.assignmentStatus) {
+    params = params.set(
+      'assignmentStatus',
+      filter.assignmentStatus
+    );
+  }
+
+  if (filter.assignedToId != null) {
+    params = params.set(
+      'assignedToId',
+      filter.assignedToId.toString()
+    );
+  }
+
+  if (filter.importBatchId != null) {
+    params = params.set(
+      'importBatchId',
+      filter.importBatchId.toString()
+    );
+  }
+
+  if (filter.status) {
+    params = params.set('status', filter.status);
+  }
+
+  if (filter.product) {
+    params = params.set('product', filter.product);
+  }
+
+  if (filter.search?.trim()) {
+    params = params.set('search', filter.search.trim());
+  }
+
+  return this.http.get<PageResponse<Lead>>(
+    `${this.apiUrl}/filtered`,
+    {
+      headers: this.getAuthHeaders(),
+      params
+    }
   );
 }
 
