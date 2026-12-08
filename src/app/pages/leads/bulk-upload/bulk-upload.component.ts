@@ -149,10 +149,26 @@ export class BulkUploadComponent implements OnInit {
   }
 
   // CHANGE SHEET
-  selectSheet(sheetId: number): void {
-    this.activeSheetId = sheetId;
-  }
+ // CHANGE / OPEN SHEET
+selectSheet(sheetId: number): void {
 
+  const selectedSheet = this.sheets.find(
+    sheet => sheet.id === sheetId
+  );
+
+  if (!selectedSheet) return;
+
+  this.activeSheetId = sheetId;
+
+  // Load selected sheet records
+  if (
+    selectedSheet.batchId &&
+    selectedSheet.rows.length === 0 &&
+    selectedSheet.totalElements > 0
+  ) {
+    this.loadBatchRows(selectedSheet, 0);
+  }
+}
   // FILE SELECTION
   onFileSelected(event: Event, sheet: UploadSheet): void {
     const input = event.target as HTMLInputElement;
