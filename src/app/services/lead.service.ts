@@ -347,9 +347,9 @@ private readonly defaultPageSize = 100;
     );
   }
 
-  getImportBatches(): Observable<any[]> {
+getImportBatches(): Observable<any[]> {
   return this.http.get<any[]>(
-    `${this.apiUrl}/leads/import-batches`,
+    `${this.apiUrl}/import-batches`,
     { headers: this.getAuthHeaders() }
   );
 }
