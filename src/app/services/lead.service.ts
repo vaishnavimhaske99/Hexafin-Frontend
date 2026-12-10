@@ -6,6 +6,7 @@ import {
   HttpParams
 } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { LeadDateSummary } from '../pages/leads/leads.component';
 
 export type LoanProductType =
   | 'HOME_LOAN'
@@ -427,6 +428,56 @@ getFilteredLeads(
 
   return this.http.get<PageResponse<Lead>>(
     `${this.apiUrl}/filtered`,
+    {
+      headers: this.getAuthHeaders(),
+      params
+    }
+  );
+}
+
+// ==========================================
+// DAY / MONTH / YEAR ENQUIRY SUMMARY API
+// ==========================================
+
+getLeadDateSummary(
+  filter: LeadFilter,
+  groupBy: 'DAY' | 'MONTH' | 'YEAR'
+): Observable<LeadDateSummary[]> {
+
+  let params = new HttpParams()
+    .set('groupBy', groupBy)
+    .set('assignmentStatus', filter.assignmentStatus || 'ALL');
+
+  if (filter.enquiryIdFrom != null) {
+    params = params.set('enquiryIdFrom', filter.enquiryIdFrom.toString());
+  }
+
+  if (filter.enquiryIdTo != null) {
+    params = params.set('enquiryIdTo', filter.enquiryIdTo.toString());
+  }
+
+  if (filter.assignedToId != null) {
+    params = params.set('assignedToId', filter.assignedToId.toString());
+  }
+
+  if (filter.importBatchId != null) {
+    params = params.set('importBatchId', filter.importBatchId.toString());
+  }
+
+  if (filter.status) {
+    params = params.set('status', filter.status);
+  }
+
+  if (filter.product) {
+    params = params.set('product', filter.product);
+  }
+
+  if (filter.search?.trim()) {
+    params = params.set('search', filter.search.trim());
+  }
+
+  return this.http.get<LeadDateSummary[]>(
+    `${this.apiUrl}/date-summary`,
     {
       headers: this.getAuthHeaders(),
       params

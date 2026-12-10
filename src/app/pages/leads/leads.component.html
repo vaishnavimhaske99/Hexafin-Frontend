@@ -27,7 +27,143 @@
     </div>
 
   </header>
+<!-- DATE-WISE ENQUIRY GROUPING -->
+<div class="date-group-section">
 
+  <div class="date-group-header">
+    <div>
+      <h3>Enquiries by Date</h3>
+      <p>View enquiries grouped by day, month or year.</p>
+    </div>
+
+    <div class="date-group-buttons">
+      <button
+        type="button"
+        [class.active]="dateGroupMode === 'DAY'"
+        (click)="setDateGroupMode('DAY')">
+        Day
+      </button>
+
+      <button
+        type="button"
+        [class.active]="dateGroupMode === 'MONTH'"
+        (click)="setDateGroupMode('MONTH')">
+        Month
+      </button>
+
+      <button
+        type="button"
+        [class.active]="dateGroupMode === 'YEAR'"
+        (click)="setDateGroupMode('YEAR')">
+        Year
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="dateGroupLoading" class="date-group-message">
+    Loading date-wise enquiries...
+  </div>
+
+  <div *ngIf="dateGroupError" class="date-group-error">
+    {{ dateGroupError }}
+  </div>
+
+  <div
+    *ngIf="!dateGroupLoading && !dateGroupError && dateGroupRows.length === 0"
+    class="date-group-message">
+    No enquiries found for the selected filters.
+  </div>
+
+  <div
+    *ngIf="!dateGroupLoading && dateGroupRows.length > 0"
+    class="table-responsive">
+
+    <table class="date-group-table">
+      <thead>
+        <tr>
+          <th>{{ dateGroupMode === 'DAY' ? 'Date' : dateGroupMode === 'MONTH' ? 'Month' : 'Year' }}</th>
+          <th>Total Enquiries</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let group of dateGroupRows">
+          <td>{{ group.label }}</td>
+          <td>{{ group.count }}</td>
+          <td>
+            <button
+              type="button"
+              class="date-view-btn"
+              (click)="openDateGroup(group)">
+              View Enquiries
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SELECTED DATE DETAILS -->
+  <div *ngIf="selectedDateGroup" class="selected-date-section">
+
+    <div class="selected-date-header">
+      <h3>{{ selectedDateGroup.label }} Enquiries</h3>
+
+      <button
+        type="button"
+        class="date-close-btn"
+        (click)="closeDateGroup()">
+        Close
+      </button>
+    </div>
+
+    <p>
+      Total Enquiries: <strong>{{ selectedDateLeads.length }}</strong>
+    </p>
+
+    <div class="table-responsive">
+      <table class="date-group-table">
+        <thead>
+          <tr>
+            <th>Enquiry ID</th>
+            <th>Customer Name</th>
+            <th>Company</th>
+            <th>Phone</th>
+            <th>Product</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let lead of selectedDateLeads">
+            <td>{{ lead.id }}</td>
+            <td>{{ getCustomerName(lead) }}</td>
+            <td>{{ lead.companyName || '—' }}</td>
+            <td>{{ lead.phone || '—' }}</td>
+            <td>{{ getProductLabel(lead.product || 'ALL') }}</td>
+            <td>{{ lead.status || '—' }}</td>
+            <td>
+              <button
+                type="button"
+                class="date-view-btn"
+                (click)="openLeadProfile(lead.id)">
+                Open
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="selectedDateLeads.length === 0">
+            <td colspan="7">No enquiries found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
   <!-- SUCCESS / ERROR -->
   <div class="alert alert-success" *ngIf="successMessage">
     {{ successMessage }}

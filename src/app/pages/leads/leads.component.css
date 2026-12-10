@@ -1238,3 +1238,147 @@
   font-size: 13px;
   margin-top: 10px;
 }
+/* DATE GROUP SECTION */
+.date-group-section {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.date-group-header,
+.selected-date-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.date-group-header h3,
+.selected-date-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.date-group-header p {
+  margin: 5px 0 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.date-group-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.date-group-buttons button {
+  border: 1px solid #d1d5db;
+  background: #f9fafb;
+  color: #374151;
+  padding: 8px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.date-group-buttons button.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.date-group-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 600px;
+}
+
+.date-group-table th,
+.date-group-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  font-size: 14px;
+}
+
+.date-group-table th {
+  background: #f3f4f6;
+  color: #374151;
+  font-weight: 700;
+}
+
+.date-group-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.date-view-btn {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 13px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.date-view-btn:hover {
+  background: #1d4ed8;
+}
+
+.date-close-btn {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.selected-date-section {
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.selected-date-section > p {
+  color: #4b5563;
+  margin-bottom: 14px;
+}
+
+.date-group-message {
+  padding: 18px;
+  text-align: center;
+  color: #6b7280;
+}
+
+.date-group-error {
+  padding: 12px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border-radius: 7px;
+}
+
+@media (max-width: 768px) {
+  .date-group-section {
+    padding: 14px;
+  }
+
+  .date-group-header {
+    align-items: flex-start;
+  }
+
+  .date-group-buttons {
+    width: 100%;
+  }
+
+  .date-group-buttons button {
+    flex: 1;
+    padding: 8px;
+  }
+}

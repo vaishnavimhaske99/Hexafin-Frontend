@@ -13,7 +13,11 @@ import {
   PageResponse
 } from '../../services/lead.service';
 import { FollowUp, FollowUpService } from 'src/app/services/follow-up.service';
-
+export interface LeadDateSummary {
+  key: string;
+  label: string;
+  count: number;
+}
 interface UserDto {
   id: number;
   firstName?: string;
@@ -37,6 +41,13 @@ type DashboardFilter =
   | 'WON'
   | 'ASSIGNED'
   | 'UNASSIGNED';
+type DateGroupMode = 'DAY' | 'MONTH' | 'YEAR';
+
+interface DateGroupRow {
+  key: string;
+  label: string;
+  count: number;
+}
 
 @Component({
   selector: 'app-leads',
@@ -49,6 +60,17 @@ export class LeadsComponent implements OnInit {
 
   // DATA
   leads: Lead[] = [];
+  // DATE-WISE ENQUIRY GROUPING
+dateGroupMode: DateGroupMode = 'DAY';
+dateGroupRows: DateGroupRow[] = [];
+dateGroupLoading = false;
+dateGroupError = '';
+
+selectedDateGroup: DateGroupRow | null = null;
+selectedDateLeads: Lead[] = [];
+
+private dateGroupSourceLeads: Lead[] = [];
+private dateGroupRequestId = 0;
   allUsers: UserDto[] = [];
 showDeleteModal = false;
 selectedDeleteLeadId: number | null = null;
@@ -155,7 +177,7 @@ followUpForm: FollowUp = {
 
   // INITIALIZATION
   ngOnInit(): void {
-
+    this.loadDateGroups();
     this.route.paramMap.subscribe(params => {
 
       const currentPath = this.route.snapshot.routeConfig?.path || '';
@@ -241,8 +263,213 @@ followUpForm: FollowUp = {
     return headers;
   }
 
-  // LOAD PAGINATED LEADS
 
+  
+  // LOAD PAGINATED LEADS
+// LOAD ALL FILTERED LEADS FOR DATE GROUPING
+
+loadDateGroups(): void {
+
+  this.dateGroupLoading = true;
+  this.dateGroupError = '';
+  this.selectedDateGroup = null;
+  this.selectedDateLeads = [];
+
+  const filter: LeadFilter = {
+    enquiryIdFrom: this.enquiryIdFrom,
+    enquiryIdTo: this.enquiryIdTo,
+    assignmentStatus: this.assignmentStatus,
+    search: this.searchText,
+    status: this.selectedStatus === 'ALL'
+      ? null
+      : this.selectedStatus,
+    product: this.selectedProduct === 'ALL'
+      ? null
+      : this.selectedProduct
+  };
+
+  this.leadService.getLeadDateSummary(
+    filter,
+    this.dateGroupMode
+  ).subscribe({
+
+    next: (response) => {
+
+      this.dateGroupRows = (response || []).map(item => ({
+        key: item.key,
+        label: item.label,
+        count: Number(item.count)
+      }));
+
+      this.dateGroupLoading = false;
+
+      console.log('DATE SUMMARY RESPONSE:', response);
+    },
+
+    error: (error) => {
+
+      console.error('Date Summary API Error:', error);
+
+      this.dateGroupLoading = false;
+      this.dateGroupError =
+        'Unable to load date-wise enquiries.';
+    }
+  });
+}
+
+
+
+// APPLY CLIENT-SIDE VIEW FILTERS
+private filterLeadsForCurrentView(leads: Lead[]): Lead[] {
+
+  return leads.filter(lead => {
+
+    const isAssigned = !!lead.assignedToId;
+
+    const matchesLeadView =
+      this.leadView === 'ALL' ||
+      (this.leadView === 'ASSIGNED' && isAssigned) ||
+      (this.leadView === 'UNASSIGNED' && !isAssigned) ||
+      (this.leadView === 'PRODUCTS' && !!lead.product) ||
+      (
+        this.leadView === 'PRODUCT' &&
+        this.selectedProduct !== 'ALL' &&
+        lead.product === this.selectedProduct
+      );
+
+    const matchesDashboard =
+      this.dashboardFilter === 'ALL' ||
+      (this.dashboardFilter === 'NEW' && lead.status === 'NEW') ||
+      (this.dashboardFilter === 'WON' && lead.status === 'WON') ||
+      (this.dashboardFilter === 'ASSIGNED' && isAssigned) ||
+      (this.dashboardFilter === 'UNASSIGNED' && !isAssigned);
+
+    const matchesTab =
+      this.activeTab === 'ALL' ||
+      (this.activeTab === 'ASSIGNED' && isAssigned) ||
+      (this.activeTab === 'UNASSIGNED' && !isAssigned);
+
+    return matchesLeadView && matchesDashboard && matchesTab;
+  });
+}
+
+
+// GET DATE KEY FROM LEAD
+private getLeadDateKey(
+  lead: Lead,
+  mode: DateGroupMode
+): string {
+
+  if (!lead.createdAt) {
+    return '';
+  }
+
+  const date = new Date(lead.createdAt);
+
+  if (isNaN(date.getTime())) {
+    return '';
+  }
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  if (mode === 'YEAR') {
+    return `${year}`;
+  }
+
+  if (mode === 'MONTH') {
+    return `${year}-${month}`;
+  }
+
+  return `${year}-${month}-${day}`;
+}
+
+
+// REBUILD DAY / MONTH / YEAR GROUPS
+private rebuildDateGroupRows(): void {
+
+  const counts = new Map<string, number>();
+
+  this.dateGroupSourceLeads.forEach(lead => {
+
+    const key = this.getLeadDateKey(
+      lead,
+      this.dateGroupMode
+    );
+
+    if (!key) {
+      return;
+    }
+
+    counts.set(key, (counts.get(key) || 0) + 1);
+  });
+
+  const monthNames = [
+    'January', 'February', 'March',
+    'April', 'May', 'June',
+    'July', 'August', 'September',
+    'October', 'November', 'December'
+  ];
+
+  this.dateGroupRows = Array.from(counts.entries())
+    .map(([key, count]) => {
+
+      let label = key;
+
+      if (this.dateGroupMode === 'DAY') {
+
+        const [year, month, day] = key.split('-');
+
+        label = `${day} ${monthNames[Number(month) - 1]} ${year}`;
+
+      } else if (this.dateGroupMode === 'MONTH') {
+
+        const [year, month] = key.split('-');
+
+        label = `${monthNames[Number(month) - 1]} ${year}`;
+      }
+
+      return {
+        key,
+        label,
+        count
+      };
+    })
+    .sort((a, b) => b.key.localeCompare(a.key));
+}
+
+
+
+setDateGroupMode(mode: DateGroupMode): void {
+
+  this.dateGroupMode = mode;
+
+  this.selectedDateGroup = null;
+  this.selectedDateLeads = [];
+
+  this.loadDateGroups();
+}
+
+
+// OPEN SELECTED DATE / MONTH / YEAR
+openDateGroup(row: DateGroupRow): void {
+
+  this.selectedDateGroup = row;
+
+  this.selectedDateLeads =
+    this.dateGroupSourceLeads.filter(lead =>
+      this.getLeadDateKey(lead, this.dateGroupMode) === row.key
+    );
+}
+
+
+// CLOSE DATE DETAILS
+closeDateGroup(): void {
+
+  this.selectedDateGroup = null;
+  this.selectedDateLeads = [];
+}
   // LOAD FILTERED PAGINATED LEADS
   loadLeads(): void {
 
@@ -319,6 +546,7 @@ followUpForm: FollowUp = {
 
     this.currentPage++;
     this.clearSelection();
+    this.loadDateGroups();
     this.loadLeads();
   }
 
@@ -690,8 +918,8 @@ followUpForm: FollowUp = {
     this.assignmentError = '';
     this.currentPage = 0;
     this.clearSelection();
-
-    this.loadLeads();
+this.loadLeads();
+this.loadDateGroups();
   }
 
 
@@ -711,6 +939,9 @@ followUpForm: FollowUp = {
     this.clearSelection();
 
     this.loadLeads();
+
+    this.loadLeads();
+this.loadDateGroups();
   }
 
 
