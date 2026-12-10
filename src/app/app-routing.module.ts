@@ -39,7 +39,7 @@ import { AdminLocationDashboardComponent } from './pages/admin-location-dashboar
 import { ActivitiesComponent } from './pages/activities/activities.component';
 import { FollowUpComponent } from './pages/follow-up/follow-up.component';
 import { TaskComponent } from './pages/task/task.component';
-
+import { LeadImportComponent } from './pages/lead-import/lead-import.component';
 const routes: Routes = [
 
   // Default Route
@@ -89,6 +89,7 @@ const routes: Routes = [
 { path: 'leads/product/:product', component: LeadsComponent },
 { path: 'leads/add', component: AddLeadComponent },
 { path: 'leads/bulk-upload', component: BulkUploadComponent },
+{ path: 'leads/import', component: LeadImportComponent },
 { path: 'leads/:id', component: LeadProfileComponent },
 
       // User
@@ -129,6 +130,7 @@ const routes: Routes = [
 { path: 'leads/unassigned', component: LeadsComponent },
 { path: 'leads/products', component: LeadsComponent },
 { path: 'leads/product/:product', component: LeadsComponent },
+{ path: 'leads/import', component: LeadImportComponent },
 { path: 'leads/:id', component: LeadProfileComponent },
 
       // User
@@ -172,6 +174,7 @@ const routes: Routes = [
 { path: 'leads/unassigned', component: LeadsComponent },
 { path: 'leads/products', component: LeadsComponent },
 { path: 'leads/product/:product', component: LeadsComponent },
+{ path: 'leads/import', component: LeadImportComponent },
 { path: 'leads/:id', component: LeadProfileComponent },
 { path: 'follow-ups', component: FollowUpComponent },
 

@@ -1382,3 +1382,84 @@
     padding: 8px;
   }
 }
+/* =========================================
+   UPLOAD HISTORY
+========================================= */
+
+.upload-history-section {
+  margin: 20px 0 25px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e5ebf3;
+  border-radius: 13px;
+  box-shadow: 0 3px 12px rgba(20, 43, 77, 0.035);
+}
+
+.upload-history-section .section-heading {
+  margin-bottom: 18px;
+}
+
+.upload-history-section .table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e5ebf3;
+  border-radius: 9px;
+}
+
+.upload-history-section .date-group-table {
+  min-width: 850px;
+}
+
+.upload-history-section .date-group-table th {
+  color: #536782;
+  background: #f3f6fb;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+}
+
+.upload-history-section .date-group-table td {
+  color: #465a73;
+  font-size: 12px;
+}
+
+.upload-history-section .date-group-table tbody tr:hover {
+  background: #f5f8fd;
+}
+
+.upload-history-section .selected-date-section {
+  margin-top: 22px;
+  padding: 20px;
+  background: #f9fbfe;
+  border: 1px solid #e8edf5;
+  border-radius: 10px;
+}
+
+.upload-history-section .selected-date-header p {
+  margin: 6px 0 0;
+  color: #8491a3;
+  font-size: 12px;
+}
+
+.upload-history-section .date-view-btn {
+  font-size: 11px;
+  transition: background 0.2s ease;
+}
+
+.upload-history-section .date-view-btn:hover {
+  background: #103c85;
+}
+
+@media (max-width: 700px) {
+  .upload-history-section {
+    padding: 14px;
+  }
+
+  .upload-history-section .section-heading {
+    align-items: flex-start;
+  }
+
+  .upload-history-section .selected-date-section {
+    padding: 12px;
+  }
+}

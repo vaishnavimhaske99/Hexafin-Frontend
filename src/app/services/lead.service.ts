@@ -233,6 +233,25 @@ export interface LeadFilter {
   search?: string | null;
 }
 
+
+
+// ==========================================
+// IMPORT BATCH HISTORY
+// ==========================================
+
+export interface ImportBatchHistory {
+  id: number;
+  fileName: string;
+  sheetName: string;
+  createdAt: string;
+  totalRows: number;
+  savedCount: number;
+  uploadedById: number | null;
+  uploadedByName: string | null;
+  uploadedByEmail: string | null;
+}
+
+
 // ==========================================
 // IMPORT BATCH RESPONSE
 // ==========================================
@@ -359,8 +378,8 @@ private readonly defaultPageSize = 100;
     );
   }
 
-getImportBatches(): Observable<any[]> {
-  return this.http.get<any[]>(
+getImportBatches(): Observable<ImportBatchHistory[]> {
+  return this.http.get<ImportBatchHistory[]>(
     `${this.apiUrl}/import-batches`,
     { headers: this.getAuthHeaders() }
   );
@@ -625,22 +644,67 @@ getLeadDateSummary(
   // GET BATCH-WISE IMPORTED LEADS
   // ==========================================
 
-  getImportBatchLeads(
-    batchId: number,
-    page: number = 0,
-    size: number = 100
-  ): Observable<ImportBatchResponse> {
+ 
+getImportBatchLeads(
+  batchId: number,
+  page: number = 0,
+  size: number = 100,
+  filter?: LeadFilter
+): Observable<ImportBatchResponse> {
 
-    const params = this.getPageParams(page, size);
+  let params = this.getPageParams(page, size);
 
-    return this.http.get<ImportBatchResponse>(
-      `${this.apiUrl}/import-batches/${batchId}/leads`,
-      {
-        headers: this.getAuthHeaders(),
-        params
-      }
-    );
+  if (filter) {
+
+    if (filter.enquiryIdFrom != null) {
+      params = params.set(
+        'enquiryIdFrom',
+        filter.enquiryIdFrom.toString()
+      );
+    }
+
+    if (filter.enquiryIdTo != null) {
+      params = params.set(
+        'enquiryIdTo',
+        filter.enquiryIdTo.toString()
+      );
+    }
+
+    if (filter.assignmentStatus) {
+      params = params.set(
+        'assignmentStatus',
+        filter.assignmentStatus
+      );
+    }
+
+    if (filter.assignedToId != null) {
+      params = params.set(
+        'assignedToId',
+        filter.assignedToId.toString()
+      );
+    }
+
+    if (filter.status && filter.status !== 'ALL') {
+      params = params.set('status', filter.status);
+    }
+
+  if (filter.product) {
+  params = params.set('product', filter.product);
+}
+
+    if (filter.search?.trim()) {
+      params = params.set('search', filter.search.trim());
+    }
   }
+
+  return this.http.get<ImportBatchResponse>(
+    `${this.apiUrl}/import-batches/${batchId}/leads`,
+    {
+      headers: this.getAuthHeaders(),
+      params
+    }
+  );
+}
 
   // ==========================================
   // LEAD LIST APIs

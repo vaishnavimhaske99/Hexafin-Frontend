@@ -10,7 +10,9 @@ import {
   LeadService,
   LeadFilter,
   LoanProductType,
-  PageResponse
+  PageResponse,
+  ImportBatchHistory,
+  ImportBatchResponse
 } from '../../services/lead.service';
 import { FollowUp, FollowUpService } from 'src/app/services/follow-up.service';
 export interface LeadDateSummary {
@@ -65,7 +67,7 @@ dateGroupMode: DateGroupMode = 'DAY';
 dateGroupRows: DateGroupRow[] = [];
 dateGroupLoading = false;
 dateGroupError = '';
-
+showBatchEnquiriesPage = false;
 selectedDateGroup: DateGroupRow | null = null;
 selectedDateLeads: Lead[] = [];
 
@@ -117,7 +119,7 @@ isDeleting = false;
   showFilters = false;
   isLoading = false;
   errorMessage = '';
-
+showUploadHistory = false;
   // ASSIGNMENT STATE
   isSelectionMode = false;
   selectedLeadIds = new Set<number>();
@@ -126,6 +128,25 @@ isDeleting = false;
 
   successMessage = '';
   assignmentError = '';
+
+
+// ==========================================
+// UPLOAD HISTORY
+// ==========================================
+
+importBatches: ImportBatchHistory[] = [];
+isBatchHistoryLoading = false;
+batchHistoryError = '';
+
+selectedBatch: ImportBatchHistory | null = null;
+batchLeads: ImportBatchResponse | null = null;
+
+isBatchLeadsLoading = false;
+batchLeadsError = '';
+
+batchCurrentPage = 0;
+batchPageSize = 100;
+
 
   // PRODUCT OPTIONS
   loanProducts: {
@@ -264,7 +285,14 @@ followUpForm: FollowUp = {
   }
 
 
-  
+  openUploadHistory(): void {
+  this.showUploadHistory = true;
+  this.loadImportBatches();
+}
+
+closeUploadHistory(): void {
+  this.showUploadHistory = false;
+}
   // LOAD PAGINATED LEADS
 // LOAD ALL FILTERED LEADS FOR DATE GROUPING
 
@@ -449,9 +477,13 @@ setDateGroupMode(mode: DateGroupMode): void {
   this.selectedDateLeads = [];
 
   this.loadDateGroups();
+
+if (['ADMIN', 'MANAGER', 'TEAM_LEAD'].includes(
+  (this.userRole || '').replace('ROLE_', '').toUpperCase()
+)) {
+  this.loadImportBatches();
 }
-
-
+}
 // OPEN SELECTED DATE / MONTH / YEAR
 openDateGroup(row: DateGroupRow): void {
 
@@ -1283,7 +1315,119 @@ loadFollowUps(leadId: number): void {
     }
   });
 }
+// ==========================================
+// LOAD UPLOAD HISTORY
+// ==========================================
 
+loadImportBatches(): void {
+
+  this.isBatchHistoryLoading = true;
+  this.batchHistoryError = '';
+
+  this.leadService.getImportBatches().subscribe({
+
+    next: (response) => {
+      this.importBatches = response || [];
+      this.isBatchHistoryLoading = false;
+    },
+
+    error: (error) => {
+      console.error('Upload History Error:', error);
+
+      this.isBatchHistoryLoading = false;
+      this.batchHistoryError = 'Unable to load upload history.';
+    }
+  });
+}
+
+
+// ==========================================
+// OPEN SELECTED IMPORT BATCH
+// ==========================================
+openImportBatch(batch: ImportBatchHistory): void {
+
+  this.selectedBatch = batch;
+  this.batchCurrentPage = 0;
+  this.showBatchEnquiriesPage = true;
+
+  this.loadSelectedBatchLeads();
+}
+
+
+// ==========================================
+// LOAD BATCH ENQUIRIES
+// ==========================================
+
+loadSelectedBatchLeads(): void {
+
+  if (!this.selectedBatch) {
+    return;
+  }
+
+  this.isBatchLeadsLoading = true;
+  this.batchLeadsError = '';
+
+  this.leadService.getImportBatchLeads(
+    this.selectedBatch.id,
+    this.batchCurrentPage,
+    this.batchPageSize
+  ).subscribe({
+
+    next: (response) => {
+      this.batchLeads = response;
+      this.isBatchLeadsLoading = false;
+    },
+
+    error: (error) => {
+      console.error('Batch Leads Error:', error);
+
+      this.isBatchLeadsLoading = false;
+      this.batchLeadsError = 'Unable to load batch enquiries.';
+    }
+  });
+}
+
+
+// ==========================================
+// BATCH PAGINATION
+// ==========================================
+
+nextBatchPage(): void {
+
+  if (
+    !this.batchLeads ||
+    this.batchCurrentPage >= this.batchLeads.totalPages - 1
+  ) {
+    return;
+  }
+
+  this.batchCurrentPage++;
+  this.loadSelectedBatchLeads();
+}
+
+
+previousBatchPage(): void {
+
+  if (this.batchCurrentPage <= 0) {
+    return;
+  }
+
+  this.batchCurrentPage--;
+  this.loadSelectedBatchLeads();
+}
+
+
+// ==========================================
+// CLOSE BATCH DETAILS
+// ==========================================
+closeSelectedBatch(): void {
+
+  this.showBatchEnquiriesPage = false;
+
+  this.selectedBatch = null;
+  this.batchLeads = null;
+  this.batchCurrentPage = 0;
+}
 // OPEN FOLLOW-UP FOR A LEAD
 viewLeadFollowUps(leadId: number): void {
 

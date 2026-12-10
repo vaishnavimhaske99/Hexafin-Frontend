@@ -2,7 +2,9 @@
 <div class="leads-page">
 
   <!-- PAGE HEADER -->
-  <header class="leads-page-header">
+<header
+  class="leads-page-header"
+  *ngIf="!showBatchEnquiriesPage">
 
     <div class="page-title">
       <span class="page-eyebrow">CRM / SALES MANAGEMENT</span>
@@ -28,142 +30,381 @@
 
   </header>
 <!-- DATE-WISE ENQUIRY GROUPING -->
-<div class="date-group-section">
-
-  <div class="date-group-header">
+<button
+  type="button"
+  class="btn btn-outline"
+  *ngIf="!showUploadHistory && !showBatchEnquiriesPage"
+  (click)="openUploadHistory()">
+  <i class="bi bi-clock-history"></i>
+  Upload History
+</button>
+<!-- UPLOAD HISTORY -->
+<section
+  class="upload-history-section"
+  *ngIf="showUploadHistory && !showBatchEnquiriesPage">
+<button
+  type="button"
+  class="btn btn-outline"
+  (click)="closeUploadHistory()">
+  ← Back to Leads
+</button>
+  <div class="section-heading">
     <div>
-      <h3>Enquiries by Date</h3>
-      <p>View enquiries grouped by day, month or year.</p>
+      <h3>Upload History</h3>
+      <p>View uploaded files and enquiries saved from each batch.</p>
     </div>
 
-    <div class="date-group-buttons">
-      <button
-        type="button"
-        [class.active]="dateGroupMode === 'DAY'"
-        (click)="setDateGroupMode('DAY')">
-        Day
-      </button>
-
-      <button
-        type="button"
-        [class.active]="dateGroupMode === 'MONTH'"
-        (click)="setDateGroupMode('MONTH')">
-        Month
-      </button>
-
-      <button
-        type="button"
-        [class.active]="dateGroupMode === 'YEAR'"
-        (click)="setDateGroupMode('YEAR')">
-        Year
-      </button>
-    </div>
+    <button
+      type="button"
+      class="btn btn-outline"
+      (click)="loadImportBatches()">
+      ↻ Refresh History
+    </button>
   </div>
 
-  <div *ngIf="dateGroupLoading" class="date-group-message">
-    Loading date-wise enquiries...
+  <div *ngIf="isBatchHistoryLoading" class="date-group-message">
+    Loading upload history...
   </div>
 
-  <div *ngIf="dateGroupError" class="date-group-error">
-    {{ dateGroupError }}
+  <div *ngIf="batchHistoryError" class="alert alert-danger">
+    {{ batchHistoryError }}
   </div>
 
   <div
-    *ngIf="!dateGroupLoading && !dateGroupError && dateGroupRows.length === 0"
+    *ngIf="!isBatchHistoryLoading && !batchHistoryError && importBatches.length === 0"
     class="date-group-message">
-    No enquiries found for the selected filters.
+    No upload history found.
   </div>
 
   <div
-    *ngIf="!dateGroupLoading && dateGroupRows.length > 0"
-    class="table-responsive">
+    class="table-responsive"
+    *ngIf="!isBatchHistoryLoading && importBatches.length > 0">
 
     <table class="date-group-table">
       <thead>
         <tr>
-          <th>{{ dateGroupMode === 'DAY' ? 'Date' : dateGroupMode === 'MONTH' ? 'Month' : 'Year' }}</th>
-          <th>Total Enquiries</th>
+          <th>File Name</th>
+          <th>Upload Date</th>
+          <th>Uploaded By</th>
+          <th>Total Rows</th>
+          <th>Saved Rows</th>
           <th>Action</th>
         </tr>
       </thead>
 
       <tbody>
-        <tr *ngFor="let group of dateGroupRows">
-          <td>{{ group.label }}</td>
-          <td>{{ group.count }}</td>
+        <tr *ngFor="let batch of importBatches">
+          <td>{{ batch.fileName }}</td>
+
+          <td>
+            {{ batch.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+          </td>
+
+          <td>
+            {{ batch.uploadedByName || batch.uploadedByEmail || 'Unknown' }}
+          </td>
+
+          <td>{{ batch.totalRows }}</td>
+          <td>{{ batch.savedCount }}</td>
+
           <td>
             <button
               type="button"
               class="date-view-btn"
-              (click)="openDateGroup(group)">
+              (click)="openImportBatch(batch)">
               View Enquiries
             </button>
           </td>
         </tr>
       </tbody>
     </table>
+
   </div>
+  
 
-  <!-- SELECTED DATE DETAILS -->
-  <div *ngIf="selectedDateGroup" class="selected-date-section">
+  <!-- SELECTED BATCH ENQUIRIES -->
+ <!-- BATCH ENQUIRIES FULL PAGE -->
+<section
+  class="batch-enquiries-page"
+  *ngIf="showBatchEnquiriesPage && selectedBatch">
 
-    <div class="selected-date-header">
-      <h3>{{ selectedDateGroup.label }} Enquiries</h3>
+  <!-- PAGE HEADER -->
+  <div class="workspace-toolbar">
 
+    <div>
       <button
         type="button"
-        class="date-close-btn"
-        (click)="closeDateGroup()">
-        Close
+        class="btn btn-outline"
+        (click)="closeSelectedBatch()">
+        ← Back to Upload History
       </button>
+
+      <h3>Batch Enquiries</h3>
+
+      <p>
+        File: {{ selectedBatch.fileName }}
+        | Total: {{ selectedBatch.totalRows }}
+        | Saved: {{ selectedBatch.savedCount }}
+      </p>
     </div>
 
-    <p>
-      Total Enquiries: <strong>{{ selectedDateLeads.length }}</strong>
-    </p>
-
-    <div class="table-responsive">
-      <table class="date-group-table">
-        <thead>
-          <tr>
-            <th>Enquiry ID</th>
-            <th>Customer Name</th>
-            <th>Company</th>
-            <th>Phone</th>
-            <th>Product</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          <tr *ngFor="let lead of selectedDateLeads">
-            <td>{{ lead.id }}</td>
-            <td>{{ getCustomerName(lead) }}</td>
-            <td>{{ lead.companyName || '—' }}</td>
-            <td>{{ lead.phone || '—' }}</td>
-            <td>{{ getProductLabel(lead.product || 'ALL') }}</td>
-            <td>{{ lead.status || '—' }}</td>
-            <td>
-              <button
-                type="button"
-                class="date-view-btn"
-                (click)="openLeadProfile(lead.id)">
-                Open
-              </button>
-            </td>
-          </tr>
-
-          <tr *ngIf="selectedDateLeads.length === 0">
-            <td colspan="7">No enquiries found.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <button
+      type="button"
+      class="btn btn-outline"
+      (click)="loadSelectedBatchLeads()">
+      ↻ Refresh
+    </button>
 
   </div>
 
-</div>
+  <!-- LOADING -->
+  <div
+    class="loading-container"
+    *ngIf="isBatchLeadsLoading">
+    <p>Loading batch enquiries...</p>
+  </div>
+
+  <!-- ERROR -->
+  <div
+    class="alert alert-danger"
+    *ngIf="batchLeadsError">
+    {{ batchLeadsError }}
+  </div>
+
+  <!-- TABLE -->
+  <section
+    class="table-container"
+    *ngIf="batchLeads && !isBatchLeadsLoading">
+
+    <table class="leads-table">
+
+      <thead>
+        <tr>
+          <th>Enquiry ID</th>
+
+          <th *ngFor="let header of batchLeads.headers">
+            {{ header }}
+          </th>
+
+          <th>Assigned To</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let row of batchLeads.rows">
+
+          <td>#{{ row.leadId }}</td>
+
+          <td *ngFor="let header of batchLeads.headers">
+            {{ row.rawData?.[header] || '—' }}
+          </td>
+
+          <td>{{ row.assignedToName || 'Unassigned' }}</td>
+
+          <td class="action-cell">
+            <div class="action-buttons">
+
+              <button
+                type="button"
+                class="action-icon view-action"
+                title="View Enquiry"
+                (click)="openLeadProfile(row.leadId)">
+                <i class="bi bi-eye-fill"></i>
+              </button>
+
+              <button
+                type="button"
+                class="action-icon edit-action"
+                title="Edit Enquiry"
+                (click)="editLead(row.leadId)">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+
+            </div>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="batchLeads.rows.length === 0">
+          <td
+            [attr.colspan]="batchLeads.headers.length + 3"
+            class="empty-state">
+            No enquiries found in this batch.
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+    <!-- PAGINATION -->
+    <div
+      class="pagination-container"
+      *ngIf="batchLeads.totalElements > 0">
+
+      <div class="pagination-info">
+        Total {{ batchLeads.totalElements }} enquiries
+      </div>
+
+      <div class="pagination-controls">
+
+        <button
+          class="btn btn-outline btn-sm"
+          [disabled]="batchCurrentPage === 0"
+          (click)="previousBatchPage()">
+          Previous
+        </button>
+
+        <span class="page-indicator">
+          Page {{ batchCurrentPage + 1 }} of {{ batchLeads.totalPages }}
+        </span>
+
+        <button
+          class="btn btn-outline btn-sm"
+          [disabled]="batchCurrentPage >= batchLeads.totalPages - 1"
+          (click)="nextBatchPage()">
+          Next
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</section> 
+
+</section>
+
+<!-- BATCH ENQUIRIES FULL PAGE -->
+<section
+  class="batch-enquiries-page"
+  *ngIf="showBatchEnquiriesPage && selectedBatch">
+
+  <div class="workspace-toolbar">
+    <div>
+      <button
+        type="button"
+        class="btn btn-outline"
+        (click)="closeSelectedBatch()">
+        ← Back to Upload History
+      </button>
+
+      <h3>Batch Enquiries</h3>
+
+      <p>
+        File: {{ selectedBatch.fileName }}
+        | Total: {{ selectedBatch.totalRows }}
+        | Saved: {{ selectedBatch.savedCount }}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-outline"
+      (click)="loadSelectedBatchLeads()">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <div class="loading-container" *ngIf="isBatchLeadsLoading">
+    <p>Loading batch enquiries...</p>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="batchLeadsError">
+    {{ batchLeadsError }}
+  </div>
+
+  <section
+    class="table-container"
+    *ngIf="batchLeads && !isBatchLeadsLoading">
+
+    <table class="leads-table">
+      <thead>
+        <tr>
+          <th>Enquiry ID</th>
+          <th *ngFor="let header of batchLeads.headers">
+            {{ header }}
+          </th>
+          <th>Assigned To</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let row of batchLeads.rows">
+          <td>#{{ row.leadId }}</td>
+
+          <td *ngFor="let header of batchLeads.headers">
+            {{ row.rawData?.[header] || '—' }}
+          </td>
+
+          <td>{{ row.assignedToName || 'Unassigned' }}</td>
+
+          <td class="action-cell">
+            <div class="action-buttons">
+              <button
+                type="button"
+                class="action-icon view-action"
+                title="View Enquiry"
+                (click)="openLeadProfile(row.leadId)">
+                <i class="bi bi-eye-fill"></i>
+              </button>
+
+              <button
+                type="button"
+                class="action-icon edit-action"
+                title="Edit Enquiry"
+                (click)="editLead(row.leadId)">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr *ngIf="batchLeads.rows.length === 0">
+          <td
+            [attr.colspan]="batchLeads.headers.length + 3"
+            class="empty-state">
+            No enquiries found in this batch.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div
+      class="pagination-container"
+      *ngIf="batchLeads.totalElements > 0">
+
+      <div class="pagination-info">
+        Total {{ batchLeads.totalElements }} enquiries
+      </div>
+
+      <div class="pagination-controls">
+        <button
+          class="btn btn-outline btn-sm"
+          [disabled]="batchCurrentPage === 0"
+          (click)="previousBatchPage()">
+          Previous
+        </button>
+
+        <span class="page-indicator">
+          Page {{ batchCurrentPage + 1 }} of {{ batchLeads.totalPages }}
+        </span>
+
+        <button
+          class="btn btn-outline btn-sm"
+          [disabled]="batchCurrentPage >= batchLeads.totalPages - 1"
+          (click)="nextBatchPage()">
+          Next
+        </button>
+      </div>
+    </div>
+  </section>
+</section>
+
   <!-- SUCCESS / ERROR -->
   <div class="alert alert-success" *ngIf="successMessage">
     {{ successMessage }}
@@ -178,7 +419,7 @@
   </div>
 
   <!-- DASHBOARD HOME -->
-  <ng-container *ngIf="leadView === 'HOME'">
+ <ng-container *ngIf="leadView === 'HOME' && !showBatchEnquiriesPage">
 
     <section class="lead-summary-grid">
 
@@ -362,7 +603,8 @@
   </ng-container>
 
   <!-- ENQUIRY LIST VIEWS -->
-  <ng-container *ngIf="leadView !== 'HOME'">
+ <ng-container
+  *ngIf="leadView !== 'HOME' && !showBatchEnquiriesPage">
 
     <!-- LIST HEADER -->
     <div class="workspace-toolbar">

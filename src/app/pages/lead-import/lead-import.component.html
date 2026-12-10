@@ -1,0 +1,502 @@
+
+<div class="import-page">
+
+  <!-- HEADER -->
+  <div class="page-header" *ngIf="!selectedBatch">
+    <div>
+      <h2>Lead Import Center</h2>
+      <p>Upload enquiries and manage your import history.</p>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="import-tabs" *ngIf="!selectedBatch">
+    <button
+      type="button"
+      [class.active]="activeTab === 'UPLOAD'"
+      (click)="selectTab('UPLOAD')">
+      <i class="bi bi-cloud-upload"></i>
+      Bulk Upload
+    </button>
+
+    <button
+      type="button"
+      [class.active]="activeTab === 'HISTORY'"
+      (click)="selectTab('HISTORY')">
+      <i class="bi bi-clock-history"></i>
+      Upload History
+      <span class="count">{{ importBatches.length }}</span>
+    </button>
+  </div>
+
+  <!-- ERROR -->
+  <div class="alert-error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- BULK UPLOAD -->
+  <section class="content-card" *ngIf="activeTab === 'UPLOAD' && !selectedBatch">
+
+    <div class="section-heading">
+      <div class="heading-icon">
+        <i class="bi bi-file-earmark-spreadsheet"></i>
+      </div>
+      <div>
+        <h3>Upload Enquiries</h3>
+        <p>Select an Excel or CSV file to import enquiries.</p>
+      </div>
+    </div>
+
+    <div class="upload-zone">
+      <i class="bi bi-cloud-arrow-up upload-icon"></i>
+
+      <h3>Choose your file</h3>
+      <p>Supported formats: XLSX, XLS, CSV</p>
+
+      <input
+        #fileInput
+        type="file"
+        accept=".xlsx,.xls,.csv"
+        hidden
+        (change)="onFileSelected($event)">
+
+      <button
+        type="button"
+        class="primary-btn"
+        (click)="fileInput.click()">
+        Browse Files
+      </button>
+
+      <div class="selected-file" *ngIf="selectedFile">
+        <i class="bi bi-file-earmark-check"></i>
+        <span>{{ selectedFile.name }}</span>
+        <button type="button" (click)="resetUpload()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="upload-actions" *ngIf="selectedFile && !uploadResult">
+      <button
+        type="button"
+        class="primary-btn"
+        [disabled]="isPreviewLoading"
+        (click)="previewFile()">
+        {{ isPreviewLoading ? 'Preparing Preview...' : 'Preview File' }}
+      </button>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="preview-section" *ngIf="preview">
+
+      <h3>Import Preview</h3>
+
+      <div class="preview-stats">
+        <div>
+          <strong>{{ preview.totalRows }}</strong>
+          <span>Total Rows</span>
+        </div>
+        <div>
+          <strong>{{ preview.validRows }}</strong>
+          <span>Valid Rows</span>
+        </div>
+        <div>
+          <strong>{{ preview.invalidRows }}</strong>
+          <span>Invalid Rows</span>
+        </div>
+        <div>
+          <strong>{{ preview.duplicateRows }}</strong>
+          <span>Duplicates</span>
+        </div>
+      </div>
+
+      <div class="table-wrapper" *ngIf="preview.previewRows.length">
+        <table>
+          <thead>
+            <tr>
+              <th *ngFor="let header of preview.headers">
+                {{ header }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of preview.previewRows">
+              <td *ngFor="let header of preview.headers">
+                {{ row[header] || '—' }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="warning-list" *ngIf="preview.warnings.length">
+        <p *ngFor="let warning of preview.warnings">
+          <i class="bi bi-exclamation-triangle"></i>
+          {{ warning }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="primary-btn save-btn"
+        [disabled]="isSaving || preview.validRows === 0"
+        (click)="saveImport()">
+        {{ isSaving ? 'Importing...' : 'Confirm & Import' }}
+      </button>
+    </div>
+
+    <!-- RESULT -->
+    <div class="success-result" *ngIf="uploadResult">
+      <i class="bi bi-check-circle-fill"></i>
+      <h3>Import Completed</h3>
+      <p>{{ uploadResult.message }}</p>
+
+      <div class="preview-stats">
+        <div>
+          <strong>{{ uploadResult.totalRows }}</strong>
+          <span>Total Rows</span>
+        </div>
+        <div>
+          <strong>{{ uploadResult.savedCount }}</strong>
+          <span>Saved</span>
+        </div>
+        <div>
+          <strong>{{ uploadResult.duplicateCount }}</strong>
+          <span>Duplicates</span>
+        </div>
+        <div>
+          <strong>{{ uploadResult.failedCount }}</strong>
+          <span>Failed</span>
+        </div>
+      </div>
+
+      <button type="button" class="primary-btn" (click)="resetUpload()">
+        Upload Another File
+      </button>
+    </div>
+
+  </section>
+
+  <!-- UPLOAD HISTORY -->
+  <section class="content-card"
+    *ngIf="activeTab === 'HISTORY' && !selectedBatch">
+
+    <div class="section-heading">
+      <div>
+        <h3>Upload History</h3>
+        <p>View all previously uploaded files and their details.</p>
+      </div>
+
+      <button
+        type="button"
+        class="secondary-btn"
+        (click)="loadImportHistory()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Refresh
+      </button>
+    </div>
+
+<div class="filter-panel">
+  <div class="filter-grid">
+
+    <div class="filter-field">
+      <label>Search</label>
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        placeholder="Name, company, email, phone, city">
+    </div>
+
+    <div class="filter-field">
+      <label>Enquiry ID From</label>
+      <input
+        type="number"
+        [(ngModel)]="enquiryIdFrom"
+        placeholder="From ID">
+    </div>
+
+    <div class="filter-field">
+      <label>Enquiry ID To</label>
+      <input
+        type="number"
+        [(ngModel)]="enquiryIdTo"
+        placeholder="To ID">
+    </div>
+
+    <div class="filter-field">
+      <label>Assignment Status</label>
+      <select [(ngModel)]="assignmentStatus">
+        <option value="ALL">All</option>
+        <option value="ASSIGNED">Assigned</option>
+        <option value="UNASSIGNED">Unassigned</option>
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label>Assigned To (User ID)</label>
+      <input
+        type="number"
+        [(ngModel)]="assignedToId"
+        placeholder="Enter User ID">
+    </div>
+
+    <div class="filter-field">
+      <label>Status</label>
+      <select [(ngModel)]="selectedStatus">
+        <option value="ALL">All Status</option>
+        <option *ngFor="let status of statuses" [value]="status">
+          {{ status }}
+        </option>
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label>Product</label>
+      <select [(ngModel)]="selectedProduct">
+        <option value="ALL">All Products</option>
+        <option *ngFor="let product of loanProducts" [value]="product.value">
+          {{ product.label }}
+        </option>
+      </select>
+    </div>
+
+  </div>
+
+  <div class="filter-actions">
+    <button type="button" class="primary-btn" (click)="applyBatchFilters()">
+      Apply Filters
+    </button>
+
+    <button type="button" class="secondary-btn" (click)="clearBatchFilters()">
+      Clear Filters
+    </button>
+  </div>
+</div>
+
+    <div class="loading-state" *ngIf="isHistoryLoading">
+      Loading upload history...
+    </div>
+
+    <div class="table-wrapper"
+      *ngIf="!isHistoryLoading && importBatches.length">
+
+      <table>
+        <thead>
+          <tr>
+            <th>File Name</th>
+            <th>Uploaded Date</th>
+            <th>Uploaded By</th>
+            <th>Total Rows</th>
+            <th>Saved Rows</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let batch of importBatches">
+            <td>
+              <i class="bi bi-file-earmark-excel file-icon"></i>
+              {{ batch.fileName }}
+            </td>
+            <td>{{ formatDate(batch.createdAt) }}</td>
+            <td>{{ batch.uploadedByName || '—' }}</td>
+            <td>{{ batch.totalRows }}</td>
+            <td>{{ batch.savedCount }}</td>
+            <td>
+              <button
+                type="button"
+                class="view-btn"
+                (click)="openBatch(batch)">
+                <i class="bi bi-eye"></i>
+                View Enquiries
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state"
+      *ngIf="!isHistoryLoading && !importBatches.length">
+      <i class="bi bi-inbox"></i>
+      <h3>No Upload History</h3>
+      <p>Uploaded files will appear here.</p>
+    </div>
+
+  </section>
+
+  <!-- SELECTED BATCH ENQUIRIES -->
+  <section class="content-card batch-page" *ngIf="selectedBatch">
+
+    <div class="section-heading">
+      <div>
+        <button type="button" class="back-btn" (click)="closeBatch()">
+          <i class="bi bi-arrow-left"></i>
+          Back to History
+        </button>
+
+        <h3>Batch Enquiries</h3>
+        <p>
+          {{ selectedBatch.fileName }}
+          | Total: {{ selectedBatch.totalRows }}
+          | Saved: {{ selectedBatch.savedCount }}
+        </p>
+      </div>
+
+      <button type="button" class="secondary-btn" (click)="loadBatchLeads()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Refresh
+      </button>
+    </div>
+
+    <div class="alert-error" *ngIf="batchError">
+      {{ batchError }}
+    </div>
+
+<div class="filter-panel">
+  <div class="filter-grid">
+
+    <div class="filter-field">
+      <label>Search</label>
+      <input type="text" [(ngModel)]="searchText"
+        placeholder="Name, company, email, phone, city">
+    </div>
+
+    <div class="filter-field">
+      <label>Enquiry ID From</label>
+      <input type="number" [(ngModel)]="enquiryIdFrom"
+        placeholder="From ID">
+    </div>
+
+    <div class="filter-field">
+      <label>Enquiry ID To</label>
+      <input type="number" [(ngModel)]="enquiryIdTo"
+        placeholder="To ID">
+    </div>
+
+    <div class="filter-field">
+      <label>Assignment Status</label>
+      <select [(ngModel)]="assignmentStatus">
+        <option value="ALL">All</option>
+        <option value="ASSIGNED">Assigned</option>
+        <option value="UNASSIGNED">Unassigned</option>
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label>Assigned To (User ID)</label>
+      <input type="number" [(ngModel)]="assignedToId"
+        placeholder="Enter User ID">
+    </div>
+
+    <div class="filter-field">
+      <label>Status</label>
+      <select [(ngModel)]="selectedStatus">
+        <option value="ALL">All Status</option>
+        <option *ngFor="let status of statuses" [value]="status">
+          {{ status }}
+        </option>
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label>Product</label>
+      <select [(ngModel)]="selectedProduct">
+        <option value="ALL">All Products</option>
+        <option *ngFor="let product of loanProducts"
+          [value]="product.value">
+          {{ product.label }}
+        </option>
+      </select>
+    </div>
+
+  </div>
+
+  <div class="filter-actions">
+    <button type="button" class="primary-btn"
+      (click)="applyBatchFilters()">Apply Filters</button>
+
+    <button type="button" class="secondary-btn"
+      (click)="clearBatchFilters()">Clear Filters</button>
+  </div>
+</div>
+
+    <div class="loading-state" *ngIf="isBatchLoading">
+      Loading enquiries...
+    </div>
+
+    <div class="table-wrapper" *ngIf="batchLeads && !isBatchLoading">
+      <table>
+        <thead>
+          <tr>
+            <th>Enquiry ID</th>
+            <th *ngFor="let header of batchLeads.headers">
+              {{ header }}
+            </th>
+            <th>Assigned To</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of batchLeads.rows">
+            <td>#{{ row.leadId }}</td>
+
+            <td *ngFor="let header of batchLeads.headers">
+              {{ row.rawData?.[header] || '—' }}
+            </td>
+
+            <td>{{ row.assignedToName || 'Unassigned' }}</td>
+
+            <td>
+              <div class="row-actions">
+                <button type="button" title="View"
+                  (click)="viewLead(row.leadId)">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button type="button" title="Edit"
+                  (click)="editLead(row.leadId)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="batchLeads.rows.length === 0">
+            <td [attr.colspan]="batchLeads.headers.length + 3">
+              No enquiries found in this batch.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" *ngIf="batchLeads && batchLeads.totalElements">
+      <span>
+        Total {{ batchLeads.totalElements }} enquiries
+      </span>
+
+      <div>
+        <button
+          type="button"
+          class="secondary-btn"
+          [disabled]="currentPage === 0"
+          (click)="previousPage()">
+          Previous
+        </button>
+
+        <span>Page {{ currentPage + 1 }} of {{ batchLeads.totalPages }}</span>
+
+        <button
+          type="button"
+          class="secondary-btn"
+          [disabled]="currentPage >= batchLeads.totalPages - 1"
+          (click)="nextPage()">
+          Next
+        </button>
+      </div>
+    </div>
+
+  </section>
+
+</div>

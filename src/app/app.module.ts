@@ -55,6 +55,7 @@ import { ChatComponent } from './pages/chat/chat.component';
 import { ActivitiesComponent } from './pages/activities/activities.component';
 import { FollowUpComponent } from './pages/follow-up/follow-up.component';
 import { TaskComponent } from './pages/task/task.component';
+import { LeadImportComponent } from './pages/lead-import/lead-import.component';
 
 
 @NgModule({
@@ -85,6 +86,7 @@ import { TaskComponent } from './pages/task/task.component';
     ChatComponent,
     ActivitiesComponent,
     TaskComponent,
+    LeadImportComponent,
    
     
   ],
