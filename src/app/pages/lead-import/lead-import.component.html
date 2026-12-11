@@ -353,73 +353,7 @@
       {{ batchError }}
     </div>
 
-<div class="filter-panel">
-  <div class="filter-grid">
 
-    <div class="filter-field">
-      <label>Search</label>
-      <input type="text" [(ngModel)]="searchText"
-        placeholder="Name, company, email, phone, city">
-    </div>
-
-    <div class="filter-field">
-      <label>Enquiry ID From</label>
-      <input type="number" [(ngModel)]="enquiryIdFrom"
-        placeholder="From ID">
-    </div>
-
-    <div class="filter-field">
-      <label>Enquiry ID To</label>
-      <input type="number" [(ngModel)]="enquiryIdTo"
-        placeholder="To ID">
-    </div>
-
-    <div class="filter-field">
-      <label>Assignment Status</label>
-      <select [(ngModel)]="assignmentStatus">
-        <option value="ALL">All</option>
-        <option value="ASSIGNED">Assigned</option>
-        <option value="UNASSIGNED">Unassigned</option>
-      </select>
-    </div>
-
-    <div class="filter-field">
-      <label>Assigned To (User ID)</label>
-      <input type="number" [(ngModel)]="assignedToId"
-        placeholder="Enter User ID">
-    </div>
-
-    <div class="filter-field">
-      <label>Status</label>
-      <select [(ngModel)]="selectedStatus">
-        <option value="ALL">All Status</option>
-        <option *ngFor="let status of statuses" [value]="status">
-          {{ status }}
-        </option>
-      </select>
-    </div>
-
-    <div class="filter-field">
-      <label>Product</label>
-      <select [(ngModel)]="selectedProduct">
-        <option value="ALL">All Products</option>
-        <option *ngFor="let product of loanProducts"
-          [value]="product.value">
-          {{ product.label }}
-        </option>
-      </select>
-    </div>
-
-  </div>
-
-  <div class="filter-actions">
-    <button type="button" class="primary-btn"
-      (click)="applyBatchFilters()">Apply Filters</button>
-
-    <button type="button" class="secondary-btn"
-      (click)="clearBatchFilters()">Clear Filters</button>
-  </div>
-</div>
 
     <div class="loading-state" *ngIf="isBatchLoading">
       Loading enquiries...
