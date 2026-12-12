@@ -5,26 +5,24 @@
   <div class="page-header" *ngIf="!selectedBatch">
     <div>
       <h2>Lead Import Center</h2>
-      <p>Upload enquiries and manage your import history.</p>
+      <p>Upload enquiries and manage your sheets.</p>
     </div>
   </div>
 
   <!-- TABS -->
   <div class="import-tabs" *ngIf="!selectedBatch">
-    <button
-      type="button"
+    <button type="button"
       [class.active]="activeTab === 'UPLOAD'"
       (click)="selectTab('UPLOAD')">
       <i class="bi bi-cloud-upload"></i>
       Bulk Upload
     </button>
 
-    <button
-      type="button"
+    <button type="button"
       [class.active]="activeTab === 'HISTORY'"
       (click)="selectTab('HISTORY')">
       <i class="bi bi-clock-history"></i>
-      Upload History
+      Sheet Management
       <span class="count">{{ importBatches.length }}</span>
     </button>
   </div>
@@ -34,35 +32,35 @@
     {{ errorMessage }}
   </div>
 
-  <!-- BULK UPLOAD -->
-  <section class="content-card" *ngIf="activeTab === 'UPLOAD' && !selectedBatch">
+  <!-- ================================= -->
+  <!-- UPLOAD SECTION -->
+  <!-- ================================= -->
+
+  <section class="content-card"
+    *ngIf="activeTab === 'UPLOAD' && !selectedBatch">
 
     <div class="section-heading">
       <div class="heading-icon">
         <i class="bi bi-file-earmark-spreadsheet"></i>
       </div>
+
       <div>
         <h3>Upload Enquiries</h3>
-        <p>Select an Excel or CSV file to import enquiries.</p>
+        <p>Select an Excel or CSV file.</p>
       </div>
     </div>
 
     <div class="upload-zone">
       <i class="bi bi-cloud-arrow-up upload-icon"></i>
-
       <h3>Choose your file</h3>
       <p>Supported formats: XLSX, XLS, CSV</p>
 
-      <input
-        #fileInput
-        type="file"
+      <input #fileInput type="file"
         accept=".xlsx,.xls,.csv"
         hidden
         (change)="onFileSelected($event)">
 
-      <button
-        type="button"
-        class="primary-btn"
+      <button type="button" class="primary-btn"
         (click)="fileInput.click()">
         Browse Files
       </button>
@@ -70,18 +68,20 @@
       <div class="selected-file" *ngIf="selectedFile">
         <i class="bi bi-file-earmark-check"></i>
         <span>{{ selectedFile.name }}</span>
+
         <button type="button" (click)="resetUpload()">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
     </div>
 
-    <div class="upload-actions" *ngIf="selectedFile && !uploadResult">
-      <button
-        type="button"
-        class="primary-btn"
+    <div class="upload-actions"
+      *ngIf="selectedFile && !uploadResult">
+
+      <button type="button" class="primary-btn"
         [disabled]="isPreviewLoading"
         (click)="previewFile()">
+
         {{ isPreviewLoading ? 'Preparing Preview...' : 'Preview File' }}
       </button>
     </div>
@@ -96,21 +96,26 @@
           <strong>{{ preview.totalRows }}</strong>
           <span>Total Rows</span>
         </div>
+
         <div>
           <strong>{{ preview.validRows }}</strong>
           <span>Valid Rows</span>
         </div>
+
         <div>
           <strong>{{ preview.invalidRows }}</strong>
           <span>Invalid Rows</span>
         </div>
+
         <div>
           <strong>{{ preview.duplicateRows }}</strong>
           <span>Duplicates</span>
         </div>
       </div>
 
-      <div class="table-wrapper" *ngIf="preview.previewRows.length">
+      <div class="table-wrapper"
+        *ngIf="preview.previewRows.length">
+
         <table>
           <thead>
             <tr>
@@ -119,6 +124,7 @@
               </th>
             </tr>
           </thead>
+
           <tbody>
             <tr *ngFor="let row of preview.previewRows">
               <td *ngFor="let header of preview.headers">
@@ -136,17 +142,17 @@
         </p>
       </div>
 
-      <button
-        type="button"
-        class="primary-btn save-btn"
+      <button type="button" class="primary-btn save-btn"
         [disabled]="isSaving || preview.validRows === 0"
         (click)="saveImport()">
+
         {{ isSaving ? 'Importing...' : 'Confirm & Import' }}
       </button>
     </div>
 
-    <!-- RESULT -->
+    <!-- IMPORT RESULT -->
     <div class="success-result" *ngIf="uploadResult">
+
       <i class="bi bi-check-circle-fill"></i>
       <h3>Import Completed</h3>
       <p>{{ uploadResult.message }}</p>
@@ -156,202 +162,556 @@
           <strong>{{ uploadResult.totalRows }}</strong>
           <span>Total Rows</span>
         </div>
+
         <div>
           <strong>{{ uploadResult.savedCount }}</strong>
           <span>Saved</span>
         </div>
+
         <div>
           <strong>{{ uploadResult.duplicateCount }}</strong>
           <span>Duplicates</span>
         </div>
+
         <div>
           <strong>{{ uploadResult.failedCount }}</strong>
           <span>Failed</span>
         </div>
       </div>
 
-      <button type="button" class="primary-btn" (click)="resetUpload()">
+      <button type="button" class="primary-btn"
+        (click)="resetUpload()">
         Upload Another File
       </button>
     </div>
 
   </section>
 
-  <!-- UPLOAD HISTORY -->
+  <!-- ================================= -->
+  <!-- SHEET MANAGEMENT -->
+  <!-- ================================= -->
+
   <section class="content-card"
     *ngIf="activeTab === 'HISTORY' && !selectedBatch">
 
     <div class="section-heading">
+
       <div>
-        <h3>Upload History</h3>
-        <p>View all previously uploaded files and their details.</p>
+        <h3>Sheet Management</h3>
+        <p>Manage uploaded sheets and their enquiries.</p>
       </div>
 
-      <button
-        type="button"
-        class="secondary-btn"
-        (click)="loadImportHistory()">
-        <i class="bi bi-arrow-clockwise"></i>
-        Refresh
+      <div class="row-actions">
+
+        <button type="button" class="secondary-btn"
+          (click)="loadImportHistory()">
+          <i class="bi bi-arrow-clockwise"></i>
+          Refresh
+        </button>
+
+        <button type="button" class="primary-btn"
+          *ngIf="!isSheetSelectionMode && importBatches.length"
+          (click)="toggleSheetSelectionMode()">
+          <i class="bi bi-check2-square"></i>
+          Select Sheets
+        </button>
+
+      </div>
+    </div>
+
+
+<!-- EMAIL CAMPAIGN TOOLBAR -->
+<div class="email-campaign-toolbar"
+    *ngIf="batchLeads && batchLeads.rows.length > 0">
+
+  <div class="email-campaign-info">
+    <div class="email-campaign-icon">
+      <i class="bi bi-envelope-paper"></i>
+    </div>
+
+    <div>
+      <h3>Email Campaign</h3>
+      <p>
+        Select enquiries and create personalized email campaigns.
+      </p>
+    </div>
+  </div>
+
+  <div class="email-campaign-actions">
+
+    <span class="selected-count"
+          *ngIf="selectedLeadIds.size > 0">
+      {{ selectedLeadIds.size }} Leads Selected
+    </span>
+
+    <button type="button"
+            class="primary-btn"
+            *ngIf="isEnquirySelectionMode && selectedLeadIds.size > 0"
+            (click)="openEmailComposer()">
+
+      <i class="bi bi-envelope-plus"></i>
+      Compose Email
+    </button>
+
+    <button type="button"
+            class="secondary-btn"
+            (click)="openEmailTemplates()">
+
+      <i class="bi bi-file-earmark-text"></i>
+      My Templates
+    </button>
+
+    <button type="button"
+            class="secondary-btn"
+            (click)="openEmailCampaignHistory()">
+
+      <i class="bi bi-clock-history"></i>
+      Campaign History
+    </button>
+
+  </div>
+
+</div>
+
+
+    <!-- SHEET SELECTION TOOLBAR -->
+    <div class="bulk-toolbar" *ngIf="isSheetSelectionMode">
+
+      <label class="select-label">
+        <input type="checkbox"
+          [checked]="importBatches.length > 0 && selectedBatchIds.size === importBatches.length"
+          (change)="toggleAllBatches($any($event.target).checked)">
+
+        Select All Sheets
+      </label>
+
+      <span>
+        {{ selectedBatchIds.size }} sheets selected
+      </span>
+
+      <button type="button" class="danger-btn"
+        *ngIf="selectedBatchIds.size > 0"
+        [disabled]="isBulkProcessing"
+        (click)="deleteSelectedBatches()">
+
+        <i class="bi bi-trash"></i>
+        Delete Selected ({{ selectedBatchIds.size }})
       </button>
+
+      <button type="button" class="secondary-btn"
+        (click)="cancelSheetSelection()">
+
+        <i class="bi bi-x-lg"></i>
+        Cancel
+      </button>
+
     </div>
 
-
+    <!-- LOADING -->
     <div class="loading-state" *ngIf="isHistoryLoading">
-      Loading upload history...
+      Loading sheets...
     </div>
 
+    <!-- SHEET TABLE -->
     <div class="table-wrapper"
       *ngIf="!isHistoryLoading && importBatches.length">
 
       <table>
+
         <thead>
           <tr>
+
+            <th *ngIf="isSheetSelectionMode">
+              Select
+            </th>
+
+            <th>Sheet Name</th>
             <th>File Name</th>
             <th>Uploaded Date</th>
             <th>Uploaded By</th>
             <th>Total Rows</th>
             <th>Saved Rows</th>
-            <th>Action</th>
+            <th>Actions</th>
+
           </tr>
         </thead>
 
         <tbody>
-          <tr *ngFor="let batch of importBatches">
-            <td>
-              <i class="bi bi-file-earmark-excel file-icon"></i>
-              {{ batch.fileName }}
-            </td>
-            <td>{{ formatDate(batch.createdAt) }}</td>
-            <td>{{ batch.uploadedByName || '—' }}</td>
-            <td>{{ batch.totalRows }}</td>
-            <td>{{ batch.savedCount }}</td>
-            <td>
-              <button
-                type="button"
-                class="view-btn"
-                (click)="openBatch(batch)">
-                <i class="bi bi-eye"></i>
-                View Enquiries
-              </button>
-            </td>
-          </tr>
+
+          
+<tr *ngFor="let batch of importBatches"
+    class="clickable-row"
+    (click)="isSheetSelectionMode
+      ? toggleBatchSelection(batch.id, !isBatchSelected(batch.id))
+      : openBatch(batch)">
+
+  <td *ngIf="isSheetSelectionMode">
+    <input type="checkbox"
+      [checked]="isBatchSelected(batch.id)"
+      (click)="$event.stopPropagation()"
+      (change)="toggleBatchSelection(
+        batch.id,
+        $any($event.target).checked
+      )">
+  </td>
+
+  <td>
+    <strong>{{ batch.sheetName || batch.fileName }}</strong>
+  </td>
+
+  <td>{{ batch.fileName }}</td>
+  <td>{{ formatDate(batch.createdAt) }}</td>
+  <td>{{ batch.uploadedByName || '—' }}</td>
+  <td>{{ batch.totalRows }}</td>
+  <td>{{ batch.savedCount }}</td>
+
+  <td>
+    <div class="row-actions">
+
+      <button type="button"
+        title="View Sheet"
+        (click)="$event.stopPropagation(); openBatch(batch)">
+        <i class="bi bi-eye"></i>
+      </button>
+
+      <button type="button"
+        title="Rename Sheet"
+        (click)="$event.stopPropagation(); renameBatch(batch)">
+        <i class="bi bi-pencil"></i>
+      </button>
+
+      <button type="button"
+        title="Delete Sheet"
+        class="delete-icon-btn"
+        *ngIf="!isSheetSelectionMode"
+        (click)="$event.stopPropagation(); deleteBatch(batch)">
+        <i class="bi bi-trash"></i>
+      </button>
+
+    </div>
+  </td>
+
+</tr>
+
+
         </tbody>
       </table>
     </div>
 
+    <!-- EMPTY STATE -->
     <div class="empty-state"
       *ngIf="!isHistoryLoading && !importBatches.length">
+
       <i class="bi bi-inbox"></i>
-      <h3>No Upload History</h3>
-      <p>Uploaded files will appear here.</p>
+      <h3>No Sheets Found</h3>
+      <p>Uploaded sheets will appear here.</p>
+
     </div>
 
   </section>
 
-  <!-- SELECTED BATCH ENQUIRIES -->
-  <section class="content-card batch-page" *ngIf="selectedBatch">
+  <!-- ================================= -->
+  <!-- SELECTED SHEET ENQUIRIES -->
+  <!-- ================================= -->
 
+  <section class="content-card batch-page"
+    *ngIf="selectedBatch">
+
+    <!-- SHEET HEADER -->
     <div class="section-heading">
+
       <div>
-        <button type="button" class="back-btn" (click)="closeBatch()">
+
+        <button type="button" class="back-btn"
+          (click)="closeBatch()">
+
           <i class="bi bi-arrow-left"></i>
-          Back to History
+          Back to Sheets
+
         </button>
 
-        <h3>Batch Enquiries</h3>
+        <h3>
+          {{ selectedBatch.sheetName || selectedBatch.fileName }}
+        </h3>
+
         <p>
           {{ selectedBatch.fileName }}
           | Total: {{ selectedBatch.totalRows }}
           | Saved: {{ selectedBatch.savedCount }}
         </p>
+
       </div>
 
-      <button type="button" class="secondary-btn" (click)="loadBatchLeads()">
+      <button type="button" class="secondary-btn"
+        (click)="loadBatchLeads()">
+
         <i class="bi bi-arrow-clockwise"></i>
         Refresh
+
       </button>
+
     </div>
 
+    <!-- ERROR -->
     <div class="alert-error" *ngIf="batchError">
       {{ batchError }}
     </div>
 
+    <!-- SEARCH -->
+    <div class="batch-search-toolbar">
+
+      <div class="search-field">
+        <i class="bi bi-search"></i>
+
+        <input type="text"
+          placeholder="Search by name, phone, email..."
+          [(ngModel)]="searchText"
+          (keyup.enter)="applyBatchFilters()">
+      </div>
+
+      <input type="number"
+        placeholder="Enquiry ID"
+        [(ngModel)]="enquiryId">
+
+      <button type="button" class="primary-btn"
+        (click)="applyBatchFilters()">
+        Search
+      </button>
+
+      <button type="button" class="secondary-btn"
+        (click)="clearBatchFilters()">
+        Clear
+      </button>
+
+    </div>
+
+    <!-- LOADING -->
     <div class="loading-state" *ngIf="isBatchLoading">
       Loading enquiries...
     </div>
 
-    <div class="table-wrapper" *ngIf="batchLeads && !isBatchLoading">
-      <table>
-        <thead>
-          <tr>
-            <th>Enquiry ID</th>
-            <th *ngFor="let header of batchLeads.headers">
-              {{ header }}
-            </th>
-            <th>Assigned To</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
+    <ng-container *ngIf="batchLeads && !isBatchLoading">
 
-        <tbody>
-          <tr *ngFor="let row of batchLeads.rows">
-            <td>#{{ row.leadId }}</td>
+      <!-- ENQUIRY SELECTION TOOLBAR -->
+      <div class="bulk-toolbar">
 
-            <td *ngFor="let header of batchLeads.headers">
-              {{ row.rawData?.[header] || '—' }}
-            </td>
+        <!-- NORMAL MODE -->
+        <button type="button" class="primary-btn"
+          *ngIf="!isEnquirySelectionMode && batchLeads.rows.length"
+          (click)="toggleEnquirySelectionMode()">
 
-            <td>{{ row.assignedToName || 'Unassigned' }}</td>
+          <i class="bi bi-check2-square"></i>
+          Select Enquiries
 
-            <td>
-              <div class="row-actions">
-                <button type="button" title="View"
-                  (click)="viewLead(row.leadId)">
-                  <i class="bi bi-eye"></i>
-                </button>
-                <button type="button" title="Edit"
-                  (click)="editLead(row.leadId)">
-                  <i class="bi bi-pencil"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
-
-          <tr *ngIf="batchLeads.rows.length === 0">
-            <td [attr.colspan]="batchLeads.headers.length + 3">
-              No enquiries found in this batch.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="pagination" *ngIf="batchLeads && batchLeads.totalElements">
-      <span>
-        Total {{ batchLeads.totalElements }} enquiries
-      </span>
-
-      <div>
-        <button
-          type="button"
-          class="secondary-btn"
-          [disabled]="currentPage === 0"
-          (click)="previousPage()">
-          Previous
         </button>
 
-        <span>Page {{ currentPage + 1 }} of {{ batchLeads.totalPages }}</span>
+        <!-- SELECTION MODE -->
+        <ng-container *ngIf="isEnquirySelectionMode">
 
-        <button
-          type="button"
-          class="secondary-btn"
-          [disabled]="currentPage >= batchLeads.totalPages - 1"
-          (click)="nextPage()">
-          Next
-        </button>
+          <label class="select-label">
+
+            <input type="checkbox"
+              [checked]="isAllLeadsSelected()"
+              (change)="toggleAllLeads($any($event.target).checked)">
+
+            Select All on This Page
+
+          </label>
+
+          <span>
+            {{ selectedLeadIds.size }} selected
+          </span>
+<button type="button"
+  class="primary-btn"
+  *ngIf="selectedLeadIds.size > 0"
+  (click)="openEmailComposer()">
+
+  <i class="bi bi-envelope-plus"></i>
+  Compose Email ({{ selectedLeadIds.size }})
+
+</button>
+          <select [(ngModel)]="selectedAssignedToId">
+
+            <option [ngValue]="null">
+              Select Sales User
+            </option>
+
+            <option *ngFor="let user of salesUsers"
+              [ngValue]="user.id">
+
+              {{ user.firstName }} {{ user.lastName }}
+
+            </option>
+
+          </select>
+
+          <button type="button" class="primary-btn"
+            *ngIf="selectedLeadIds.size > 0"
+            [disabled]="selectedAssignedToId === null || isBulkProcessing"
+            (click)="bulkAssignSelected()">
+
+            <i class="bi bi-person-check"></i>
+            Assign ({{ selectedLeadIds.size }})
+
+          </button>
+
+          <button type="button" class="danger-btn"
+            *ngIf="selectedLeadIds.size > 0"
+            [disabled]="isBulkProcessing"
+            (click)="bulkDeleteSelected()">
+
+            <i class="bi bi-trash"></i>
+            Delete ({{ selectedLeadIds.size }})
+
+          </button>
+
+          <button type="button" class="secondary-btn"
+            (click)="cancelEnquirySelection()">
+
+            <i class="bi bi-x-lg"></i>
+            Cancel
+
+          </button>
+
+        </ng-container>
+
       </div>
+
+      <!-- ================================= -->
+      <!-- CORRECT ENQUIRY TABLE -->
+      <!-- ================================= -->
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+            <tr>
+
+              <th *ngIf="isEnquirySelectionMode">
+                Select
+              </th>
+
+              <th>Enquiry ID</th>
+
+              <th *ngFor="let header of batchLeads.headers">
+                {{ header }}
+              </th>
+
+              <th>Assigned To</th>
+              <th>Actions</th>
+
+            </tr>
+          </thead>
+
+          <tbody>
+
+         
+<tr *ngFor="let row of batchLeads.rows"
+    class="clickable-row"
+    (click)="isEnquirySelectionMode
+      ? toggleLeadSelection(row.leadId, !isLeadSelected(row.leadId))
+      : viewLead(row.leadId)">
+
+  <td *ngIf="isEnquirySelectionMode">
+    <input type="checkbox"
+      [checked]="isLeadSelected(row.leadId)"
+      (click)="$event.stopPropagation()"
+      (change)="toggleLeadSelection(
+        row.leadId,
+        $any($event.target).checked
+      )">
+  </td>
+
+  <td>#{{ row.leadId }}</td>
+
+  <td *ngFor="let header of batchLeads.headers">
+    {{ row.rawData?.[header] || '—' }}
+  </td>
+
+  <td>
+    {{ row.assignedToName || 'Unassigned' }}
+  </td>
+
+  <td>
+    <div class="row-actions">
+
+      <button type="button"
+        title="View"
+        (click)="$event.stopPropagation(); viewLead(row.leadId)">
+        <i class="bi bi-eye"></i>
+      </button>
+
+      <button type="button"
+        title="Edit"
+        (click)="$event.stopPropagation(); editLead(row.leadId)">
+        <i class="bi bi-pencil"></i>
+      </button>
+
+      <button type="button"
+        title="Delete"
+        class="delete-icon-btn"
+        *ngIf="!isEnquirySelectionMode"
+        (click)="$event.stopPropagation(); deleteLead(row.leadId)">
+        <i class="bi bi-trash"></i>
+      </button>
+
     </div>
+  </td>
+
+</tr>
+
+
+            <!-- EMPTY ENQUIRIES -->
+            <tr *ngIf="batchLeads.rows.length === 0">
+
+              <td [attr.colspan]="batchLeads.headers.length + (isEnquirySelectionMode ? 4 : 3)">
+                No enquiries found in this sheet.
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINATION -->
+      <div class="pagination"
+        *ngIf="batchLeads.totalElements">
+
+        <span>
+          Total {{ batchLeads.totalElements }} enquiries
+        </span>
+
+        <div>
+
+          <button type="button" class="secondary-btn"
+            [disabled]="currentPage === 0"
+            (click)="previousPage()">
+
+            Previous
+
+          </button>
+
+          <span>
+            Page {{ currentPage + 1 }} of {{ batchLeads.totalPages }}
+          </span>
+
+          <button type="button" class="secondary-btn"
+            [disabled]="currentPage >= batchLeads.totalPages - 1"
+            (click)="nextPage()">
+
+            Next
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </ng-container>
 
   </section>
 

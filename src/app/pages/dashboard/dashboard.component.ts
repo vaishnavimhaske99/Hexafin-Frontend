@@ -101,32 +101,58 @@ export class DashboardComponent implements OnInit {
     this.userStats.sales = this.allUsers.filter(u => u.role === 'SALES').length;
   }
 
-  private loadLeads(): void {
-    this.http.get<any[]>(`${this.apiUrl}/leads`, { headers: this.getHeaders() })
-      .subscribe({
-        next: (leads) => {
-          this.isLoading = false;
-          this.stats.totalLeads = leads.length;
-          this.stats.newLeads = leads.filter(l => (l.status || '').toUpperCase() === 'NEW').length;
-          this.stats.wonLeads = leads.filter(l => (l.status || '').toUpperCase() === 'WON').length;
+private loadLeads(): void {
+  interface Lead {
+  status?: string;
+  product?: string;
+}
+  this.http.get<any>(`${this.apiUrl}/leads`, {
+    headers: this.getHeaders(),
+    params: {
+      page: '0',
+      size: '10000'
+    }
+  }).subscribe({
+    next: (response) => {
 
-          // Count leads per product
-          this.productLeadCounts = {};
-          this.loanProducts.forEach(p => this.productLeadCounts[p.value] = 0);
-          leads.forEach(l => {
-            const p = l.product;
-            if (p && this.productLeadCounts[p] !== undefined) {
-              this.productLeadCounts[p]++;
-            }
-          });
-        },
-        error: (err) => {
-          this.isLoading = false;
-          this.errorMessage = 'Failed to load leads data.';
-          console.error(err);
+      this.isLoading = false;
+
+    const leads: Lead[] = Array.isArray(response)
+  ? response
+  : (response?.content || []);
+
+      this.stats.totalLeads = response?.totalElements ?? leads.length;
+
+      this.stats.newLeads = leads.filter(
+        l => (l.status || '').toUpperCase() === 'NEW'
+      ).length;
+
+      this.stats.wonLeads = leads.filter(
+        l => (l.status || '').toUpperCase() === 'WON'
+      ).length;
+
+      this.productLeadCounts = {};
+
+      this.loanProducts.forEach(p => {
+        this.productLeadCounts[p.value] = 0;
+      });
+
+      leads.forEach(l => {
+        const p = l.product;
+
+        if (p && this.productLeadCounts[p] !== undefined) {
+          this.productLeadCounts[p]++;
         }
       });
-  }
+    },
+    error: (err) => {
+      this.isLoading = false;
+      this.errorMessage = 'Failed to load leads data.';
+      console.error(err);
+    }
+  });
+}
+
 
   // ==========================================
   // Navigation & Actions

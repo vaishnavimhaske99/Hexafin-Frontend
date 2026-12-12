@@ -40,6 +40,7 @@ import { ActivitiesComponent } from './pages/activities/activities.component';
 import { FollowUpComponent } from './pages/follow-up/follow-up.component';
 import { TaskComponent } from './pages/task/task.component';
 import { LeadImportComponent } from './pages/lead-import/lead-import.component';
+import { EmailCampaignComponent } from './pages/email-campaign/email-campaign.component';
 const routes: Routes = [
 
   // Default Route
@@ -76,7 +77,7 @@ const routes: Routes = [
       { path: 'dashboard', component: DashboardComponent },
 { path: 'follow-ups', component: FollowUpComponent },
       { path: 'my-organization', component: MyOrganizationComponent },
-
+{ path: 'email-campaign/compose', component: EmailCampaignComponent },
       { path: 'sales-users', component: SalesUsersComponent },
 
       // Leads
@@ -120,7 +121,7 @@ const routes: Routes = [
       { path: 'manager-dashboard', component: ManagerDashboardComponent },
 { path: 'follow-ups', component: FollowUpComponent },
       { path: 'my-organization', component: MyOrganizationComponent },
-
+{ path: 'email-campaign/compose', component: EmailCampaignComponent },
       // Leads
     // Leads
     { path: 'tasks', component: TaskComponent },
@@ -177,7 +178,7 @@ const routes: Routes = [
 { path: 'leads/import', component: LeadImportComponent },
 { path: 'leads/:id', component: LeadProfileComponent },
 { path: 'follow-ups', component: FollowUpComponent },
-
+{ path: 'email-campaign/compose', component: EmailCampaignComponent },
       // User
       { path: 'sales-user-dashboard/:userId', component: UserDashboardComponent },
       { path: 'users/:userId/profile', component: UserProfileComponent },
@@ -214,7 +215,7 @@ const routes: Routes = [
 
   { path: 'my-leads', component: MyLeadsComponent },
   { path: 'my-leads/:id', component: LeadProfileComponent },
-
+{ path: 'email-campaign/compose', component: EmailCampaignComponent },
   // Customers
   { path: 'customers', component: CustomersComponent },
   { path: 'customers/:id', component: CustomerProfileComponent }

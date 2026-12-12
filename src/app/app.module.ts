@@ -56,6 +56,7 @@ import { ActivitiesComponent } from './pages/activities/activities.component';
 import { FollowUpComponent } from './pages/follow-up/follow-up.component';
 import { TaskComponent } from './pages/task/task.component';
 import { LeadImportComponent } from './pages/lead-import/lead-import.component';
+import { EmailCampaignComponent } from './pages/email-campaign/email-campaign.component';
 
 
 @NgModule({
@@ -87,6 +88,7 @@ import { LeadImportComponent } from './pages/lead-import/lead-import.component';
     ActivitiesComponent,
     TaskComponent,
     LeadImportComponent,
+    EmailCampaignComponent,
    
     
   ],

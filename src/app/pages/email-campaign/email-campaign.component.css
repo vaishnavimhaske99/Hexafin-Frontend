@@ -1,0 +1,150 @@
+
+.email-campaign-container {
+  padding: 25px;
+  background: #f5f7fb;
+  min-height: 100vh;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.page-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.page-header p {
+  color: #64748b;
+  margin-top: 6px;
+}
+
+.campaign-card {
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  max-width: 1000px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+.recipient-info {
+  background: #eff6ff;
+  color: #1d4ed8;
+  padding: 14px;
+  border-radius: 8px;
+  margin-bottom: 22px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.form-group {
+  margin-bottom: 22px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #334155;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+  outline: none;
+  font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-group textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.template-variables {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 22px;
+}
+
+.template-variables p {
+  color: #2563eb;
+  margin: 10px 0;
+  font-weight: 600;
+}
+
+.template-variables small,
+.info-text {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.campaign-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.back-btn,
+.cancel-btn,
+.send-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.back-btn,
+.cancel-btn {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.send-btn {
+  background: #2563eb;
+  color: #fff;
+}
+
+.send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.info-text {
+  display: block;
+  text-align: right;
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  .email-campaign-container {
+    padding: 12px;
+  }
+
+  .campaign-card {
+    padding: 16px;
+  }
+
+  .page-header h2 {
+    font-size: 20px;
+  }
+}

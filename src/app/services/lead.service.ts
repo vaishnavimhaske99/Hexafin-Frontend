@@ -280,6 +280,10 @@ export class LeadService {
   private readonly adminUrl = 'https://api.hexafin.cloud/api/admin';
 private readonly scheduledCallUrl =
   'https://api.hexafin.cloud/api/scheduled-calls';
+  private readonly emailAccountUrl =
+  'https://api.hexafin.cloud/api/email-account';
+  private readonly emailCampaignUrl =
+  'https://api.hexafin.cloud/api/email-campaign';
 private readonly defaultPageSize = 100;
 
   constructor(private http: HttpClient) {}
@@ -385,6 +389,42 @@ getImportBatches(): Observable<ImportBatchHistory[]> {
   );
 }
 
+// ==========================================
+// EMAIL ACCOUNT APIs
+// ==========================================
+sendEmailCampaign(
+  leadIds: number[],
+  subject: string,
+  body: string
+): Observable<any> {
+  return this.http.post(
+    `${this.emailCampaignUrl}/send`,
+    {
+      leadIds,
+      subject,
+      body
+    },
+    {
+      headers: this.getAuthHeaders()
+    }
+  );
+}
+connectEmailAccount(email: string, password: string): Observable<any> {
+
+  return this.http.post(
+    `${this.emailAccountUrl}/connect`,
+    { email, password },
+    { headers: this.getAuthHeaders() }
+  );
+}
+
+getMyEmailAccount(): Observable<any> {
+
+  return this.http.get(
+    `${this.emailAccountUrl}/me`,
+    { headers: this.getAuthHeaders() }
+  );
+}
 
 // ==========================================
 // ADVANCED FILTERED LEADS - PAGINATED
@@ -644,57 +684,22 @@ getLeadDateSummary(
   // GET BATCH-WISE IMPORTED LEADS
   // ==========================================
 
- 
 getImportBatchLeads(
   batchId: number,
   page: number = 0,
   size: number = 100,
-  filter?: LeadFilter
+  search?: string,
+  enquiryId?: number | null
 ): Observable<ImportBatchResponse> {
 
   let params = this.getPageParams(page, size);
 
-  if (filter) {
+  if (search?.trim()) {
+    params = params.set('search', search.trim());
+  }
 
-    if (filter.enquiryIdFrom != null) {
-      params = params.set(
-        'enquiryIdFrom',
-        filter.enquiryIdFrom.toString()
-      );
-    }
-
-    if (filter.enquiryIdTo != null) {
-      params = params.set(
-        'enquiryIdTo',
-        filter.enquiryIdTo.toString()
-      );
-    }
-
-    if (filter.assignmentStatus) {
-      params = params.set(
-        'assignmentStatus',
-        filter.assignmentStatus
-      );
-    }
-
-    if (filter.assignedToId != null) {
-      params = params.set(
-        'assignedToId',
-        filter.assignedToId.toString()
-      );
-    }
-
-    if (filter.status && filter.status !== 'ALL') {
-      params = params.set('status', filter.status);
-    }
-
-  if (filter.product) {
-  params = params.set('product', filter.product);
-}
-
-    if (filter.search?.trim()) {
-      params = params.set('search', filter.search.trim());
-    }
+  if (enquiryId != null) {
+    params = params.set('enquiryId', enquiryId.toString());
   }
 
   return this.http.get<ImportBatchResponse>(
@@ -833,6 +838,48 @@ getMyLeads(): Observable<Lead[]> {
       { headers: this.getAuthHeaders() }
     );
   }
+
+
+  // RENAME SHEET
+renameImportBatch(batchId: number, sheetName: string): Observable<any> {
+  return this.http.put(
+    `${this.apiUrl}/import-batches/${batchId}/rename`,
+    { sheetName },
+    { headers: this.getAuthHeaders() }
+  );
+}
+
+// DELETE SHEET WITH ALL ITS LEADS
+deleteImportBatch(batchId: number): Observable<any> {
+  return this.http.delete(
+    `${this.apiUrl}/import-batches/${batchId}`,
+    { headers: this.getAuthHeaders() }
+  );
+}
+
+// BULK ASSIGN
+bulkAssignLeads(
+  leadIds: number[],
+  assignedToId: number
+): Observable<any> {
+  return this.http.put(
+    `${this.apiUrl}/bulk-assign`,
+    { leadIds, assignedToId },
+    { headers: this.getAuthHeaders() }
+  );
+}
+
+// BULK DELETE
+bulkDeleteLeads(leadIds: number[]): Observable<any> {
+  return this.http.request(
+    'DELETE',
+    `${this.apiUrl}/bulk-delete`,
+    {
+      body: { leadIds },
+      headers: this.getAuthHeaders()
+    }
+  );
+}
 
   // ==========================================
   // LEAD ASSIGNMENT
