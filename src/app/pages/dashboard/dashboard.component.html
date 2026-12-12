@@ -1,192 +1,590 @@
+
 <div class="dashboard-container">
 
-  <!-- Header -->
+  <!-- DASHBOARD HEADER -->
   <header class="dashboard-header">
     <div class="header-content">
-      <h1>Admin Dashboard</h1>
-      <p>Welcome back! Here is your CRM overview.</p>
+      <div class="header-breadcrumb">
+        <span>CRM</span>
+        <i class="fas fa-chevron-right"></i>
+        <span>Dashboard</span>
+      </div>
+
+      <h2>Dashboard Overview</h2>
+      <p>Welcome back! Here's your business performance at a glance.</p>
     </div>
-    <div class="dashboard-actions">
-      <button class="btn-primary" (click)="openMyOrganization()">
-        <span>🏢</span> My Organization
+
+    <div class="header-actions">
+      <button class="refresh-btn"
+              (click)="refreshDashboard()"
+              [disabled]="isLoading">
+        <i class="fas fa-sync-alt"
+           [class.fa-spin]="isLoading"></i>
+        Refresh
       </button>
     </div>
   </header>
 
-  <!-- Loading/Error -->
-  <div class="loading-message" *ngIf="isLoading">
-    <div class="spinner"></div> Loading data...
+  <!-- LOADING -->
+  <div class="loading-box" *ngIf="isLoading">
+    <i class="fas fa-spinner fa-spin"></i>
+    <span>Loading dashboard data...</span>
   </div>
-  <div class="error-message" *ngIf="errorMessage">{{ errorMessage }}</div>
 
-  <!-- Stats Cards (Modern & Dynamic) -->
-  <section class="stats-grid">
-    <div class="stat-card" (click)="openLeads('ALL')">
-      <div class="card-icon blue">📋</div>
-      <div class="card-content">
-        <span class="card-title">DataBase</span>
-        <strong>{{ stats.totalLeads }}</strong>
-      </div>
-      <span class="card-arrow">→</span>
-    </div>
+  <!-- ERROR -->
+  <div class="error-box" *ngIf="errorMessage">
+    <i class="fas fa-exclamation-circle"></i>
+    {{ errorMessage }}
+    <button (click)="refreshDashboard()">Try Again</button>
+  </div>
 
-    <div class="stat-card" (click)="openLeads('NEW')">
-      <div class="card-icon green">✨</div>
-      <div class="card-content">
-        <span class="card-title">Pipeline</span>
-        <strong>{{ stats.newLeads }}</strong>
-      </div>
-      <span class="card-arrow">→</span>
-    </div>
+  <ng-container *ngIf="!isLoading && !errorMessage">
 
-    <div class="stat-card" (click)="openLeads('WON')">
-      <div class="card-icon purple">🏆</div>
-      <div class="card-content">
-        <span class="card-title">Potential Clients</span>
-        <strong>{{ stats.wonLeads }}</strong>
-      </div>
-      <span class="card-arrow">→</span>
-    </div>
-  </section>
+    <!-- ================================= -->
+    <!-- TOP STATISTICS CARDS -->
+    <!-- ================================= -->
 
-  <!-- Organization Overview -->
-  <section class="org-overview-section">
-    <div class="section-header">
-      <div>
-        <h2>Organization Overview</h2>
-        <p class="section-subtitle">Manage your team hierarchy and roles.</p>
-      </div>
-      <button class="btn-outline" (click)="openMyOrganization()">View Hierarchy →</button>
-    </div>
+    <section class="stats-grid">
 
-    <div class="org-stats-grid">
-      <div class="org-stat-card" (click)="openRoleUsers('ADMIN')">
-        <div class="org-icon bg-blue">👑</div>
-        <div class="org-details">
-          <span class="org-label">Admins</span>
-          <strong class="org-count">{{ userStats.admin }}</strong>
+      <!-- TOTAL LEADS -->
+      <div class="stat-card"
+           (click)="openLeads('ALL')">
+
+        <div class="stat-card-top">
+          <div class="stat-info">
+            <p>Total Leads</p>
+            <h2>{{ stats.totalLeads | number }}</h2>
+            <span>All database leads</span>
+          </div>
+
+          <div class="stat-icon icon-blue">
+            <i class="fas fa-users"></i>
+          </div>
+        </div>
+
+        <div class="stat-footer">
+          <i class="fas fa-database"></i>
+          <span>Total leads in CRM</span>
+          <i class="fas fa-arrow-right"></i>
         </div>
       </div>
-      <div class="org-stat-card" (click)="openRoleUsers('MANAGER')">
-        <div class="org-icon bg-purple">📊</div>
-        <div class="org-details">
-          <span class="org-label">Managers</span>
-          <strong class="org-count">{{ userStats.manager }}</strong>
-        </div>
-      </div>
-      <div class="org-stat-card" (click)="openRoleUsers('TEAM_LEAD')">
-        <div class="org-icon bg-orange">🎯</div>
-        <div class="org-details">
-          <span class="org-label">Team Leads</span>
-          <strong class="org-count">{{ userStats.teamLead }}</strong>
-        </div>
-      </div>
-      <div class="org-stat-card" (click)="openRoleUsers('SALES')">
-        <div class="org-icon bg-green">📞</div>
-        <div class="org-details">
-          <span class="org-label">Sales</span>
-          <strong class="org-count">{{ userStats.sales }}</strong>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Loan Products -->
-  <section class="loan-products-section">
-    <div class="section-header">
-      <div>
-        <h2>Loan Product Overview</h2>
-        <p class="section-subtitle">Leads distributed by loan products.</p>
-      </div>
-    </div>
-    <div class="loan-products-grid">
-      <div class="loan-product-card" *ngFor="let product of loanProducts">
-        <div class="loan-product-icon">{{ product.icon }}</div>
-        <div class="loan-product-info">
-          <h3>{{ product.label }}</h3>
-          <p class="product-count"><strong>{{ productLeadCounts[product.value] }}</strong> Leads</p>
-        </div>
-        <div class="product-actions">
-          <button class="btn-icon" (click)="openProductLeads(product.value)" title="View Leads">👁️</button>
-          <button class="btn-icon primary" (click)="addProductLead(product.value)" title="Add Lead">+</button>
-        </div>
-      </div>
-    </div>
-  </section>
+      <!-- WON LEADS -->
+      <div class="stat-card"
+           (click)="openLeads('WON')">
 
-  <!-- Sales Users Table (Existing) -->
-  <section class="sales-section" *ngIf="showSalesUsers">
-    <div class="section-header">
-      <h2>Sales Users</h2>
-      <button class="btn-outline" (click)="closeSalesUsers()">✕ Close</button>
-    </div>
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th><th>Name</th><th>Email</th><th>Mobile</th><th>Status</th><th>Role</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let user of salesUsers">
-            <td>#{{ user.id }}</td>
-            <td>
-              <button class="user-link" (click)="openUserProfile(user.id)">
-                {{ user.firstName }} {{ user.lastName }}
-              </button>
-            </td>
-            <td>{{ user.email }}</td>
-            <td>{{ user.mobile }}</td>
-            <td><span class="status-badge" [ngClass]="user.status.toLowerCase()">{{ user.status }}</span></td>
-            <td>{{ user.role }}</td>
-          </tr>
-          <tr *ngIf="salesUsers.length === 0 && !isLoading">
-            <td colspan="6" class="empty-state">No Sales Users found.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+        <div class="stat-card-top">
+          <div class="stat-info">
+            <p>Won Leads</p>
+            <h2>{{ stats.wonLeads | number }}</h2>
+            <span>
+              {{ getPercentage(stats.wonLeads) }}% of total leads
+            </span>
+          </div>
 
-  <!-- Role Users Modal -->
-  <div *ngIf="showRoleUsersModal" class="modal-backdrop" (click)="closeRoleUsersModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <h2>{{ selectedRoleFilter }} Users</h2>
-        <button class="btn-icon close-btn" (click)="closeRoleUsersModal()">✕</button>
+          <div class="stat-icon icon-green">
+            <i class="fas fa-trophy"></i>
+          </div>
+        </div>
+
+        <div class="stat-footer">
+          <i class="fas fa-chart-line"></i>
+          <span>Successfully converted</span>
+          <i class="fas fa-arrow-right"></i>
+        </div>
       </div>
-      <div class="modal-body">
-        <table class="modal-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Reports To</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let u of filteredRoleUsers">
-              <td>#{{ u.id }}</td>
-              <td>
-                <button class="user-link" (click)="openUserProfile(u.id)">
-                  {{ u.firstName }} {{ u.lastName }}
-                </button>
-              </td>
-              <td>{{ u.email }}</td>
-              <td>
-                <span class="badge" [ngClass]="u.reportsToId ? 'bg-success' : 'bg-secondary'">
-                  {{ u.reportsToId ? 'Yes' : 'No' }}
+
+      <!-- FOLLOW UP -->
+      <div class="stat-card"
+           (click)="openLeads('FOLLOW_UP')">
+
+        <div class="stat-card-top">
+          <div class="stat-info">
+            <p>Follow-up Leads</p>
+            <h2>{{ stats.followUpLeads | number }}</h2>
+            <span>Leads requiring follow-up</span>
+          </div>
+
+          <div class="stat-icon icon-purple">
+            <i class="fas fa-phone-volume"></i>
+          </div>
+        </div>
+
+        <div class="stat-footer">
+          <i class="fas fa-calendar-check"></i>
+          <span>Follow-up pipeline</span>
+          <i class="fas fa-arrow-right"></i>
+        </div>
+      </div>
+
+      <!-- ASSIGNED LEADS -->
+      <div class="stat-card"
+           (click)="openLeads('ALL')">
+
+        <div class="stat-card-top">
+          <div class="stat-info">
+            <p>Assigned Leads</p>
+            <h2>{{ stats.assignedLeads | number }}</h2>
+            <span>
+              {{ stats.unassignedLeads }} unassigned
+            </span>
+          </div>
+
+          <div class="stat-icon icon-orange">
+            <i class="fas fa-user-check"></i>
+          </div>
+        </div>
+
+        <div class="stat-footer">
+          <i class="fas fa-user-group"></i>
+          <span>Lead allocation</span>
+          <i class="fas fa-arrow-right"></i>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- MAIN DASHBOARD GRID -->
+    <!-- ================================= -->
+
+    <section class="middle-grid">
+
+      <!-- LEAD OVERVIEW -->
+      <div class="dashboard-card lead-overview">
+
+        <div class="card-heading">
+          <div>
+            <h3>Lead Overview</h3>
+            <p>Current lead status distribution</p>
+          </div>
+
+          <i class="fas fa-chart-pie heading-icon icon-blue"></i>
+        </div>
+
+        <div class="donut-layout">
+
+          <div class="donut-chart"
+               [style.background]="getPipelineGradient()">
+
+            <div class="donut-center">
+              <h2>{{ stats.totalLeads | number }}</h2>
+              <span>Total Leads</span>
+            </div>
+
+          </div>
+
+          <div class="legend-list">
+
+            <div class="legend-item"
+                 (click)="openLeads('NEW')">
+              <span class="legend-dot dot-blue"></span>
+              <span>New Leads</span>
+              <strong>{{ stats.newLeads }}</strong>
+            </div>
+
+            <div class="legend-item"
+                 (click)="openLeads('CONTACTED')">
+              <span class="legend-dot dot-purple"></span>
+              <span>Contacted</span>
+              <strong>{{ stats.contactedLeads }}</strong>
+            </div>
+
+            <div class="legend-item"
+                 (click)="openLeads('QUALIFIED')">
+              <span class="legend-dot dot-green"></span>
+              <span>Qualified</span>
+              <strong>{{ stats.qualifiedLeads }}</strong>
+            </div>
+
+            <div class="legend-item"
+                 (click)="openLeads('FOLLOW_UP')">
+              <span class="legend-dot dot-orange"></span>
+              <span>Follow-up</span>
+              <strong>{{ stats.followUpLeads }}</strong>
+            </div>
+
+            <div class="legend-item"
+                 (click)="openLeads('PROPOSAL')">
+              <span class="legend-dot dot-pink"></span>
+              <span>Proposal</span>
+              <strong>{{ stats.proposalLeads }}</strong>
+            </div>
+
+            <div class="legend-item"
+                 (click)="openLeads('WON')">
+              <span class="legend-dot dot-teal"></span>
+              <span>Won</span>
+              <strong>{{ stats.wonLeads }}</strong>
+            </div>
+
+            <div class="legend-item"
+                 (click)="openLeads('LOST')">
+              <span class="legend-dot dot-red"></span>
+              <span>Lost</span>
+              <strong>{{ stats.lostLeads }}</strong>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+
+      <!-- SALES TEAM PERFORMANCE -->
+      <div class="dashboard-card sales-overview"
+           *ngIf="userRole === 'ADMIN'">
+
+        <div class="card-heading">
+          <div>
+            <h3>Sales Team Performance</h3>
+            <p>Sales user-wise lead distribution</p>
+          </div>
+
+          <i class="fas fa-users heading-icon icon-purple"></i>
+        </div>
+
+        <div class="sales-summary">
+          <div>
+            <h2>{{ salesUsers.length }}</h2>
+            <span>Total Sales Users</span>
+          </div>
+
+          <i class="fas fa-user-group"></i>
+        </div>
+
+        <div class="sales-list">
+
+          <!-- SALES USER -->
+          <div class="sales-row"
+               *ngFor="let user of salesUsers"
+               (click)="openSalesUser(user.id)">
+
+            <div class="sales-user-icon">
+              <span>
+                {{ user.firstName?.charAt(0) || 'U' }}
+              </span>
+            </div>
+
+            <div class="sales-user-details">
+
+              <div class="sales-user-name">
+                <strong>
+                  {{ user.firstName }} {{ user.lastName }}
+                </strong>
+
+                <span>
+                  {{ getSalesUserLeadCount(user.id) }} Leads
                 </span>
-              </td>
-            </tr>
-            <tr *ngIf="filteredRoleUsers.length === 0">
-              <td colspan="4" class="empty-state">No users found for this role.</td>
-            </tr>
-          </tbody>
-        </table>
+              </div>
+
+              <small>{{ user.email }}</small>
+
+              <div class="sales-progress">
+                <div
+                  [style.width.%]="getSalesPercentage(
+                    getSalesUserLeadCount(user.id)
+                  )">
+                </div>
+              </div>
+
+            </div>
+
+            <i class="fas fa-chevron-right sales-arrow"></i>
+
+          </div>
+
+          <!-- LOADING -->
+          <div class="empty-state" *ngIf="usersLoading">
+            <i class="fas fa-spinner fa-spin"></i>
+            Loading sales users...
+          </div>
+
+          <!-- EMPTY -->
+          <div class="empty-state"
+               *ngIf="!usersLoading && !salesUsers.length">
+            <i class="fas fa-user-slash"></i>
+            <p>No sales users found</p>
+          </div>
+
+        </div>
       </div>
-    </div>
-  </div>
+
+
+      <!-- SALES PIPELINE -->
+      <div class="dashboard-card pipeline-overview">
+
+        <div class="card-heading">
+          <div>
+            <h3>Sales Pipeline</h3>
+            <p>Lead status summary</p>
+          </div>
+
+          <i class="fas fa-filter heading-icon icon-orange"></i>
+        </div>
+
+        <div class="pipeline-list">
+
+          <div class="pipeline-item pipeline-new"
+               (click)="openLeads('NEW')">
+            <div class="pipeline-label">
+              <i class="fas fa-user-plus"></i>
+              <div>
+                <strong>New Lead</strong>
+                <span>Fresh enquiries</span>
+              </div>
+            </div>
+            <b>{{ stats.newLeads }}</b>
+          </div>
+
+          <div class="pipeline-item pipeline-contacted"
+               (click)="openLeads('CONTACTED')">
+            <div class="pipeline-label">
+              <i class="fas fa-phone"></i>
+              <div>
+                <strong>Contacted</strong>
+                <span>Initial communication</span>
+              </div>
+            </div>
+            <b>{{ stats.contactedLeads }}</b>
+          </div>
+
+          <div class="pipeline-item pipeline-qualified"
+               (click)="openLeads('QUALIFIED')">
+            <div class="pipeline-label">
+              <i class="fas fa-check-circle"></i>
+              <div>
+                <strong>Qualified</strong>
+                <span>Potential customers</span>
+              </div>
+            </div>
+            <b>{{ stats.qualifiedLeads }}</b>
+          </div>
+
+          <div class="pipeline-item pipeline-followup"
+               (click)="openLeads('FOLLOW_UP')">
+            <div class="pipeline-label">
+              <i class="fas fa-calendar-check"></i>
+              <div>
+                <strong>Follow-up</strong>
+                <span>Next customer interaction</span>
+              </div>
+            </div>
+            <b>{{ stats.followUpLeads }}</b>
+          </div>
+
+          <div class="pipeline-item pipeline-proposal"
+               (click)="openLeads('PROPOSAL')">
+            <div class="pipeline-label">
+              <i class="fas fa-file-signature"></i>
+              <div>
+                <strong>Proposal</strong>
+                <span>Proposal stage</span>
+              </div>
+            </div>
+            <b>{{ stats.proposalLeads }}</b>
+          </div>
+
+          <div class="pipeline-item pipeline-won"
+               (click)="openLeads('WON')">
+            <div class="pipeline-label">
+              <i class="fas fa-trophy"></i>
+              <div>
+                <strong>Won</strong>
+                <span>Successfully converted</span>
+              </div>
+            </div>
+            <b>{{ stats.wonLeads }}</b>
+          </div>
+
+          <div class="pipeline-item pipeline-lost"
+               (click)="openLeads('LOST')">
+            <div class="pipeline-label">
+              <i class="fas fa-times-circle"></i>
+              <div>
+                <strong>Lost</strong>
+                <span>Closed unsuccessful</span>
+              </div>
+            </div>
+            <b>{{ stats.lostLeads }}</b>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- BOTTOM DASHBOARD GRID -->
+    <!-- ================================= -->
+
+    <section class="bottom-grid">
+
+      <!-- LEAD STATUS PERFORMANCE -->
+      <div class="dashboard-card">
+
+        <div class="card-heading">
+          <div>
+            <h3>Lead Status Performance</h3>
+            <p>Progress across all lead stages</p>
+          </div>
+
+          <i class="fas fa-chart-bar heading-icon icon-blue"></i>
+        </div>
+
+        <div class="status-bars">
+
+          <div class="status-bar-row">
+            <div class="status-label">
+              <span>
+                <i class="fas fa-circle dot-blue-text"></i>
+                New Leads
+              </span>
+              <strong>{{ stats.newLeads }}</strong>
+            </div>
+
+            <div class="bar-track">
+              <div class="bar-fill fill-blue"
+                   [style.width.%]="getStatusPercentage(stats.newLeads)">
+              </div>
+            </div>
+          </div>
+
+          <div class="status-bar-row">
+            <div class="status-label">
+              <span>
+                <i class="fas fa-circle dot-purple-text"></i>
+                Contacted
+              </span>
+              <strong>{{ stats.contactedLeads }}</strong>
+            </div>
+
+            <div class="bar-track">
+              <div class="bar-fill fill-purple"
+                   [style.width.%]="getStatusPercentage(stats.contactedLeads)">
+              </div>
+            </div>
+          </div>
+
+          <div class="status-bar-row">
+            <div class="status-label">
+              <span>
+                <i class="fas fa-circle dot-green-text"></i>
+                Qualified
+              </span>
+              <strong>{{ stats.qualifiedLeads }}</strong>
+            </div>
+
+            <div class="bar-track">
+              <div class="bar-fill fill-green"
+                   [style.width.%]="getStatusPercentage(stats.qualifiedLeads)">
+              </div>
+            </div>
+          </div>
+
+          <div class="status-bar-row">
+            <div class="status-label">
+              <span>
+                <i class="fas fa-circle dot-orange-text"></i>
+                Follow-up
+              </span>
+              <strong>{{ stats.followUpLeads }}</strong>
+            </div>
+
+            <div class="bar-track">
+              <div class="bar-fill fill-orange"
+                   [style.width.%]="getStatusPercentage(stats.followUpLeads)">
+              </div>
+            </div>
+          </div>
+
+          <div class="status-bar-row">
+            <div class="status-label">
+              <span>
+                <i class="fas fa-circle dot-teal-text"></i>
+                Won Leads
+              </span>
+              <strong>{{ stats.wonLeads }}</strong>
+            </div>
+
+            <div class="bar-track">
+              <div class="bar-fill fill-teal"
+                   [style.width.%]="getStatusPercentage(stats.wonLeads)">
+              </div>
+            </div>
+          </div>
+
+          <div class="status-bar-row">
+            <div class="status-label">
+              <span>
+                <i class="fas fa-circle dot-red-text"></i>
+                Lost Leads
+              </span>
+              <strong>{{ stats.lostLeads }}</strong>
+            </div>
+
+            <div class="bar-track">
+              <div class="bar-fill fill-red"
+                   [style.width.%]="getStatusPercentage(stats.lostLeads)">
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- ASSIGNMENT OVERVIEW -->
+      <div class="dashboard-card assignment-overview">
+
+        <div class="card-heading">
+          <div>
+            <h3>Assignment Overview</h3>
+            <p>Lead allocation summary</p>
+          </div>
+
+          <i class="fas fa-user-group heading-icon icon-purple"></i>
+        </div>
+
+        <div class="assignment-stat">
+
+          <i class="fas fa-user-check assignment-icon icon-green"></i>
+
+          <div class="assignment-stat-info">
+            <span>Assigned Leads</span>
+            <h2>{{ stats.assignedLeads | number }}</h2>
+          </div>
+
+        </div>
+
+        <div class="assignment-stat">
+
+          <i class="fas fa-user-clock assignment-icon icon-orange"></i>
+
+          <div class="assignment-stat-info">
+            <span>Unassigned Leads</span>
+            <h2>{{ stats.unassignedLeads | number }}</h2>
+          </div>
+
+        </div>
+
+        <div class="assignment-stat"
+             *ngIf="userRole === 'ADMIN'">
+
+          <i class="fas fa-users assignment-icon icon-purple"></i>
+
+          <div class="assignment-stat-info">
+            <span>Total Sales Users</span>
+            <h2>{{ salesUsers.length }}</h2>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </ng-container>
 
 </div>
