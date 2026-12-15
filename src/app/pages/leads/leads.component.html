@@ -779,60 +779,60 @@
 
 
     <!-- SELECTION TOOLBAR -->
-    <section class="bulk-action-bar">
 
-      <div>
+<!-- SELECTION TOOLBAR -->
+<section class="bulk-action-bar">
 
-        <button
-          class="btn btn-outline"
-          (click)="toggleSelectionMode()">
+  <div>
+    <button
+      type="button"
+      class="btn btn-outline"
+      (click)="toggleSelectionMode()">
+      {{ isSelectionMode ? 'Cancel Selection' : 'Select Enquiries' }}
+    </button>
 
-          {{ isSelectionMode ? 'Cancel Selection' : 'Select Enquiries' }}
+    <span *ngIf="isSelectionMode">
+      {{ selectedLeadIds.size }} selected
+    </span>
+  </div>
 
-        </button>
+  <div
+    class="bulk-assignment-controls"
+    *ngIf="isSelectionMode">
 
-        <span *ngIf="isSelectionMode">
-          {{ selectedLeadIds.size }} selected
-        </span>
+    <!-- BULK ASSIGN -->
+    <select [(ngModel)]="bulkAssignUserId">
+      <option [ngValue]="null">Select User to Assign</option>
 
-      </div>
+      <option
+        *ngFor="let user of eligibleUsers"
+        [ngValue]="user.id">
+        {{ getUserDisplayName(user) }} ({{ user.role }})
+      </option>
+    </select>
 
-      <div
-        class="bulk-assignment-controls"
-        *ngIf="isSelectionMode">
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="selectedLeadIds.size === 0 || !bulkAssignUserId || isBulkAssigning"
+      (click)="bulkAssign()">
+      {{ isBulkAssigning ? 'Assigning...' : 'Assign Selected' }}
+    </button>
 
-        <select [(ngModel)]="bulkAssignUserId">
+    <!-- BULK DELETE -->
+    <button
+      *ngIf="userRole === 'ADMIN'"
+      type="button"
+      class="btn btn-danger"
+      [disabled]="selectedLeadIds.size === 0 || isBulkDeleting"
+      (click)="bulkDeleteSelected()">
+      {{ isBulkDeleting ? 'Deleting...' : 'Delete Selected' }}
+    </button>
 
-          <option [ngValue]="null">
-            Select User to Assign
-          </option>
+  </div>
 
-          <option
-            *ngFor="let user of eligibleUsers"
-            [ngValue]="user.id">
+</section>
 
-            {{ getUserDisplayName(user) }} ({{ user.role }})
-
-          </option>
-
-        </select>
-
-        <button
-          class="btn btn-primary"
-          [disabled]="
-            selectedLeadIds.size === 0 ||
-            !bulkAssignUserId ||
-            isBulkAssigning
-          "
-          (click)="bulkAssign()">
-
-          {{ isBulkAssigning ? 'Assigning...' : 'Assign Selected' }}
-
-        </button>
-
-      </div>
-
-    </section>
 
     <!-- LOADING -->
     <div

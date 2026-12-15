@@ -278,12 +278,8 @@ export class LeadService {
 
   private readonly apiUrl = 'https://api.hexafin.cloud/api/leads';
   private readonly adminUrl = 'https://api.hexafin.cloud/api/admin';
-private readonly scheduledCallUrl =
-  'https://api.hexafin.cloud/api/scheduled-calls';
-  private readonly emailAccountUrl =
-  'https://api.hexafin.cloud/api/email-account';
-  private readonly emailCampaignUrl =
-  'https://api.hexafin.cloud/api/email-campaign';
+  private readonly scheduledCallUrl =
+    'https://api.hexafin.cloud/api/scheduled-calls';
 private readonly defaultPageSize = 100;
 
   constructor(private http: HttpClient) {}
@@ -392,39 +388,7 @@ getImportBatches(): Observable<ImportBatchHistory[]> {
 // ==========================================
 // EMAIL ACCOUNT APIs
 // ==========================================
-sendEmailCampaign(
-  leadIds: number[],
-  subject: string,
-  body: string
-): Observable<any> {
-  return this.http.post(
-    `${this.emailCampaignUrl}/send`,
-    {
-      leadIds,
-      subject,
-      body
-    },
-    {
-      headers: this.getAuthHeaders()
-    }
-  );
-}
-connectEmailAccount(email: string, password: string): Observable<any> {
 
-  return this.http.post(
-    `${this.emailAccountUrl}/connect`,
-    { email, password },
-    { headers: this.getAuthHeaders() }
-  );
-}
-
-getMyEmailAccount(): Observable<any> {
-
-  return this.http.get(
-    `${this.emailAccountUrl}/me`,
-    { headers: this.getAuthHeaders() }
-  );
-}
 
 // ==========================================
 // ADVANCED FILTERED LEADS - PAGINATED

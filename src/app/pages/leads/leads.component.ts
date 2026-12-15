@@ -1056,6 +1056,49 @@ this.loadDateGroups();
     this.bulkAssignUserId = null;
   }
 
+
+
+isBulkDeleting = false;
+
+bulkDeleteSelected(): void {
+  if (this.userRole !== 'ADMIN') {
+    this.assignmentError = 'Only ADMIN can delete enquiries.';
+    return;
+  }
+
+  const ids = Array.from(this.selectedLeadIds);
+
+  if (!ids.length) {
+    this.assignmentError = 'Please select at least one enquiry.';
+    return;
+  }
+
+  if (!confirm(`Permanently delete ${ids.length} selected enquiries?`)) {
+    return;
+  }
+
+  this.isBulkDeleting = true;
+  this.assignmentError = '';
+  this.successMessage = '';
+
+  this.leadService.bulkDeleteLeads(ids).subscribe({
+    next: () => {
+      this.isBulkDeleting = false;
+      this.successMessage = `${ids.length} enquiries deleted successfully.`;
+      this.clearSelection();
+      this.isSelectionMode = false;
+      this.loadLeads();
+      this.loadDateGroups();
+    },
+    error: (error) => {
+      console.error('Bulk Delete Error:', error);
+      this.isBulkDeleting = false;
+      this.assignmentError =
+        error?.error?.message || 'Unable to delete selected enquiries.';
+    }
+  });
+}
+
   // BULK ASSIGNMENT
   bulkAssign(): void {
 
