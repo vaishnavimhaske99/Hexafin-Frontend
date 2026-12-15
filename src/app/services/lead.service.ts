@@ -8,6 +8,10 @@ import {
 import { Observable, map } from 'rxjs';
 import { LeadDateSummary } from '../pages/leads/leads.component';
 
+// ==========================================
+// LOAN PRODUCT TYPE
+// ==========================================
+
 export type LoanProductType =
   | 'HOME_LOAN'
   | 'PERSONAL_LOAN'
@@ -60,7 +64,7 @@ export interface PageResponse<T> {
 }
 
 // ==========================================
-// SALES USER INTERFACE
+// SALES USER
 // ==========================================
 
 export interface SalesUser {
@@ -144,6 +148,7 @@ export interface LeadNote {
 export interface LeadNoteRequest {
   content: string;
 }
+
 // ==========================================
 // SCHEDULED CALL
 // ==========================================
@@ -165,6 +170,7 @@ export interface ScheduledCallRequest {
   reminderAt: string;
   notes: string;
 }
+
 // ==========================================
 // RAW LEAD
 // ==========================================
@@ -222,6 +228,10 @@ export interface ImportBatchRow {
   assignedToName: string | null;
 }
 
+// ==========================================
+// LEAD FILTER
+// ==========================================
+
 export interface LeadFilter {
   enquiryIdFrom?: number | null;
   enquiryIdTo?: number | null;
@@ -232,8 +242,6 @@ export interface LeadFilter {
   product?: LoanProductType | null;
   search?: string | null;
 }
-
-
 
 // ==========================================
 // IMPORT BATCH HISTORY
@@ -250,7 +258,6 @@ export interface ImportBatchHistory {
   uploadedByName: string | null;
   uploadedByEmail: string | null;
 }
-
 
 // ==========================================
 // IMPORT BATCH RESPONSE
@@ -276,16 +283,24 @@ export interface ImportBatchResponse {
 })
 export class LeadService {
 
-  private readonly apiUrl = 'https://api.hexafin.cloud/api/leads';
-  private readonly adminUrl = 'https://api.hexafin.cloud/api/admin';
+  private readonly apiUrl =
+    'https://api.hexafin.cloud/api/leads';
+
+  private readonly importUrl =
+    'https://api.hexafin.cloud/api/leads/import';
+
+  private readonly adminUrl =
+    'https://api.hexafin.cloud/api/admin';
+
   private readonly scheduledCallUrl =
     'https://api.hexafin.cloud/api/scheduled-calls';
-private readonly defaultPageSize = 100;
+
+  private readonly defaultPageSize = 100;
 
   constructor(private http: HttpClient) {}
 
   // ==========================================
-  // AUTH HEADERS
+  // AUTH HEADERS - JSON REQUESTS
   // ==========================================
 
   private getAuthHeaders(): HttpHeaders {
@@ -317,7 +332,7 @@ private readonly defaultPageSize = 100;
   }
 
   // ==========================================
-  // ACTIVITY API METHODS
+  // ACTIVITY APIs
   // ==========================================
 
   createActivity(
@@ -343,6 +358,28 @@ private readonly defaultPageSize = 100;
       { headers: this.getAuthHeaders() }
     );
   }
+
+  deleteActivity(activityId: number): Observable<void> {
+
+    return this.http.delete<void>(
+      `${this.apiUrl}/activities/${activityId}`,
+      { headers: this.getAuthHeaders() }
+    );
+  }
+
+  getActivitiesByLeadId(
+    leadId: number
+  ): Observable<LeadActivity[]> {
+
+    return this.http.get<LeadActivity[]>(
+      `${this.apiUrl}/${leadId}/activities`,
+      { headers: this.getAuthHeaders() }
+    );
+  }
+
+  // ==========================================
+  // ASSIGNED LEADS
+  // ==========================================
 
   getLeadsByAssignedTo(userId: number): Observable<Lead[]> {
 
@@ -370,149 +407,156 @@ private readonly defaultPageSize = 100;
     );
   }
 
-  deleteActivity(activityId: number): Observable<void> {
+  // ==========================================
+  // IMPORT BATCH HISTORY
+  // ==========================================
 
-    return this.http.delete<void>(
-      `${this.apiUrl}/activities/${activityId}`,
+  getImportBatches(): Observable<ImportBatchHistory[]> {
+
+    return this.http.get<ImportBatchHistory[]>(
+      `${this.apiUrl}/import-batches`,
       { headers: this.getAuthHeaders() }
     );
   }
 
-getImportBatches(): Observable<ImportBatchHistory[]> {
-  return this.http.get<ImportBatchHistory[]>(
-    `${this.apiUrl}/import-batches`,
-    { headers: this.getAuthHeaders() }
-  );
-}
-
-// ==========================================
-// EMAIL ACCOUNT APIs
-// ==========================================
-
-
-// ==========================================
-// ADVANCED FILTERED LEADS - PAGINATED
-// ==========================================
-
-getFilteredLeads(
-  filter: LeadFilter,
-  page: number = 0,
-  size: number = this.defaultPageSize
-): Observable<PageResponse<Lead>> {
-
-  let params = this.getPageParams(page, size);
-
-  if (filter.enquiryIdFrom != null) {
-    params = params.set(
-      'enquiryIdFrom',
-      filter.enquiryIdFrom.toString()
-    );
-  }
-
-  if (filter.enquiryIdTo != null) {
-    params = params.set(
-      'enquiryIdTo',
-      filter.enquiryIdTo.toString()
-    );
-  }
-
-  if (filter.assignmentStatus) {
-    params = params.set(
-      'assignmentStatus',
-      filter.assignmentStatus
-    );
-  }
-
-  if (filter.assignedToId != null) {
-    params = params.set(
-      'assignedToId',
-      filter.assignedToId.toString()
-    );
-  }
-
-  if (filter.importBatchId != null) {
-    params = params.set(
-      'importBatchId',
-      filter.importBatchId.toString()
-    );
-  }
-
-  if (filter.status) {
-    params = params.set('status', filter.status);
-  }
-
-  if (filter.product) {
-    params = params.set('product', filter.product);
-  }
-
-  if (filter.search?.trim()) {
-    params = params.set('search', filter.search.trim());
-  }
-
-  return this.http.get<PageResponse<Lead>>(
-    `${this.apiUrl}/filtered`,
-    {
-      headers: this.getAuthHeaders(),
-      params
-    }
-  );
-}
-
-// ==========================================
-// DAY / MONTH / YEAR ENQUIRY SUMMARY API
-// ==========================================
-
-getLeadDateSummary(
-  filter: LeadFilter,
-  groupBy: 'DAY' | 'MONTH' | 'YEAR'
-): Observable<LeadDateSummary[]> {
-
-  let params = new HttpParams()
-    .set('groupBy', groupBy)
-    .set('assignmentStatus', filter.assignmentStatus || 'ALL');
-
-  if (filter.enquiryIdFrom != null) {
-    params = params.set('enquiryIdFrom', filter.enquiryIdFrom.toString());
-  }
-
-  if (filter.enquiryIdTo != null) {
-    params = params.set('enquiryIdTo', filter.enquiryIdTo.toString());
-  }
-
-  if (filter.assignedToId != null) {
-    params = params.set('assignedToId', filter.assignedToId.toString());
-  }
-
-  if (filter.importBatchId != null) {
-    params = params.set('importBatchId', filter.importBatchId.toString());
-  }
-
-  if (filter.status) {
-    params = params.set('status', filter.status);
-  }
-
-  if (filter.product) {
-    params = params.set('product', filter.product);
-  }
-
-  if (filter.search?.trim()) {
-    params = params.set('search', filter.search.trim());
-  }
-
-  return this.http.get<LeadDateSummary[]>(
-    `${this.apiUrl}/date-summary`,
-    {
-      headers: this.getAuthHeaders(),
-      params
-    }
-  );
-}
-
   // ==========================================
-  // LEAD STATUS APIs
+  // FILTERED LEADS
   // ==========================================
 
-  updateLeadStatus(leadId: number, status: string): Observable<any> {
+  getFilteredLeads(
+    filter: LeadFilter,
+    page: number = 0,
+    size: number = this.defaultPageSize
+  ): Observable<PageResponse<Lead>> {
+
+    let params = this.getPageParams(page, size);
+
+    if (filter.enquiryIdFrom != null) {
+      params = params.set(
+        'enquiryIdFrom',
+        filter.enquiryIdFrom.toString()
+      );
+    }
+
+    if (filter.enquiryIdTo != null) {
+      params = params.set(
+        'enquiryIdTo',
+        filter.enquiryIdTo.toString()
+      );
+    }
+
+    if (filter.assignmentStatus) {
+      params = params.set(
+        'assignmentStatus',
+        filter.assignmentStatus
+      );
+    }
+
+    if (filter.assignedToId != null) {
+      params = params.set(
+        'assignedToId',
+        filter.assignedToId.toString()
+      );
+    }
+
+    if (filter.importBatchId != null) {
+      params = params.set(
+        'importBatchId',
+        filter.importBatchId.toString()
+      );
+    }
+
+    if (filter.status) {
+      params = params.set('status', filter.status);
+    }
+
+    if (filter.product) {
+      params = params.set('product', filter.product);
+    }
+
+    if (filter.search?.trim()) {
+      params = params.set('search', filter.search.trim());
+    }
+
+    return this.http.get<PageResponse<Lead>>(
+      `${this.apiUrl}/filtered`,
+      {
+        headers: this.getAuthHeaders(),
+        params
+      }
+    );
+  }
+
+  // ==========================================
+  // DATE SUMMARY
+  // ==========================================
+
+  getLeadDateSummary(
+    filter: LeadFilter,
+    groupBy: 'DAY' | 'MONTH' | 'YEAR'
+  ): Observable<LeadDateSummary[]> {
+
+    let params = new HttpParams()
+      .set('groupBy', groupBy)
+      .set('assignmentStatus', filter.assignmentStatus || 'ALL');
+
+    if (filter.enquiryIdFrom != null) {
+      params = params.set(
+        'enquiryIdFrom',
+        filter.enquiryIdFrom.toString()
+      );
+    }
+
+    if (filter.enquiryIdTo != null) {
+      params = params.set(
+        'enquiryIdTo',
+        filter.enquiryIdTo.toString()
+      );
+    }
+
+    if (filter.assignedToId != null) {
+      params = params.set(
+        'assignedToId',
+        filter.assignedToId.toString()
+      );
+    }
+
+    if (filter.importBatchId != null) {
+      params = params.set(
+        'importBatchId',
+        filter.importBatchId.toString()
+      );
+    }
+
+    if (filter.status) {
+      params = params.set('status', filter.status);
+    }
+
+    if (filter.product) {
+      params = params.set('product', filter.product);
+    }
+
+    if (filter.search?.trim()) {
+      params = params.set('search', filter.search.trim());
+    }
+
+    return this.http.get<LeadDateSummary[]>(
+      `${this.apiUrl}/date-summary`,
+      {
+        headers: this.getAuthHeaders(),
+        params
+      }
+    );
+  }
+
+  // ==========================================
+  // LEAD STATUS
+  // ==========================================
+
+  updateLeadStatus(
+    leadId: number,
+    status: string
+  ): Observable<any> {
 
     return this.http.put<any>(
       `${this.apiUrl}/${leadId}/status`,
@@ -530,18 +574,14 @@ getLeadDateSummary(
   }
 
   // ==========================================
-  // RAW LEAD MANAGEMENT APIs
+  // RAW LEADS
   // ==========================================
-
-  // OLD METHOD - FIRST PAGE ONLY
 
   getRawLeads(): Observable<RawLead[]> {
 
     return this.getRawLeadsPage()
       .pipe(map(response => response.content));
   }
-
-  // NEW PAGINATED METHOD
 
   getRawLeadsPage(
     page: number = 0,
@@ -557,8 +597,6 @@ getLeadDateSummary(
     );
   }
 
-  // OLD METHOD - FIRST PAGE ONLY
-
   getRawLeadsByStatus(
     status: LeadImportStatus
   ): Observable<RawLead[]> {
@@ -566,8 +604,6 @@ getLeadDateSummary(
     return this.getRawLeadsByStatusPage(status)
       .pipe(map(response => response.content));
   }
-
-  // NEW PAGINATED METHOD
 
   getRawLeadsByStatusPage(
     status: LeadImportStatus,
@@ -593,15 +629,10 @@ getLeadDateSummary(
   }
 
   // ==========================================
-  // SMART LEAD IMPORT APIs
+  // SMART LEAD IMPORT - MULTIPART HEADERS
   // ==========================================
 
-  // PREVIEW EXCEL / CSV
-
-  previewRawLeadImport(file: File): Observable<LeadImportPreview> {
-
-    const formData = new FormData();
-    formData.append('file', file);
+  private getUploadHeaders(): HttpHeaders {
 
     const token =
       localStorage.getItem('crm_token') ||
@@ -609,84 +640,111 @@ getLeadDateSummary(
       localStorage.getItem('jwt') ||
       '';
 
-    const headers = new HttpHeaders({
+    // Do not set Content-Type for FormData.
+    // Browser automatically adds multipart boundary.
+
+    return new HttpHeaders({
       Authorization: `Bearer ${token}`
     });
+  }
+
+  // ==========================================
+  // IMPORT PREVIEW
+  // POST /api/leads/import/preview
+  // ==========================================
+
+  previewRawLeadImport(
+    file: File
+  ): Observable<LeadImportPreview> {
+
+    const formData = new FormData();
+    formData.append('file', file);
 
     return this.http.post<LeadImportPreview>(
-      `${this.apiUrl}/import/preview`,
+      `${this.importUrl}/preview`,
       formData,
-      { headers }
+      { headers: this.getUploadHeaders() }
     );
   }
 
-  // SAVE IMPORT DATA
+  // ==========================================
+  // SAVE RAW IMPORT
+  // POST /api/leads/import/save-raw
+  // ==========================================
 
-  saveRawLeadImport(file: File): Observable<LeadImportSaveResponse> {
+  saveRawLeadImport(
+    file: File
+  ): Observable<LeadImportSaveResponse> {
 
     const formData = new FormData();
     formData.append('file', file);
 
-    const token =
-      localStorage.getItem('crm_token') ||
-      localStorage.getItem('token') ||
-      localStorage.getItem('jwt') ||
-      '';
-
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`
-    });
-
     return this.http.post<LeadImportSaveResponse>(
-      `${this.apiUrl}/import/save-raw`,
+      `${this.importUrl}/save-raw`,
       formData,
-      { headers }
+      { headers: this.getUploadHeaders() }
     );
   }
 
   // ==========================================
-  // GET BATCH-WISE IMPORTED LEADS
+  // OLD BULK UPLOAD COMPATIBILITY
   // ==========================================
 
-getImportBatchLeads(
-  batchId: number,
-  page: number = 0,
-  size: number = 100,
-  search?: string,
-  enquiryId?: number | null
-): Observable<ImportBatchResponse> {
+  bulkUploadLeads(
+    file: File
+  ): Observable<BulkUploadResponse> {
 
-  let params = this.getPageParams(page, size);
-
-  if (search?.trim()) {
-    params = params.set('search', search.trim());
+    return this.saveRawLeadImport(file).pipe(
+      map(response => ({
+        totalRows: response.totalRows,
+        successCount: response.savedCount,
+        failedCount: response.failedCount,
+        skippedCount: response.skippedCount,
+        errors: response.errors || []
+      }))
+    );
   }
 
-  if (enquiryId != null) {
-    params = params.set('enquiryId', enquiryId.toString());
-  }
+  // ==========================================
+  // IMPORT BATCH LEADS
+  // ==========================================
 
-  return this.http.get<ImportBatchResponse>(
-    `${this.apiUrl}/import-batches/${batchId}/leads`,
-    {
-      headers: this.getAuthHeaders(),
-      params
+  getImportBatchLeads(
+    batchId: number,
+    page: number = 0,
+    size: number = 100,
+    search?: string,
+    enquiryId?: number | null
+  ): Observable<ImportBatchResponse> {
+
+    let params = this.getPageParams(page, size);
+
+    if (search?.trim()) {
+      params = params.set('search', search.trim());
     }
-  );
-}
+
+    if (enquiryId != null) {
+      params = params.set('enquiryId', enquiryId.toString());
+    }
+
+    return this.http.get<ImportBatchResponse>(
+      `${this.apiUrl}/import-batches/${batchId}/leads`,
+      {
+        headers: this.getAuthHeaders(),
+        params
+      }
+    );
+  }
 
   // ==========================================
-  // LEAD LIST APIs
+  // MY LEADS
   // ==========================================
 
-  // OLD METHOD - FIRST PAGE ONLY
+  getMyLeads(): Observable<Lead[]> {
 
-getMyLeads(): Observable<Lead[]> {
-  return this.getMyLeadsPage(0, 100)
-    .pipe(map(response => response.content));
-}
-
-  // NEW PAGINATED METHOD
+    return this.getMyLeadsPage(0, 100)
+      .pipe(map(response => response.content));
+  }
 
   getMyLeadsPage(
     page: number = 0,
@@ -702,15 +760,15 @@ getMyLeads(): Observable<Lead[]> {
     );
   }
 
-  // OLD METHOD - FIRST PAGE ONLY
+  // ==========================================
+  // LEADS BY SALES USER
+  // ==========================================
 
   getLeadsBySalesUser(userId: number): Observable<Lead[]> {
 
     return this.getLeadsBySalesUserPage(userId)
       .pipe(map(response => response.content));
   }
-
-  // NEW PAGINATED METHOD
 
   getLeadsBySalesUserPage(
     userId: number,
@@ -727,15 +785,15 @@ getMyLeads(): Observable<Lead[]> {
     );
   }
 
-  // OLD METHOD - FIRST PAGE ONLY
+  // ==========================================
+  // ALL LEADS
+  // ==========================================
 
   getAllLeads(): Observable<Lead[]> {
 
     return this.getAllLeadsPage()
       .pipe(map(response => response.content));
   }
-
-  // NEW PAGINATED METHOD
 
   getAllLeadsPage(
     page: number = 0,
@@ -751,7 +809,9 @@ getMyLeads(): Observable<Lead[]> {
     );
   }
 
-  // TEAM LEADS - PAGINATED
+  // ==========================================
+  // TEAM LEADS
+  // ==========================================
 
   getTeamLeadsPage(
     page: number = 0,
@@ -767,6 +827,10 @@ getMyLeads(): Observable<Lead[]> {
     );
   }
 
+  // ==========================================
+  // LEAD DETAILS
+  // ==========================================
+
   getLeadById(id: number): Observable<Lead> {
 
     return this.http.get<Lead>(
@@ -775,16 +839,8 @@ getMyLeads(): Observable<Lead[]> {
     );
   }
 
-  getActivitiesByLeadId(leadId: number): Observable<LeadActivity[]> {
-
-    return this.http.get<LeadActivity[]>(
-      `${this.apiUrl}/${leadId}/activities`,
-      { headers: this.getAuthHeaders() }
-    );
-  }
-
   // ==========================================
-  // SALES USERS APIs
+  // SALES USERS
   // ==========================================
 
   getSalesUsers(): Observable<SalesUser[]> {
@@ -803,50 +859,73 @@ getMyLeads(): Observable<Lead[]> {
     );
   }
 
+  // ==========================================
+  // RENAME IMPORT SHEET
+  // PUT /api/leads/import-batches/{batchId}/rename
+  // ==========================================
 
-  // RENAME SHEET
-renameImportBatch(batchId: number, sheetName: string): Observable<any> {
-  return this.http.put(
-    `${this.apiUrl}/import-batches/${batchId}/rename`,
-    { sheetName },
-    { headers: this.getAuthHeaders() }
-  );
-}
+  renameImportBatch(
+    batchId: number,
+    sheetName: string
+  ): Observable<any> {
 
-// DELETE SHEET WITH ALL ITS LEADS
-deleteImportBatch(batchId: number): Observable<any> {
-  return this.http.delete(
-    `${this.apiUrl}/import-batches/${batchId}`,
-    { headers: this.getAuthHeaders() }
-  );
-}
-
-// BULK ASSIGN
-bulkAssignLeads(
-  leadIds: number[],
-  assignedToId: number
-): Observable<any> {
-  return this.http.put(
-    `${this.apiUrl}/bulk-assign`,
-    { leadIds, assignedToId },
-    { headers: this.getAuthHeaders() }
-  );
-}
-
-// BULK DELETE
-bulkDeleteLeads(leadIds: number[]): Observable<any> {
-  return this.http.request(
-    'DELETE',
-    `${this.apiUrl}/bulk-delete`,
-    {
-      body: { leadIds },
-      headers: this.getAuthHeaders()
-    }
-  );
-}
+    return this.http.put(
+      `${this.apiUrl}/import-batches/${batchId}/rename`,
+      { sheetName },
+      { headers: this.getAuthHeaders() }
+    );
+  }
 
   // ==========================================
-  // LEAD ASSIGNMENT
+  // DELETE IMPORT SHEET
+  // DELETE /api/leads/import-batches/{batchId}
+  // ==========================================
+
+  deleteImportBatch(batchId: number): Observable<any> {
+
+    return this.http.delete(
+      `${this.apiUrl}/import-batches/${batchId}`,
+      { headers: this.getAuthHeaders() }
+    );
+  }
+
+  // ==========================================
+  // BULK ASSIGN
+  // PUT /api/leads/bulk-assign
+  // ==========================================
+
+  bulkAssignLeads(
+    leadIds: number[],
+    assignedToId: number
+  ): Observable<any> {
+
+    return this.http.put(
+      `${this.apiUrl}/bulk-assign`,
+      { leadIds, assignedToId },
+      { headers: this.getAuthHeaders() }
+    );
+  }
+
+  // ==========================================
+  // BULK DELETE
+  // DELETE /api/leads/bulk-delete
+  // ==========================================
+
+  bulkDeleteLeads(leadIds: number[]): Observable<any> {
+
+    return this.http.request(
+      'DELETE',
+      `${this.apiUrl}/bulk-delete`,
+      {
+        body: { leadIds },
+        headers: this.getAuthHeaders()
+      }
+    );
+  }
+
+  // ==========================================
+  // ASSIGN LEAD
+  // PUT /api/leads/{leadId}/assign
   // ==========================================
 
   assignLead(
@@ -855,8 +934,8 @@ bulkDeleteLeads(leadIds: number[]): Observable<any> {
   ): Observable<Lead> {
 
     return this.http.put<Lead>(
-      `${this.apiUrl}/${leadId}/assign/${assignedToId}`,
-      {},
+      `${this.apiUrl}/${leadId}/assign`,
+      { assignedToId },
       { headers: this.getAuthHeaders() }
     );
   }
@@ -865,7 +944,9 @@ bulkDeleteLeads(leadIds: number[]): Observable<any> {
   // CREATE LEAD
   // ==========================================
 
-  createLead(request: CreateLeadRequest): Observable<Lead> {
+  createLead(
+    request: CreateLeadRequest
+  ): Observable<Lead> {
 
     return this.http.post<Lead>(
       this.apiUrl,
@@ -903,33 +984,7 @@ bulkDeleteLeads(leadIds: number[]): Observable<any> {
   }
 
   // ==========================================
-  // OLD BULK UPLOAD API
-  // ==========================================
-
-  bulkUploadLeads(file: File): Observable<BulkUploadResponse> {
-
-    const formData = new FormData();
-    formData.append('file', file);
-
-    const token =
-      localStorage.getItem('crm_token') ||
-      localStorage.getItem('token') ||
-      localStorage.getItem('jwt') ||
-      '';
-
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`
-    });
-
-    return this.http.post<BulkUploadResponse>(
-      `${this.apiUrl}/import`,
-      formData,
-      { headers }
-    );
-  }
-
-  // ==========================================
-  // NOTES API METHODS
+  // NOTES APIs
   // ==========================================
 
   getNotesByLeadId(leadId: number): Observable<LeadNote[]> {
@@ -975,94 +1030,75 @@ bulkDeleteLeads(leadIds: number[]): Observable<any> {
       { headers: this.getAuthHeaders() }
     );
   }
-// ==========================================
-// SCHEDULED CALL APIs
-// ==========================================
 
-// CREATE SCHEDULED CALL
+  // ==========================================
+  // SCHEDULED CALL APIs
+  // ==========================================
 
-createScheduledCall(
-  request: ScheduledCallRequest
-): Observable<ScheduledCall> {
+  createScheduledCall(
+    request: ScheduledCallRequest
+  ): Observable<ScheduledCall> {
 
-  return this.http.post<ScheduledCall>(
-    this.scheduledCallUrl,
-    request,
-    { headers: this.getAuthHeaders() }
-  );
-}
+    return this.http.post<ScheduledCall>(
+      this.scheduledCallUrl,
+      request,
+      { headers: this.getAuthHeaders() }
+    );
+  }
 
+  getScheduledCallsByLead(
+    leadId: number
+  ): Observable<ScheduledCall[]> {
 
-// GET SCHEDULED CALLS BY LEAD
+    return this.http.get<ScheduledCall[]>(
+      `${this.scheduledCallUrl}/lead/${leadId}`,
+      { headers: this.getAuthHeaders() }
+    );
+  }
 
-getScheduledCallsByLead(
-  leadId: number
-): Observable<ScheduledCall[]> {
+  updateScheduledCall(
+    id: number,
+    request: ScheduledCallRequest
+  ): Observable<ScheduledCall> {
 
-  return this.http.get<ScheduledCall[]>(
-    `${this.scheduledCallUrl}/lead/${leadId}`,
-    { headers: this.getAuthHeaders() }
-  );
-}
+    return this.http.put<ScheduledCall>(
+      `${this.scheduledCallUrl}/${id}`,
+      request,
+      { headers: this.getAuthHeaders() }
+    );
+  }
 
+  cancelScheduledCall(id: number): Observable<any> {
 
-// UPDATE SCHEDULED CALL
+    return this.http.delete(
+      `${this.scheduledCallUrl}/${id}`,
+      { headers: this.getAuthHeaders() }
+    );
+  }
 
-updateScheduledCall(
-  id: number,
-  request: ScheduledCallRequest
-): Observable<ScheduledCall> {
+  completeScheduledCall(id: number): Observable<ScheduledCall> {
 
-  return this.http.put<ScheduledCall>(
-    `${this.scheduledCallUrl}/${id}`,
-    request,
-    { headers: this.getAuthHeaders() }
-  );
-}
+    return this.http.put<ScheduledCall>(
+      `${this.scheduledCallUrl}/${id}/complete`,
+      {},
+      { headers: this.getAuthHeaders() }
+    );
+  }
 
+  getMyDueReminders(): Observable<ScheduledCall[]> {
 
-// CANCEL SCHEDULED CALL
+    return this.http.get<ScheduledCall[]>(
+      `${this.scheduledCallUrl}/my-reminders/due`,
+      { headers: this.getAuthHeaders() }
+    );
+  }
 
-cancelScheduledCall(id: number): Observable<any> {
+  markReminderSent(id: number): Observable<ScheduledCall> {
 
-  return this.http.delete(
-    `${this.scheduledCallUrl}/${id}`,
-    { headers: this.getAuthHeaders() }
-  );
-}
-
-
-// COMPLETE SCHEDULED CALL
-
-completeScheduledCall(id: number): Observable<ScheduledCall> {
-
-  return this.http.put<ScheduledCall>(
-    `${this.scheduledCallUrl}/${id}/complete`,
-    {},
-    { headers: this.getAuthHeaders() }
-  );
-}
-
-
-// GET MY DUE REMINDERS
-
-getMyDueReminders(): Observable<ScheduledCall[]> {
-
-  return this.http.get<ScheduledCall[]>(
-    `${this.scheduledCallUrl}/my-reminders/due`,
-    { headers: this.getAuthHeaders() }
-  );
-}
-
-
-// MARK REMINDER AS SENT
-
-markReminderSent(id: number): Observable<ScheduledCall> {
-
-  return this.http.put<ScheduledCall>(
-    `${this.scheduledCallUrl}/${id}/reminder-sent`,
-    {},
-    { headers: this.getAuthHeaders() }
-  );
-}
+    return this.http.put<ScheduledCall>(
+      `${this.scheduledCallUrl}/${id}/reminder-sent`,
+      {},
+      { headers: this.getAuthHeaders() }
+    );
+  }
 }

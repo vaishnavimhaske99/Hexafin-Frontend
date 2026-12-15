@@ -61,7 +61,8 @@ export class BulkUploadComponent implements OnInit {
   users: AssignUser[] = [];
   isLoadingUsers = false;
   userLoadError = '';
-
+selectedBatchLeadIds = new Set<number>();
+isDeletingSelected = false;
   constructor(
     private leadService: LeadService,
     private router: Router,
@@ -169,6 +170,110 @@ selectSheet(sheetId: number): void {
     this.loadBatchRows(selectedSheet, 0);
   }
 }
+
+
+
+// SELECT / UNSELECT ONE ENQUIRY
+toggleBatchRowSelection(leadId: number, checked: boolean): void {
+  if (checked) {
+    this.selectedBatchLeadIds.add(leadId);
+  } else {
+    this.selectedBatchLeadIds.delete(leadId);
+  }
+}
+
+// SELECT ALL CURRENT PAGE
+toggleAllBatchRows(sheet: UploadSheet, checked: boolean): void {
+  sheet.rows.forEach(row => {
+    if (checked) {
+      this.selectedBatchLeadIds.add(row.leadId);
+    } else {
+      this.selectedBatchLeadIds.delete(row.leadId);
+    }
+  });
+}
+
+// CHECK ALL SELECTED
+isAllBatchRowsSelected(sheet: UploadSheet): boolean {
+  return sheet.rows.length > 0 &&
+    sheet.rows.every(row =>
+      this.selectedBatchLeadIds.has(row.leadId)
+    );
+}
+
+// DELETE SELECTED ENQUIRIES
+deleteSelectedBatchRows(sheet: UploadSheet): void {
+  const ids = Array.from(this.selectedBatchLeadIds);
+
+  if (!ids.length || this.isDeletingSelected) {
+    return;
+  }
+
+  if (!confirm(`Permanently delete ${ids.length} selected enquiries?`)) {
+    return;
+  }
+
+  this.isDeletingSelected = true;
+  sheet.errorMessage = '';
+  sheet.successMessage = '';
+
+  this.leadService.bulkDeleteLeads(ids).subscribe({
+    next: () => {
+      this.isDeletingSelected = false;
+      this.selectedBatchLeadIds.clear();
+
+      sheet.successMessage =
+        `${ids.length} enquiries deleted successfully.`;
+
+      if (sheet.rows.length <= ids.length && sheet.currentPage > 0) {
+        sheet.currentPage--;
+      }
+
+      this.loadBatchRows(sheet, sheet.currentPage);
+    },
+    error: (error) => {
+      this.isDeletingSelected = false;
+      console.error('Batch Enquiry Delete Error:', error);
+
+      sheet.errorMessage =
+        error?.error?.message ||
+        'Unable to delete selected enquiries.';
+    }
+  });
+}
+
+// REMOVE SHEET TAB ONLY — DATABASE RECORDS WILL NOT BE DELETED
+removeSheetTab(sheet: UploadSheet): void {
+  if (sheet.isUploading || sheet.isSaving || sheet.isLoadingRows) {
+    return;
+  }
+
+  if (!confirm('Remove this sheet tab? Database records will remain safe.')) {
+    return;
+  }
+
+  const index = this.sheets.findIndex(s => s.id === sheet.id);
+
+  if (index === -1) {
+    return;
+  }
+
+  this.sheets.splice(index, 1);
+
+  if (this.activeSheetId === sheet.id) {
+    if (this.sheets.length > 0) {
+      const nextSheet = this.sheets[Math.min(index, this.sheets.length - 1)];
+      this.activeSheetId = nextSheet.id;
+      this.selectSheet(nextSheet.id);
+    } else {
+      this.createSheet();
+    }
+  }
+
+  this.selectedBatchLeadIds.clear();
+}
+
+
   // FILE SELECTION
   onFileSelected(event: Event, sheet: UploadSheet): void {
     const input = event.target as HTMLInputElement;

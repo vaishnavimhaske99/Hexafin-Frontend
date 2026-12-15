@@ -1167,11 +1167,10 @@ editLead(leadId: number): void {
 // DELETE LEAD
 // OPEN DELETE CONFIRMATION
 deleteLead(leadId: number): void {
-
-  if (this.userRole !== 'ADMIN') {
-    this.assignmentError = 'Only ADMIN can delete enquiries.';
-    return;
-  }
+if (this.userRole !== 'ADMIN') {
+  this.assignmentError = 'Only ADMIN can delete enquiries.';
+  return;
+}
 
   this.selectedDeleteLeadId = leadId;
   this.showDeleteModal = true;

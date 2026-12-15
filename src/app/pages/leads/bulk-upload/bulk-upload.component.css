@@ -387,3 +387,36 @@ ul {
   color: green;
   font-weight: bold;
 }
+.remove-tab-btn {
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  cursor: pointer;
+  padding: 5px 9px;
+  font-size: 16px;
+}
+
+.remove-tab-btn:hover {
+  background: #fee2e2;
+  border-radius: 5px;
+}
+
+.remove-tab-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.delete-btn {
+  background: #dc2626;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.delete-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+

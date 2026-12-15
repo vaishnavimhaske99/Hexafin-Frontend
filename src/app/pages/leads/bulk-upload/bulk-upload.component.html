@@ -1,53 +1,55 @@
+
 <div class="bulk-upload-container">
 
   <!-- PAGE HEADER -->
   <div class="page-header">
     <h2>Bulk Upload Leads</h2>
-
-    <button
-      type="button"
-      class="back-btn"
-      (click)="backToLeads()">
+    <button type="button" class="back-btn" (click)="backToLeads()">
       ← Back to All Leads
     </button>
   </div>
 
-<!-- SHEET TABS -->
-<div class="sheet-tabs">
+  <!-- SHEET TABS -->
+  <div class="sheet-tabs">
 
-  <div
-    class="sheet-tab"
-    *ngFor="let item of sheets; trackBy: trackBySheetId">
+    <div class="sheet-tab" *ngFor="let item of sheets; trackBy: trackBySheetId">
+
+      <button
+        type="button"
+        class="sheet-tab-btn"
+        [class.active]="activeSheetId === item.id"
+        (click)="selectSheet(item.id)">
+
+        <span class="sheet-icon">📄</span>
+        <span>{{ item.name }}</span>
+        <span *ngIf="item.batchId" class="sheet-saved">✓</span>
+      </button>
+
+      <!-- REMOVE ONLY SHEET TAB -->
+      <button
+        type="button"
+        class="remove-tab-btn"
+        title="Remove Sheet Tab"
+        [disabled]="item.isUploading || item.isSaving || item.isLoadingRows"
+        (click)="removeSheetTab(item)">
+        ✕
+      </button>
+
+    </div>
 
     <button
       type="button"
-      class="sheet-tab-btn"
-      [class.active]="activeSheetId === item.id"
-      (click)="selectSheet(item.id)">
-
-      <span class="sheet-icon">📄</span>
-      <span>{{ item.name }}</span>
-
-      <span *ngIf="item.batchId" class="sheet-saved">✓</span>
-
+      class="add-sheet-btn"
+      (click)="createSheet()"
+      title="Add New Sheet">
+      <span class="plus-icon">+</span>
+      <span>New Sheet</span>
     </button>
 
   </div>
 
-  <!-- ADD NEW SHEET -->
-  <button
-    type="button"
-    class="add-sheet-btn"
-    (click)="createSheet()"
-    title="Add New Sheet">
+  <ng-container *ngIf="activeSheet as sheet">
 
-    <span class="plus-icon">+</span>
-    <span>New Sheet</span>
-
-  </button>
-
-</div>
-<ng-container *ngIf="activeSheet as sheet">
     <!-- UPLOAD CARD -->
     <div class="upload-card">
       <h3>{{ sheet.name }} - Upload Excel / CSV</h3>
@@ -94,35 +96,12 @@
       <h3>Import Preview - {{ sheet.name }}</h3>
 
       <div class="result-grid">
-        <p>
-          Total Rows:
-          <strong>{{ sheet.previewData.totalRows }}</strong>
-        </p>
-
-        <p>
-          Valid Rows:
-          <strong>{{ sheet.previewData.validRows }}</strong>
-        </p>
-
-        <p>
-          Invalid Rows:
-          <strong>{{ sheet.previewData.invalidRows }}</strong>
-        </p>
-
-        <p>
-          Duplicate Rows:
-          <strong>{{ sheet.previewData.duplicateRows }}</strong>
-        </p>
-
-        <p>
-          Total Columns:
-          <strong>{{ sheet.previewData.headers.length }}</strong>
-        </p>
-
-        <p>
-          Unknown Columns:
-          <strong>{{ sheet.previewData.unknownColumns.length }}</strong>
-        </p>
+        <p>Total Rows: <strong>{{ sheet.previewData.totalRows }}</strong></p>
+        <p>Valid Rows: <strong>{{ sheet.previewData.validRows }}</strong></p>
+        <p>Invalid Rows: <strong>{{ sheet.previewData.invalidRows }}</strong></p>
+        <p>Duplicate Rows: <strong>{{ sheet.previewData.duplicateRows }}</strong></p>
+        <p>Total Columns: <strong>{{ sheet.previewData.headers.length }}</strong></p>
+        <p>Unknown Columns: <strong>{{ sheet.previewData.unknownColumns.length }}</strong></p>
       </div>
 
       <!-- AUTOMATIC COLUMN MAPPING -->
@@ -136,7 +115,6 @@
               <th>CRM Field</th>
             </tr>
           </thead>
-
           <tbody>
             <tr *ngFor="let mapping of (sheet.previewData.autoMappings | keyvalue)">
               <td>{{ mapping.key }}</td>
@@ -149,20 +127,17 @@
       <!-- UNKNOWN COLUMNS -->
       <div *ngIf="sheet.previewData.unknownColumns.length > 0">
         <h4>Unknown Columns</h4>
-
         <ul>
           <li *ngFor="let column of sheet.previewData.unknownColumns">
             {{ column }}
           </li>
         </ul>
-
         <p>Unknown columns will be preserved in rawData.</p>
       </div>
 
       <!-- WARNINGS -->
       <div *ngIf="sheet.previewData.warnings.length > 0">
         <h4>Validation Warnings</h4>
-
         <ul>
           <li *ngFor="let warning of sheet.previewData.warnings">
             {{ warning }}
@@ -182,7 +157,6 @@
               </th>
             </tr>
           </thead>
-
           <tbody>
             <tr *ngFor="let row of sheet.previewData.previewRows">
               <td *ngFor="let header of sheet.previewData.headers">
@@ -198,11 +172,7 @@
         <button
           type="button"
           class="upload-btn"
-          [disabled]="
-            sheet.isSaving ||
-            sheet.isUploading ||
-            sheet.previewData.validRows === 0
-          "
+          [disabled]="sheet.isSaving || sheet.isUploading || sheet.previewData.validRows === 0"
           (click)="importLeads(sheet)">
           {{ sheet.isSaving ? 'Saving to Database...' : 'Import Valid Leads to Database' }}
         </button>
@@ -224,40 +194,19 @@
       <h3>Database Import Result - {{ sheet.name }}</h3>
 
       <div class="result-grid">
-        <p>
-          Total Rows:
-          <strong>{{ sheet.importResult.totalRows }}</strong>
-        </p>
-
-        <p>
-          Saved Records:
-          <strong>{{ sheet.importResult.savedCount }}</strong>
-        </p>
-
-        <p>
-          Duplicate Records:
-          <strong>{{ sheet.importResult.duplicateCount }}</strong>
-        </p>
-
-        <p>
-          Failed Records:
-          <strong>{{ sheet.importResult.failedCount }}</strong>
-        </p>
-
-        <p>
-          Skipped Records:
-          <strong>{{ sheet.importResult.skippedCount }}</strong>
-        </p>
+        <p>Total Rows: <strong>{{ sheet.importResult.totalRows }}</strong></p>
+        <p>Saved Records: <strong>{{ sheet.importResult.savedCount }}</strong></p>
+        <p>Duplicate Records: <strong>{{ sheet.importResult.duplicateCount }}</strong></p>
+        <p>Failed Records: <strong>{{ sheet.importResult.failedCount }}</strong></p>
+        <p>Skipped Records: <strong>{{ sheet.importResult.skippedCount }}</strong></p>
       </div>
 
       <p *ngIf="sheet.batchId">
         Batch ID: <strong>{{ sheet.batchId }}</strong>
       </p>
 
-      <!-- IMPORT ERRORS -->
       <div *ngIf="(sheet.importResult.errors?.length ?? 0) > 0">
         <h4>Import Errors</h4>
-
         <ul>
           <li *ngFor="let error of sheet.importResult.errors">
             {{ error }}
@@ -273,33 +222,35 @@
       <h3>{{ sheet.name }} - Imported Records</h3>
 
       <div class="result-grid">
-        <p>
-          Total Records:
-          <strong>{{ sheet.totalElements }}</strong>
-        </p>
-
-        <p>
-          Current Page:
-          <strong>{{ sheet.currentPage + 1 }}</strong>
-        </p>
-
-        <p>
-          Total Pages:
-          <strong>{{ sheet.totalPages }}</strong>
-        </p>
+        <p>Total Records: <strong>{{ sheet.totalElements }}</strong></p>
+        <p>Current Page: <strong>{{ sheet.currentPage + 1 }}</strong></p>
+        <p>Total Pages: <strong>{{ sheet.totalPages }}</strong></p>
       </div>
 
-      <p *ngIf="isLoadingUsers">
-        Loading Sales users...
-      </p>
+      <p *ngIf="isLoadingUsers">Loading Sales users...</p>
 
       <p *ngIf="userLoadError" class="error-message">
         {{ userLoadError }}
       </p>
 
-      <p *ngIf="sheet.isLoadingRows">
-        Loading imported records...
-      </p>
+      <p *ngIf="sheet.isLoadingRows">Loading imported records...</p>
+
+      <!-- DELETE SELECTED -->
+      <div class="import-actions" *ngIf="sheet.rows.length > 0">
+
+        <button
+          type="button"
+          class="delete-btn"
+          [disabled]="selectedBatchLeadIds.size === 0 || isDeletingSelected || sheet.isLoadingRows"
+          (click)="deleteSelectedBatchRows(sheet)">
+
+          {{ isDeletingSelected
+            ? 'Deleting...'
+            : 'Delete Selected (' + selectedBatchLeadIds.size + ')' }}
+
+        </button>
+
+      </div>
 
       <div class="table-container" *ngIf="!sheet.isLoadingRows">
 
@@ -307,6 +258,16 @@
 
           <thead>
             <tr>
+
+              <!-- SELECT ALL -->
+              <th>
+                <input
+                  type="checkbox"
+                  [checked]="isAllBatchRowsSelected(sheet)"
+                  (change)="toggleAllBatchRows(sheet, $any($event.target).checked)"
+                />
+              </th>
+
               <th>Lead ID</th>
 
               <th *ngFor="let header of sheet.headers">
@@ -316,12 +277,21 @@
               <th>Assigned To</th>
               <th>Assign User</th>
               <th>Action</th>
+
             </tr>
           </thead>
 
           <tbody>
-            <tr
-              *ngFor="let row of sheet.rows; trackBy: trackByRowId">
+            <tr *ngFor="let row of sheet.rows; trackBy: trackByRowId">
+
+              <!-- SELECT ROW -->
+              <td>
+                <input
+                  type="checkbox"
+                  [checked]="selectedBatchLeadIds.has(row.leadId)"
+                  (change)="toggleBatchRowSelection(row.leadId, $any($event.target).checked)"
+                />
+              </td>
 
               <td>{{ row.leadId }}</td>
 
@@ -341,9 +311,7 @@
 
                   <option value="">Select Sales User</option>
 
-                  <option
-                    *ngFor="let user of users"
-                    [value]="user.id">
+                  <option *ngFor="let user of users" [value]="user.id">
                     {{ user.name }}
                   </option>
 
@@ -354,14 +322,11 @@
                 <button
                   type="button"
                   class="upload-btn"
-                  [disabled]="
-                    !row.pendingAssignedToId ||
-                    row.isAssigning ||
-                    row.pendingAssignedToId === row.assignedToId
-                  "
+                  [disabled]="!row.pendingAssignedToId || row.isAssigning || row.pendingAssignedToId === row.assignedToId"
                   (click)="assignRow(sheet, row)">
 
                   {{ row.isAssigning ? 'Assigning...' : 'Assign' }}
+
                 </button>
 
                 <p
@@ -401,10 +366,7 @@
         <button
           type="button"
           class="back-btn"
-          [disabled="
-            sheet.currentPage + 1 >= sheet.totalPages ||
-            sheet.isLoadingRows
-          "
+          [disabled]="sheet.currentPage + 1 >= sheet.totalPages || sheet.isLoadingRows"
           (click)="nextPage(sheet)">
           Next →
         </button>
@@ -415,10 +377,7 @@
 
     <!-- VIEW LEADS -->
     <div *ngIf="sheet.batchId" class="import-actions">
-      <button
-        type="button"
-        class="upload-btn"
-        (click)="backToLeads()">
+      <button type="button" class="upload-btn" (click)="backToLeads()">
         View All Leads
       </button>
     </div>
