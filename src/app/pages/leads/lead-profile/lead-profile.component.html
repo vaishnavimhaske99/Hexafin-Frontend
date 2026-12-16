@@ -10,7 +10,12 @@
   <div class="error-message" *ngIf="!loading && errorMessage">
     <h3>Unable to load lead</h3>
     <p>{{ errorMessage }}</p>
-    <button class="btn btn-primary" (click)="goBack()">Back to Leads</button>
+   <button
+  *ngIf="userRole === 'ADMIN'"
+  class="btn btn-primary"
+  (click)="goBack()">
+  Back to Leads
+</button>
   </div>
 
   <!-- ==================== MAIN PROFILE ==================== -->
@@ -19,10 +24,14 @@
     <!-- HEADER -->
     
 <!-- HEADER -->
+
+<!-- HEADER -->
 <header class="page-header">
 
   <div class="header-left">
+
     <button
+      *ngIf="userRole === 'ADMIN'"
       type="button"
       class="back-button"
       (click)="goBack()">
@@ -35,11 +44,11 @@
       {{ lead.companyName || 'No Company' }}
       <span class="lead-id">Lead #{{ lead.id }}</span>
     </p>
+
   </div>
 
   <div class="header-right">
 
-   
     <!-- STATUS DROPDOWN -->
     <div class="status-dropdown-wrapper">
       <select
@@ -74,7 +83,6 @@
   </div>
 
 </header>
-
 
     <!-- Status Success Message -->
     <div class="status-success-msg" *ngIf="statusSuccessMessage">

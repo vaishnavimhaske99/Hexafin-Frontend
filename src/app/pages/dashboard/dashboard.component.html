@@ -232,83 +232,82 @@
 
 
       <!-- SALES TEAM PERFORMANCE -->
-      <div class="dashboard-card sales-overview"
-           *ngIf="userRole === 'ADMIN'">
+   
+<div class="dashboard-card sales-overview"
+     *ngIf="userRole === 'ADMIN'">
 
-        <div class="card-heading">
-          <div>
-            <h3>Sales Team Performance</h3>
-            <p>Sales user-wise lead distribution</p>
-          </div>
+  <div class="card-heading">
+    <div>
+      <h3>Sales Team Performance</h3>
+      <p>Sales executive-wise lead performance</p>
+    </div>
 
-          <i class="fas fa-users heading-icon icon-purple"></i>
-        </div>
+    <i class="fas fa-users heading-icon icon-purple"></i>
+  </div>
 
-        <div class="sales-summary">
-          <div>
-            <h2>{{ salesUsers.length }}</h2>
-            <span>Total Sales Users</span>
-          </div>
+  <div class="sales-summary">
+    <div>
+     <h2>{{ getTotalSalesUsers() }}</h2>
+      <span>Total Sales Users</span>
+    </div>
 
-          <i class="fas fa-user-group"></i>
-        </div>
+    <i class="fas fa-user-group"></i>
+  </div>
 
-        <div class="sales-list">
+  <div class="sales-list">
 
-          <!-- SALES USER -->
-          <div class="sales-row"
-               *ngFor="let user of salesUsers"
-               (click)="openSalesUser(user.id)">
+    <div class="sales-row"
+         *ngFor="let user of salesUsers"
+         (click)="openSalesUser(user.id)">
 
-            <div class="sales-user-icon">
-              <span>
-                {{ user.firstName?.charAt(0) || 'U' }}
-              </span>
-            </div>
-
-            <div class="sales-user-details">
-
-              <div class="sales-user-name">
-                <strong>
-                  {{ user.firstName }} {{ user.lastName }}
-                </strong>
-
-                <span>
-                  {{ getSalesUserLeadCount(user.id) }} Leads
-                </span>
-              </div>
-
-              <small>{{ user.email }}</small>
-
-              <div class="sales-progress">
-                <div
-                  [style.width.%]="getSalesPercentage(
-                    getSalesUserLeadCount(user.id)
-                  )">
-                </div>
-              </div>
-
-            </div>
-
-            <i class="fas fa-chevron-right sales-arrow"></i>
-
-          </div>
-
-          <!-- LOADING -->
-          <div class="empty-state" *ngIf="usersLoading">
-            <i class="fas fa-spinner fa-spin"></i>
-            Loading sales users...
-          </div>
-
-          <!-- EMPTY -->
-          <div class="empty-state"
-               *ngIf="!usersLoading && !salesUsers.length">
-            <i class="fas fa-user-slash"></i>
-            <p>No sales users found</p>
-          </div>
-
-        </div>
+      <div class="sales-user-icon">
+        <span>
+          {{ user.firstName?.charAt(0) || 'U' }}
+        </span>
       </div>
+
+      <div class="sales-user-details">
+
+        <div class="sales-user-name">
+          <strong>
+            {{ user.firstName }} {{ user.lastName }}
+          </strong>
+
+          <span>
+            {{ getSalesUserLeadCount(user.id) }} Leads
+          </span>
+        </div>
+
+        <small>{{ user.email }}</small>
+
+        <div class="sales-progress">
+          <div
+            [style.width.%]="getSalesPercentage(
+              getSalesUserLeadCount(user.id)
+            )">
+          </div>
+        </div>
+
+      </div>
+
+      <i class="fas fa-chevron-right sales-arrow"></i>
+
+    </div>
+
+    <div class="empty-state" *ngIf="usersLoading">
+      <i class="fas fa-spinner fa-spin"></i>
+      Loading sales users...
+    </div>
+
+    <div class="empty-state"
+         *ngIf="!usersLoading && !salesUsers.length">
+      <i class="fas fa-user-slash"></i>
+      <p>No sales users found</p>
+    </div>
+
+  </div>
+</div>
+
 
 
       <!-- SALES PIPELINE -->
