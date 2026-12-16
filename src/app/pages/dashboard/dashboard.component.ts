@@ -68,12 +68,15 @@ usersLoading = false;
     private router: Router
   ) {}
 
-  ngOnInit(): void {
-    this.getLoggedInUser();
-    this.loadDashboard();
-      this.getLoggedInUser();
+ ngOnInit(): void {
+  this.getLoggedInUser();
   this.loadDashboard();
-  this.loadSalesUsers();
+
+  if (this.userRole === 'ADMIN') {
+    this.loadSalesUsers();
+  }
+  
+
   }
 
 getSalesUserLeadCount(userId: number): number {
@@ -85,6 +88,11 @@ getSalesUserLeadCount(userId: number): number {
 
   return user?.leadCount || 0;
 }
+
+openAssignedLeads(): void {
+  this.router.navigate(['/leads/assigned']);
+}
+
 
 getStatusPercentage(value: number): number {
   return this.stats.totalLeads
@@ -172,23 +180,20 @@ getSalesPercentage(count: number): number {
       }
     });
   }
-
-  openLeads(status: string): void {
-    if (status === 'ALL') {
-      this.router.navigate(['/leads']);
-    } else {
-      this.router.navigate(['/leads'], {
-        queryParams: { status }
-      });
+openLeads(status: string): void {
+  this.router.navigate(['/leads/all'], {
+    queryParams: {
+      filter: status
     }
-  }
-
-  openSalesUser(userId: number): void {
-    this.router.navigate(['/leads'], {
-      queryParams: { assignedTo: userId }
-    });
-  }
-
+  });
+}
+ openSalesUser(userId: number): void {
+  this.router.navigate(['/leads/assigned'], {
+    queryParams: {
+      assignedToId: userId
+    }
+  });
+}
 
   loadSalesUsers(): void {
   this.usersLoading = true;

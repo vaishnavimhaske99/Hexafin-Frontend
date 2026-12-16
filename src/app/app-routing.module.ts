@@ -211,6 +211,7 @@ const routes: Routes = [
 { path: 'tasks', component: TaskComponent },
   { path: 'activities', component: ActivitiesComponent },
 { path: 'leads/add', component: AddLeadComponent },
+
   { path: 'user-profile', component: UserProfileComponent },
 
   { path: 'my-leads', component: MyLeadsComponent },

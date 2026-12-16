@@ -40,7 +40,12 @@ type LeadTab = 'ALL' | 'UNASSIGNED' | 'ASSIGNED';
 type DashboardFilter =
   | 'ALL'
   | 'NEW'
+  | 'CONTACTED'
+  | 'QUALIFIED'
+  | 'FOLLOW_UP'
+  | 'PROPOSAL'
   | 'WON'
+  | 'LOST'
   | 'ASSIGNED'
   | 'UNASSIGNED';
 type DateGroupMode = 'DAY' | 'MONTH' | 'YEAR';
@@ -125,7 +130,7 @@ showUploadHistory = false;
   selectedLeadIds = new Set<number>();
   bulkAssignUserId: number | null = null;
   isBulkAssigning = false;
-
+assignedToId: number | null = null;
   successMessage = '';
   assignmentError = '';
 
@@ -197,72 +202,90 @@ followUpForm: FollowUp = {
   ) {}
 
   // INITIALIZATION
-  ngOnInit(): void {
-    this.loadDateGroups();
-    this.route.paramMap.subscribe(params => {
+ 
+ngOnInit(): void {
+  this.loadDateGroups();
 
-      const currentPath = this.route.snapshot.routeConfig?.path || '';
-      const productFromUrl = params.get('product');
+  this.route.paramMap.subscribe(params => {
+    const currentPath = this.route.snapshot.routeConfig?.path || '';
+    const productFromUrl = params.get('product');
 
-      const validProduct = this.loanProducts.find(
-        item => item.value === productFromUrl
-      );
+    const validProduct = this.loanProducts.find(
+      item => item.value === productFromUrl
+    );
 
-      this.selectedProduct = validProduct
-        ? validProduct.value
-        : 'ALL';
+    this.selectedProduct = validProduct
+      ? validProduct.value
+      : 'ALL';
 
-      if (currentPath === 'leads/all' || currentPath === 'all') {
-        this.leadView = 'ALL';
-      } else if (
-        currentPath === 'leads/assigned' ||
-        currentPath === 'assigned'
-      ) {
-        this.leadView = 'ASSIGNED';
-      } else if (
-        currentPath === 'leads/unassigned' ||
-        currentPath === 'unassigned'
-      ) {
-        this.leadView = 'UNASSIGNED';
-      } else if (
-        currentPath === 'leads/products' ||
-        currentPath === 'products'
-      ) {
-        this.leadView = 'PRODUCTS';
-      } else if (
-        currentPath === 'leads/product/:product' ||
-        currentPath === 'product/:product'
-      ) {
-        this.leadView = 'PRODUCT';
-      } else {
-        this.leadView = 'HOME';
-      }
+    if (currentPath === 'leads/all' || currentPath === 'all') {
+      this.leadView = 'ALL';
+    } else if (
+      currentPath === 'leads/assigned' ||
+      currentPath === 'assigned'
+    ) {
+      this.leadView = 'ASSIGNED';
+    } else if (
+      currentPath === 'leads/unassigned' ||
+      currentPath === 'unassigned'
+    ) {
+      this.leadView = 'UNASSIGNED';
+    } else if (
+      currentPath === 'leads/products' ||
+      currentPath === 'products'
+    ) {
+      this.leadView = 'PRODUCTS';
+    } else if (
+      currentPath === 'leads/product/:product' ||
+      currentPath === 'product/:product'
+    ) {
+      this.leadView = 'PRODUCT';
+    } else {
+      this.leadView = 'HOME';
+    }
 
-      this.activeTab = 'ALL';
-      this.currentPage = 0;
-      this.clearSelection();
+    this.activeTab = 'ALL';
+    this.currentPage = 0;
+    this.clearSelection();
 
-      this.loadLeads();
-      this.loadAllUsers();
-    });
+    this.loadAllUsers();
+  });
 
-    this.route.queryParams.subscribe(params => {
+  this.route.queryParams.subscribe(params => {
+    const filter = params['filter'];
+    const assignedTo = params['assignedToId'];
 
-      const filter = params['filter'];
+    const allowedFilters: DashboardFilter[] = [
+      'ALL',
+      'NEW',
+      'WON',
+      'ASSIGNED',
+      'UNASSIGNED'
+    ];
 
-      const allowedFilters: DashboardFilter[] = [
-        'ALL',
-        'NEW',
-        'WON',
-        'ASSIGNED',
-        'UNASSIGNED'
-      ];
+    this.dashboardFilter = allowedFilters.includes(filter)
+      ? filter
+      : 'ALL';
 
-      this.dashboardFilter = allowedFilters.includes(filter)
-        ? filter
-        : 'ALL';
-    });
-  }
+    this.assignedToId = assignedTo
+      ? Number(assignedTo)
+      : null;
+
+    if (this.assignedToId !== null) {
+      this.assignmentStatus = 'ASSIGNED';
+    } else if (this.leadView === 'ASSIGNED') {
+      this.assignmentStatus = 'ASSIGNED';
+    } else if (this.leadView === 'UNASSIGNED') {
+      this.assignmentStatus = 'UNASSIGNED';
+    } else {
+      this.assignmentStatus = 'ALL';
+    }
+
+    this.currentPage = 0;
+    this.clearSelection();
+    this.loadLeads();
+  });
+}
 
   // AUTH HEADERS
   getHeaders(): HttpHeaders {
@@ -304,18 +327,18 @@ loadDateGroups(): void {
   this.selectedDateLeads = [];
 
   const filter: LeadFilter = {
-    enquiryIdFrom: this.enquiryIdFrom,
-    enquiryIdTo: this.enquiryIdTo,
-    assignmentStatus: this.assignmentStatus,
-    search: this.searchText,
-    status: this.selectedStatus === 'ALL'
-      ? null
-      : this.selectedStatus,
-    product: this.selectedProduct === 'ALL'
-      ? null
-      : this.selectedProduct
-  };
-
+  enquiryIdFrom: this.enquiryIdFrom,
+  enquiryIdTo: this.enquiryIdTo,
+  assignmentStatus: this.assignmentStatus,
+  assignedToId: this.assignedToId,
+  search: this.searchText,
+  status: this.selectedStatus === 'ALL'
+    ? null
+    : this.selectedStatus,
+  product: this.selectedProduct === 'ALL'
+    ? null
+    : this.selectedProduct
+};
   this.leadService.getLeadDateSummary(
     filter,
     this.dateGroupMode
@@ -1223,7 +1246,14 @@ confirmDelete(): void {
       if (this.leads.length === 0 && this.currentPage > 0) {
         this.currentPage--;
       }
-
+// SET ASSIGNMENT FILTER BASED ON ROUTE
+if (this.leadView === 'ASSIGNED') {
+  this.assignmentStatus = 'ASSIGNED';
+} else if (this.leadView === 'UNASSIGNED') {
+  this.assignmentStatus = 'UNASSIGNED';
+} else {
+  this.assignmentStatus = 'ALL';
+}
       this.loadLeads();
     },
 
