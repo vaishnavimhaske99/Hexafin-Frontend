@@ -3,12 +3,11 @@ import { Component, OnInit } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { forkJoin, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { forkJoin, Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 import {
   Lead,
-  LeadService,
   LoanProductType
 } from '../../services/lead.service';
 
@@ -45,6 +44,10 @@ interface PageResponse<T> {
 })
 export class UserDashboardComponent implements OnInit {
 
+  // ==========================================
+  // DASHBOARD VARIABLES
+  // ==========================================
+
   loading = true;
   errorMessage = '';
 
@@ -58,9 +61,17 @@ export class UserDashboardComponent implements OnInit {
   stats: DashboardStat[] = [];
   productSummaries: ProductSummary[] = [];
 
-  private readonly apiUrl = 'https://api.hexafin.cloud/api';
+  currentPage = 1;
 
-  private readonly pageSize = 100;
+  readonly dashboardPageSize = 100;
+  private readonly apiPageSize = 100;
+
+  private readonly apiUrl =
+    'https://api.hexafin.cloud/api';
+
+  // ==========================================
+  // USER / ROLE INFORMATION
+  // ==========================================
 
   get isAdminViewingSalesUser(): boolean {
     return this.salesUserId !== null;
@@ -82,14 +93,18 @@ export class UserDashboardComponent implements OnInit {
     LOAN_AGAINST_SECURITIES: 'Loan Against Securities'
   };
 
+  // ==========================================
+  // CONSTRUCTOR
+  // ==========================================
+
   constructor(
-    private leadService: LeadService,
     private authService: AuthService,
     private router: Router,
     private route: ActivatedRoute,
     private http: HttpClient
   ) {
-    this.currentSalesUserName = this.authService.getUserName();
+    this.currentSalesUserName =
+      this.authService.getUserName() || 'User';
   }
 
   // ==========================================
@@ -98,16 +113,20 @@ export class UserDashboardComponent implements OnInit {
 
   ngOnInit(): void {
 
-    this.currentSalesUserName = this.authService.getUserName();
+    this.currentSalesUserName =
+      this.authService.getUserName() || 'User';
 
-    const userIdParam = this.route.snapshot.paramMap.get('userId');
+    const userIdParam =
+      this.route.snapshot.paramMap.get('userId');
 
     if (userIdParam !== null) {
 
       const parsedUserId = Number(userIdParam);
 
-      if (!Number.isSafeInteger(parsedUserId) || parsedUserId <= 0) {
-
+      if (
+        !Number.isSafeInteger(parsedUserId) ||
+        parsedUserId <= 0
+      ) {
         this.loading = false;
         this.errorMessage = 'Invalid Sales User ID.';
         return;
@@ -146,21 +165,28 @@ export class UserDashboardComponent implements OnInit {
     this.loading = true;
     this.errorMessage = '';
 
-    const loggedInUserId = this.authService.getUserId();
+    const loggedInUserId =
+      this.authService.getUserId();
 
-    if (this.salesUserId === null && !loggedInUserId) {
-
+    if (
+      this.salesUserId === null &&
+      !loggedInUserId
+    ) {
       this.loading = false;
-      this.errorMessage = 'Login User ID not found. Please log in again.';
+      this.errorMessage =
+        'Login User ID not found. Please log in again.';
       return;
     }
 
-    const targetUserId = this.salesUserId !== null
-      ? this.salesUserId
-      : Number(loggedInUserId);
+    const targetUserId =
+      this.salesUserId !== null
+        ? this.salesUserId
+        : Number(loggedInUserId);
 
-    if (!Number.isSafeInteger(targetUserId) || targetUserId <= 0) {
-
+    if (
+      !Number.isSafeInteger(targetUserId) ||
+      targetUserId <= 0
+    ) {
       this.loading = false;
       this.errorMessage = 'Invalid User ID.';
       return;
@@ -170,55 +196,77 @@ export class UserDashboardComponent implements OnInit {
   }
 
   // ==========================================
-  // LOAD ALL PAGINATED ASSIGNED LEADS
+  // GET ASSIGNED LEADS API
+  // ==========================================
+
+  private getAssignedLeadsPage(
+    userId: number,
+    page: number
+  ): Observable<PageResponse<Lead>> {
+
+    return this.http.get<PageResponse<Lead>>(
+      `${this.apiUrl}/leads/assigned-to/${userId}?page=${page}&size=${this.apiPageSize}`,
+      {
+        headers: this.getHeaders()
+      }
+    );
+  }
+
+  // ==========================================
+  // LOAD ALL PAGINATED LEADS
   // ==========================================
 
   private loadAllAssignedLeads(userId: number): void {
 
-    this.http.get<PageResponse<Lead>>(
-      `${this.apiUrl}/leads/assigned-to/${userId}?page=0&size=${this.pageSize}`,
-      { headers: this.getHeaders() }
-    ).subscribe({
+    this.getAssignedLeadsPage(userId, 0).subscribe({
 
       next: (firstPage) => {
 
-        const firstPageLeads = firstPage?.content ?? [];
+        const firstPageLeads =
+          firstPage?.content ?? [];
 
-        const totalPages = firstPage?.totalPages ?? 0;
+        const totalPages =
+          firstPage?.totalPages ?? 0;
 
         // No additional pages
         if (totalPages <= 1) {
 
           this.setDashboardData(firstPageLeads);
-          this.currentPage = 1;
           return;
         }
 
         // Load remaining pages
-        const requests = [];
+        const requests: Observable<Lead[]>[] = [];
 
-        for (let page = 1; page < totalPages; page++) {
+        for (
+          let page = 1;
+          page < totalPages;
+          page++
+        ) {
 
           requests.push(
-            this.http.get<PageResponse<Lead>>(
-              `${this.apiUrl}/leads/assigned-to/${userId}?page=${page}&size=${this.pageSize}`,
-              { headers: this.getHeaders() }
-            ).pipe(
+
+            this.getAssignedLeadsPage(userId, page).pipe(
+
               map(response => response?.content ?? [])
+
             )
+
           );
+
         }
 
         forkJoin(requests).subscribe({
 
           next: (remainingPages) => {
 
-            const allLeads = [
+            const allLeads: Lead[] = [
               ...firstPageLeads,
               ...remainingPages.flat()
             ];
 
             this.setDashboardData(allLeads);
+
           },
 
           error: (error) => {
@@ -226,6 +274,7 @@ export class UserDashboardComponent implements OnInit {
           }
 
         });
+
       },
 
       error: (error) => {
@@ -233,6 +282,7 @@ export class UserDashboardComponent implements OnInit {
       }
 
     });
+
   }
 
   // ==========================================
@@ -243,15 +293,21 @@ export class UserDashboardComponent implements OnInit {
 
     this.leads = leads ?? [];
 
+    // Reset pagination after refreshing data
+    this.currentPage = 1;
+
+    // Calculate all dynamic dashboard values
     this.calculateStats();
+
     this.calculateProductSummary();
 
     this.loading = false;
     this.errorMessage = '';
+
   }
 
   // ==========================================
-  // HANDLE API ERROR
+  // HANDLE API ERRORS
   // ==========================================
 
   private handleDashboardError(error: any): void {
@@ -261,55 +317,83 @@ export class UserDashboardComponent implements OnInit {
     this.leads = [];
     this.stats = [];
     this.productSummaries = [];
+    this.currentPage = 1;
 
     if (error.status === 401) {
 
-      this.errorMessage = 'Your session has expired. Please log in again.';
+      this.errorMessage =
+        'Your session has expired. Please log in again.';
 
     } else if (error.status === 403) {
 
-      this.errorMessage = 'You do not have permission to view these leads.';
+      this.errorMessage =
+        'You do not have permission to view these leads.';
 
     } else if (error.status === 404) {
 
-      this.errorMessage = 'Requested resource was not found.';
+      this.errorMessage =
+        'Requested resource was not found.';
 
     } else if (error.status === 0) {
 
-      this.errorMessage = 'Cannot connect to the server. Please check your backend.';
+      this.errorMessage =
+        'Cannot connect to the server. Please check your backend.';
 
     } else {
 
       this.errorMessage =
         error.error?.message ||
         'Unable to load dashboard data. Please try again.';
+
     }
 
-    console.error('Dashboard API Error:', error);
+    console.error(
+      'Dashboard API Error:',
+      error
+    );
+
   }
 
   // ==========================================
-  // CALCULATE DASHBOARD STATS
+  // NORMALIZE STATUS
+  // ==========================================
+
+  private normalizedStatus(
+    status: string | null | undefined
+  ): string {
+
+    return (status ?? '')
+      .trim()
+      .toUpperCase();
+
+  }
+
+  // ==========================================
+  // CALCULATE DASHBOARD STATISTICS
   // ==========================================
 
   private calculateStats(): void {
 
     const newCount = this.leads.filter(
-      lead => this.normalizedStatus(lead.status) === 'NEW'
+      lead =>
+        this.normalizedStatus(lead.status) === 'NEW'
     ).length;
 
     const activeCount = this.leads.filter(
-      lead => this.activeStatuses.includes(
-        this.normalizedStatus(lead.status)
-      )
+      lead =>
+        this.activeStatuses.includes(
+          this.normalizedStatus(lead.status)
+        )
     ).length;
 
     const wonCount = this.leads.filter(
-      lead => this.normalizedStatus(lead.status) === 'WON'
+      lead =>
+        this.normalizedStatus(lead.status) === 'WON'
     ).length;
 
     const lostCount = this.leads.filter(
-      lead => this.normalizedStatus(lead.status) === 'LOST'
+      lead =>
+        this.normalizedStatus(lead.status) === 'LOST'
     ).length;
 
     this.stats = [
@@ -360,6 +444,7 @@ export class UserDashboardComponent implements OnInit {
       }
 
     ];
+
   }
 
   // ==========================================
@@ -372,7 +457,8 @@ export class UserDashboardComponent implements OnInit {
 
     this.leads.forEach(lead => {
 
-      const product = lead.product || 'NOT_SPECIFIED';
+      const product =
+        lead.product || 'NOT_SPECIFIED';
 
       counts.set(
         product,
@@ -381,105 +467,45 @@ export class UserDashboardComponent implements OnInit {
 
     });
 
-    this.productSummaries = Array.from(counts.entries())
+    this.productSummaries =
 
-      .map(([product, count]) => ({
+      Array.from(counts.entries())
 
-        name: product === 'NOT_SPECIFIED'
-          ? 'Not specified'
-          : this.productLabels[product as LoanProductType] ?? product,
+        .map(([product, count]) => ({
 
-        count,
+          name:
+            product === 'NOT_SPECIFIED'
+              ? 'Not specified'
+              : this.productLabels[
+                  product as LoanProductType
+                ] ?? product,
 
-        percentage: this.leads.length
-          ? Math.round((count / this.leads.length) * 100)
-          : 0
+          count,
 
-      }))
+          percentage: this.leads.length
+            ? Math.round(
+                (count / this.leads.length) * 100
+              )
+            : 0
 
-      .sort((a, b) => b.count - a.count);
+        }))
+
+        .sort((a, b) => b.count - a.count);
+
   }
 
   // ==========================================
   // FILTER LEADS
   // ==========================================
 
-  currentPage = 1;
-readonly dashboardPageSize = 100;
+  selectFilter(filter: LeadFilter): void {
 
-selectFilter(filter: LeadFilter): void {
-  this.selectedFilter = filter;
-  this.currentPage = 1;
-}
+    this.selectedFilter = filter;
 
-get totalPages(): number {
-  return Math.max(
-    1,
-    Math.ceil(this.filteredLeads.length / this.dashboardPageSize)
-  );
-}
-
-get paginatedLeads(): Lead[] {
-  const startIndex = (this.currentPage - 1) * this.dashboardPageSize;
-
-  return this.filteredLeads.slice(
-    startIndex,
-    startIndex + this.dashboardPageSize
-  );
-}
-
-get startRecord(): number {
-  return this.filteredLeads.length === 0
-    ? 0
-    : (this.currentPage - 1) * this.dashboardPageSize + 1;
-}
-
-get endRecord(): number {
-  return Math.min(
-    this.currentPage * this.dashboardPageSize,
-    this.filteredLeads.length
-  );
-}
-
-previousPage(): void {
-  if (this.currentPage > 1) {
-    this.currentPage--;
-  }
-}
-
-nextPage(): void {
-  if (this.currentPage < this.totalPages) {
-    this.currentPage++;
-  }
-}
- onStatClick(filter: LeadFilter): void {
-
-  if (this.salesUserId !== null) {
-
-    this.router.navigate(
-      ['/sales-user-leads', this.salesUserId],
-      {
-        queryParams: {
-          status: filter === 'ALL' ? null : filter
-        }
-      }
-    );
-
-  } else {
-
-    this.router.navigate(
-      ['/my-leads'],
-      {
-        queryParams: {
-          status: filter === 'ALL' ? null : filter
-        }
-      }
-    );
+    this.currentPage = 1;
 
   }
-} 
 
-  
   get filteredLeads(): Lead[] {
 
     if (this.selectedFilter === 'ALL') {
@@ -488,19 +514,86 @@ nextPage(): void {
 
     return this.sortedLeads.filter(lead => {
 
-      const status = this.normalizedStatus(lead.status);
+      const status =
+        this.normalizedStatus(lead.status);
 
       if (this.selectedFilter === 'ACTIVE') {
 
         return this.activeStatuses.includes(status);
+
       }
 
       return status === this.selectedFilter;
+
     });
+
   }
 
   // ==========================================
-  // SORT LEADS
+  // PAGINATION
+  // ==========================================
+
+  get totalPages(): number {
+
+    return Math.max(
+      1,
+      Math.ceil(
+        this.filteredLeads.length /
+        this.dashboardPageSize
+      )
+    );
+
+  }
+
+  get paginatedLeads(): Lead[] {
+
+    const startIndex =
+      (this.currentPage - 1) *
+      this.dashboardPageSize;
+
+    return this.filteredLeads.slice(
+      startIndex,
+      startIndex + this.dashboardPageSize
+    );
+
+  }
+
+  get startRecord(): number {
+
+    return this.filteredLeads.length === 0
+      ? 0
+      : (this.currentPage - 1) *
+        this.dashboardPageSize + 1;
+
+  }
+
+  get endRecord(): number {
+
+    return Math.min(
+      this.currentPage * this.dashboardPageSize,
+      this.filteredLeads.length
+    );
+
+  }
+
+  previousPage(): void {
+
+    if (this.currentPage > 1) {
+      this.currentPage--;
+    }
+
+  }
+
+  nextPage(): void {
+
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+    }
+
+  }
+
+  // ==========================================
+  // SORT LEADS BY CREATED DATE
   // ==========================================
 
   get sortedLeads(): Lead[] {
@@ -516,7 +609,9 @@ nextPage(): void {
         : 0;
 
       return dateB - dateA;
+
     });
+
   }
 
   // ==========================================
@@ -526,6 +621,7 @@ nextPage(): void {
   get recentLeads(): Lead[] {
 
     return this.sortedLeads.slice(0, 5);
+
   }
 
   // ==========================================
@@ -535,8 +631,10 @@ nextPage(): void {
   get wonCount(): number {
 
     return this.leads.filter(
-      lead => this.normalizedStatus(lead.status) === 'WON'
+      lead =>
+        this.normalizedStatus(lead.status) === 'WON'
     ).length;
+
   }
 
   // ==========================================
@@ -545,9 +643,14 @@ nextPage(): void {
 
   get conversionRate(): number {
 
-    return this.leads.length
-      ? Math.round((this.wonCount / this.leads.length) * 100)
-      : 0;
+    if (this.leads.length === 0) {
+      return 0;
+    }
+
+    return Math.round(
+      (this.wonCount / this.leads.length) * 100
+    );
+
   }
 
   // ==========================================
@@ -573,16 +676,53 @@ nextPage(): void {
     };
 
     return titles[this.selectedFilter];
+
   }
 
   // ==========================================
-  // LEAD NAME
+  // STAT CARD CLICK
+  // ==========================================
+
+  onStatClick(filter: LeadFilter): void {
+
+    if (this.salesUserId !== null) {
+
+      this.router.navigate(
+        ['/sales-user-leads', this.salesUserId],
+        {
+          queryParams: {
+            status:
+              filter === 'ALL' ? null : filter
+          }
+        }
+      );
+
+    } else {
+
+      this.router.navigate(
+        ['/my-leads'],
+        {
+          queryParams: {
+            status:
+              filter === 'ALL' ? null : filter
+          }
+        }
+      );
+
+    }
+
+  }
+
+  // ==========================================
+  // LEAD FULL NAME
   // ==========================================
 
   getFullName(lead: Lead): string {
 
-    return `${lead.firstName ?? ''} ${lead.lastName ?? ''}`.trim()
-      || 'Unnamed Lead';
+    return (
+      `${lead.firstName ?? ''} ${lead.lastName ?? ''}`
+    ).trim() || 'Unnamed Lead';
+
   }
 
   // ==========================================
@@ -591,15 +731,18 @@ nextPage(): void {
 
   getInitials(lead: Lead): string {
 
-    const first = (lead.firstName ?? '').trim().charAt(0);
+    const first =
+      (lead.firstName ?? '').trim().charAt(0);
 
-    const last = (lead.lastName ?? '').trim().charAt(0);
+    const last =
+      (lead.lastName ?? '').trim().charAt(0);
 
     return (first + last).toUpperCase() || 'L';
+
   }
 
   // ==========================================
-  // STATUS CLASS
+  // STATUS CSS CLASS
   // ==========================================
 
   getStatusClass(status: string): string {
@@ -607,6 +750,7 @@ nextPage(): void {
     return this.normalizedStatus(status)
       .toLowerCase()
       .replace(/_/g, '-');
+
   }
 
   // ==========================================
@@ -617,13 +761,32 @@ nextPage(): void {
 
     return this.normalizedStatus(status)
       .replace(/_/g, ' ') || 'Unknown';
+
+  }
+
+  // ==========================================
+  // PRODUCT LABEL
+  // ==========================================
+
+  getProductLabel(
+    product: LoanProductType | null | undefined
+  ): string {
+
+    if (!product) {
+      return 'Not specified';
+    }
+
+    return this.productLabels[product] || product;
+
   }
 
   // ==========================================
   // FORMAT DATE
   // ==========================================
 
-  formatDate(date: string | null | undefined): string {
+  formatDate(
+    date: string | null | undefined
+  ): string {
 
     if (!date) {
       return '—';
@@ -635,15 +798,16 @@ nextPage(): void {
       return '—';
     }
 
-    return parsedDate.toLocaleDateString('en-IN', {
+    return parsedDate.toLocaleDateString(
+      'en-IN',
+      {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      }
+    );
 
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
-
-    });
   }
-  
 
   // ==========================================
   // ROLE CHECK
@@ -652,10 +816,12 @@ nextPage(): void {
   isTeamLeadOrAdmin(): boolean {
 
     const role = (
+
       localStorage.getItem('crm_role') ||
       localStorage.getItem('userRole') ||
       localStorage.getItem('role') ||
       ''
+
     ).toUpperCase();
 
     return [
@@ -663,6 +829,7 @@ nextPage(): void {
       'ADMIN',
       'MANAGER'
     ].includes(role);
+
   }
 
   // ==========================================
@@ -680,6 +847,7 @@ nextPage(): void {
       ]);
 
     }
+
   }
 
   // ==========================================
@@ -700,6 +868,7 @@ nextPage(): void {
       this.router.navigate(['/my-leads']);
 
     }
+
   }
 
   // ==========================================
@@ -744,6 +913,7 @@ nextPage(): void {
       );
 
     }
+
   }
 
   // ==========================================
@@ -753,43 +923,34 @@ nextPage(): void {
   backToSalesUsers(): void {
 
     const role = (
+
       localStorage.getItem('crm_role') ||
       localStorage.getItem('userRole') ||
       localStorage.getItem('role') ||
       ''
+
     ).toUpperCase();
 
     if (role === 'TEAM_LEAD') {
 
-      this.router.navigate(['/team-lead-dashboard']);
+      this.router.navigate([
+        '/team-lead-dashboard'
+      ]);
 
     } else if (role === 'MANAGER') {
 
-      this.router.navigate(['/manager-dashboard']);
+      this.router.navigate([
+        '/manager-dashboard'
+      ]);
 
     } else {
 
-      this.router.navigate(['/sales-users']);
+      this.router.navigate([
+        '/sales-users'
+      ]);
 
     }
-  }
-  getProductLabel(product: LoanProductType | null | undefined): string {
-  if (!product) {
-    return 'Not specified';
-  }
 
-  return this.productLabels[product] || product;
-}
-
-  // ==========================================
-  // NORMALIZE STATUS
-  // ==========================================
-
-  private normalizedStatus(
-    status: string | null | undefined
-  ): string {
-
-    return (status ?? '').trim().toUpperCase();
   }
 
 }

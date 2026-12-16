@@ -1,35 +1,26 @@
 
 <div class="dashboard-container">
 
-  <!-- ================= PAGE HEADER ================= -->
-  <div class="dashboard-header">
-
+  <!-- HEADER -->
+  <header class="dashboard-header">
     <div class="header-content">
       <div class="header-breadcrumb">
-        <span>CRM Workspace</span>
+        <span>HEXAFIN CRM</span>
         <i class="bi bi-chevron-right"></i>
-        <span>Dashboard</span>
+        <span>Sales Workspace</span>
       </div>
 
-   
-    <h1>
-  {{ currentSalesUserName || 'User' }}'s Dashboard
-</h1>
-      <p>
-        Welcome back, {{ currentSalesUserName || 'User' }}.
-        Here's your enquiry performance overview.
-      </p>
+      <h1>Welcome back, {{ currentSalesUserName || 'User' }}!</h1>
+      <p>Your sales performance, enquiries and daily progress at a glance.</p>
     </div>
 
     <div class="header-actions">
-
       <button
         type="button"
         class="btn btn-outline-secondary"
         *ngIf="isAdminViewingSalesUser"
         (click)="backToSalesUsers()">
-        <i class="bi bi-arrow-left"></i>
-        Back
+        <i class="bi bi-arrow-left"></i> Back
       </button>
 
       <button
@@ -37,8 +28,7 @@
         class="btn btn-outline-primary"
         *ngIf="isAdminViewingSalesUser"
         (click)="viewFullProfile()">
-        <i class="bi bi-person-lines-fill"></i>
-        View Full Profile
+        <i class="bi bi-person-lines-fill"></i> Full Profile
       </button>
 
       <button
@@ -49,85 +39,79 @@
         <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i>
         Refresh
       </button>
-
     </div>
-  </div>
+  </header>
 
-  <!-- ================= LOADING ================= -->
+  <!-- LOADING -->
   <div class="dashboard-state loading-state" *ngIf="loading">
-    <div class="spinner-border text-primary" role="status">
-      <span class="visually-hidden">Loading...</span>
-    </div>
-    <h5>Loading Dashboard</h5>
-    <p>Fetching your assigned enquiries...</p>
+    <div class="spinner-border text-primary"></div>
+    <h5>Preparing Your Dashboard</h5>
+    <p>Fetching your latest sales performance...</p>
   </div>
 
-  <!-- ================= ERROR ================= -->
+  <!-- ERROR -->
   <div class="alert alert-danger dashboard-alert"
        *ngIf="!loading && errorMessage">
-
-    <div class="d-flex align-items-center gap-2">
-      <i class="bi bi-exclamation-triangle-fill"></i>
-      <div>
-        <strong>Unable to load dashboard</strong>
-        <p class="mb-0">{{ errorMessage }}</p>
-      </div>
-    </div>
-
-    <button
-      type="button"
-      class="btn btn-sm btn-outline-danger mt-3"
-      (click)="loadDashboard()">
-      <i class="bi bi-arrow-repeat"></i>
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <strong> Unable to load dashboard</strong>
+    <p>{{ errorMessage }}</p>
+    <button class="btn btn-outline-danger btn-sm"
+            (click)="loadDashboard()">
       Try Again
     </button>
-
   </div>
 
-  <!-- ================= DASHBOARD CONTENT ================= -->
   <ng-container *ngIf="!loading && !errorMessage">
 
-    <!-- WELCOME BANNER -->
-    <div class="welcome-banner">
+    <!-- WELCOME / MOTIVATION -->
+    <section class="sales-hero">
+      <div class="hero-content">
+        <span class="hero-eyebrow">
+          <i class="bi bi-stars"></i> YOUR SALES WORKSPACE
+        </span>
 
-      <div class="welcome-info">
-        <div class="welcome-icon">
-          <i class="bi bi-graph-up-arrow"></i>
-        </div>
+        <h2>Every Enquiry Is An Opportunity.</h2>
 
-        <div>
-          <span class="welcome-label">PERFORMANCE OVERVIEW</span>
+        <p>
+          Stay focused, build relationships and turn opportunities
+          into successful deals.
+        </p>
 
-          <h2>
-            {{ isAdminViewingSalesUser ? 'Assigned Enquiry Overview' : 'Your Enquiry Overview' }}
-          </h2>
-
-          <p>
-            Track your enquiries, monitor progress and improve conversions.
-          </p>
+        <div class="hero-actions">
+          <button class="btn hero-btn"
+                  type="button"
+                  (click)="openMyLeads()">
+            <i class="bi bi-people-fill"></i>
+            Manage My Enquiries
+          </button>
         </div>
       </div>
 
-      <div class="welcome-total">
-        <span>Total Enquiries</span>
+      <div class="hero-stat">
+        <div class="hero-stat-icon">
+          <i class="bi bi-briefcase-fill"></i>
+        </div>
+        <span>My Assigned Enquiries</span>
         <strong>{{ leads.length }}</strong>
-        <small>Currently assigned</small>
+        <small>Enquiries in your workspace</small>
       </div>
 
-    </div>
+      <div class="hero-decoration">
+        <i class="bi bi-graph-up-arrow"></i>
+      </div>
+    </section>
 
-    <!-- ================= STATS ================= -->
+    <!-- KPI SUMMARY -->
     <section class="stats-section">
-
       <div class="section-heading">
         <div>
-          <h3>Performance Summary</h3>
-          <p>Your enquiry statistics at a glance</p>
+          <span class="section-kicker">PERFORMANCE SNAPSHOT</span>
+          <h3>Your Sales at a Glance</h3>
+          <p>Click any card to explore its enquiries.</p>
         </div>
       </div>
 
       <div class="stats-grid">
-
         <div
           class="stat-card"
           *ngFor="let stat of stats"
@@ -139,106 +123,136 @@
 
           <div class="stat-top">
             <div class="stat-icon">
-              <i
-                [ngClass]="{
-                  'bi bi-people-fill': stat.icon === 'users',
-                  'bi bi-person-plus-fill': stat.icon === 'user-plus',
-                  'bi bi-graph-up-arrow': stat.icon === 'trending-up',
-                  'bi bi-trophy-fill': stat.icon === 'trophy',
-                  'bi bi-x-circle-fill': stat.icon === 'circle-x'
-                }">
-              </i>
+              <i [ngClass]="{
+                'bi bi-people-fill': stat.icon === 'users',
+                'bi bi-person-plus-fill': stat.icon === 'user-plus',
+                'bi bi-graph-up-arrow': stat.icon === 'trending-up',
+                'bi bi-trophy-fill': stat.icon === 'trophy',
+                'bi bi-x-circle-fill': stat.icon === 'circle-x'
+              }"></i>
             </div>
-
-            <span class="stat-arrow">
-              <i class="bi bi-arrow-up-right"></i>
-            </span>
+            <i class="bi bi-three-dots stat-menu-icon"></i>
           </div>
 
           <div class="stat-value">{{ stat.value }}</div>
-
           <h4>{{ stat.title }}</h4>
-
           <p>{{ stat.description }}</p>
 
+          <div class="stat-bottom">
+            <span>View details</span>
+            <i class="bi bi-arrow-up-right"></i>
+          </div>
         </div>
-
       </div>
     </section>
 
-    <!-- ================= MAIN GRID ================= -->
+    <!-- PIPELINE + SIDEBAR -->
     <div class="dashboard-main-grid">
 
-      <!-- ================= LEAD PIPELINE ================= -->
+      <!-- ENQUIRY PIPELINE -->
       <section class="dashboard-panel leads-panel">
-
         <div class="panel-header">
-
           <div>
+            <span class="section-kicker">LEAD MANAGEMENT</span>
             <h3>Enquiry Pipeline</h3>
-            <p>Manage and track your assigned enquiries</p>
+            <p>Monitor every stage of your sales journey.</p>
           </div>
 
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-primary"
-            (click)="openMyLeads()">
-            View All
-            <i class="bi bi-arrow-right"></i>
+          <button class="btn btn-outline-primary btn-sm"
+                  (click)="openMyLeads()">
+            <i class="bi bi-eye"></i> View All
           </button>
+        </div>
 
+        <div class="pipeline-overview">
+          <div class="pipeline-chart-area">
+            <div
+              class="pipeline-donut"
+              [style.background]="
+                leads.length
+                ? 'conic-gradient(' +
+                  '#2875f4 0% ' +
+                  (stats[1].value / leads.length * 100) + '%, ' +
+                  '#f39a42 ' +
+                  (stats[1].value / leads.length * 100) + '% ' +
+                  ((stats[1].value + stats[2].value) / leads.length * 100) + '%, ' +
+                  '#12aa70 ' +
+                  ((stats[1].value + stats[2].value) / leads.length * 100) + '% ' +
+                  ((stats[1].value + stats[2].value + stats[3].value) / leads.length * 100) + '%, ' +
+                  '#8b5cf6 ' +
+                  ((stats[1].value + stats[2].value + stats[3].value) / leads.length * 100) + '% 100%)'
+                : '#e8edf5'
+              ">
+              <div class="pipeline-donut-inner">
+                <strong>{{ leads.length }}</strong>
+                <small>Total Leads</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="pipeline-legend">
+            <div class="pipeline-legend-item">
+              <span class="pipeline-dot new-dot"></span>
+              <span>New</span>
+              <strong>{{ stats[1]?.value || 0 }}</strong>
+            </div>
+
+            <div class="pipeline-legend-item">
+              <span class="pipeline-dot active-dot"></span>
+              <span>Active</span>
+              <strong>{{ stats[2]?.value || 0 }}</strong>
+            </div>
+
+            <div class="pipeline-legend-item">
+              <span class="pipeline-dot won-dot"></span>
+              <span>Won</span>
+              <strong>{{ stats[3]?.value || 0 }}</strong>
+            </div>
+
+            <div class="pipeline-legend-item">
+              <span class="pipeline-dot lost-dot"></span>
+              <span>Lost</span>
+              <strong>{{ stats[4]?.value || 0 }}</strong>
+            </div>
+          </div>
         </div>
 
         <!-- FILTERS -->
         <div class="filter-tabs">
-
-          <button
-            type="button"
-            [class.active]="selectedFilter === 'ALL'"
-            (click)="selectFilter('ALL')">
-            All
-            <span>{{ leads.length }}</span>
+          <button type="button"
+                  [class.active]="selectedFilter === 'ALL'"
+                  (click)="selectFilter('ALL')">
+            All <span>{{ leads.length }}</span>
           </button>
 
-          <button
-            type="button"
-            [class.active]="selectedFilter === 'NEW'"
-            (click)="selectFilter('NEW')">
-            New
-            <span>{{ stats[1].value || 0 }}</span>
+          <button type="button"
+                  [class.active]="selectedFilter === 'NEW'"
+                  (click)="selectFilter('NEW')">
+            New <span>{{ stats[1]?.value || 0 }}</span>
           </button>
 
-          <button
-            type="button"
-            [class.active]="selectedFilter === 'ACTIVE'"
-            (click)="selectFilter('ACTIVE')">
-            Active
-            <span>{{ stats[2].value || 0 }}</span>
+          <button type="button"
+                  [class.active]="selectedFilter === 'ACTIVE'"
+                  (click)="selectFilter('ACTIVE')">
+            Active <span>{{ stats[2]?.value || 0 }}</span>
           </button>
 
-          <button
-            type="button"
-            [class.active]="selectedFilter === 'WON'"
-            (click)="selectFilter('WON')">
-            Won
-            <span>{{ stats[3].value || 0 }}</span>
+          <button type="button"
+                  [class.active]="selectedFilter === 'WON'"
+                  (click)="selectFilter('WON')">
+            Won <span>{{ stats[3]?.value || 0 }}</span>
           </button>
 
-          <button
-            type="button"
-            [class.active]="selectedFilter === 'LOST'"
-            (click)="selectFilter('LOST')">
-            Lost
-            <span>{{ stats[4].value || 0 }}</span>
+          <button type="button"
+                  [class.active]="selectedFilter === 'LOST'"
+                  (click)="selectFilter('LOST')">
+            Lost <span>{{ stats[4]?.value || 0 }}</span>
           </button>
-
         </div>
 
         <!-- TABLE -->
         <div class="table-responsive">
-
           <table class="table dashboard-table">
-
             <thead>
               <tr>
                 <th>#</th>
@@ -251,40 +265,28 @@
             </thead>
 
             <tbody>
-
-     <tr *ngFor="let lead of paginatedLeads; let i = index">
-
-                <td class="serial-number">
-                  {{ i + 1 }}
-                </td>
+              <tr *ngFor="let lead of paginatedLeads; let i = index">
+                <td class="serial-number">{{ startRecord + i }}</td>
 
                 <td>
                   <div class="lead-info">
-
-                    <div class="lead-avatar">
-                      {{ getInitials(lead) }}
-                    </div>
-
+                    <div class="lead-avatar">{{ getInitials(lead) }}</div>
                     <div class="lead-details">
                       <strong>{{ getFullName(lead) }}</strong>
-                      <small>
-                        Enquiry ID: #{{ lead.id }}
-                      </small>
+                      <small>Enquiry ID: #{{ lead.id }}</small>
                     </div>
-
                   </div>
                 </td>
 
                 <td>
                   <span class="product-label">
-                   {{ getProductLabel(lead.product) }}
+                    {{ getProductLabel(lead.product) }}
                   </span>
                 </td>
 
                 <td>
-                  <span
-                    class="status-badge"
-                    [ngClass]="getStatusClass(lead.status)">
+                  <span class="status-badge"
+                        [ngClass]="getStatusClass(lead.status)">
                     {{ getStatusLabel(lead.status) }}
                   </span>
                 </td>
@@ -294,123 +296,85 @@
                 </td>
 
                 <td class="text-end">
-                  <button
-                    type="button"
-                    class="action-btn"
-                    title="View Enquiry"
-                    (click)="openLead(lead.id)">
+                  <button type="button"
+                          class="action-btn"
+                          title="View Enquiry"
+                          (click)="openLead(lead.id)">
                     <i class="bi bi-eye"></i>
                   </button>
                 </td>
-
               </tr>
 
-              <!-- EMPTY FILTER RESULT -->
               <tr *ngIf="filteredLeads.length === 0">
                 <td colspan="6">
-
                   <div class="empty-state">
                     <div class="empty-icon">
                       <i class="bi bi-inbox"></i>
                     </div>
-
                     <h4>No Enquiries Found</h4>
-
-                    <p>
-                      No enquiries available for
-                      {{ selectedFilterTitle }}.
-                    </p>
-
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-primary"
-                      *ngIf="selectedFilter !== 'ALL'"
-                      (click)="selectFilter('ALL')">
+                    <p>No enquiries available for {{ selectedFilterTitle }}.</p>
+                    <button class="btn btn-sm btn-outline-primary"
+                            *ngIf="selectedFilter !== 'ALL'"
+                            (click)="selectFilter('ALL')">
                       View All Enquiries
                     </button>
-
                   </div>
-
                 </td>
               </tr>
-
             </tbody>
           </table>
         </div>
 
-       <!-- PROFESSIONAL TABLE FOOTER -->
-<div class="table-footer" *ngIf="filteredLeads.length > 0">
+        <!-- PAGINATION -->
+        <div class="table-footer" *ngIf="filteredLeads.length > 0">
+          <div class="table-footer-info">
+            <span class="showing-text">
+              Showing <strong>{{ startRecord }}–{{ endRecord }}</strong>
+              of <strong>{{ filteredLeads.length }}</strong> enquiries
+            </span>
+            <span class="page-size-label">100 records per page</span>
+          </div>
 
-  <div class="table-footer-info">
-    <span class="showing-text">
-      Showing
-      <strong>{{ startRecord }}–{{ endRecord }}</strong>
-      of
-      <strong>{{ filteredLeads.length }}</strong>
-      enquiries
-    </span>
+          <div class="pagination-controls">
+            <button class="pagination-btn"
+                    (click)="previousPage()"
+                    [disabled]="currentPage === 1">
+              <i class="bi bi-chevron-left"></i> Previous
+            </button>
 
-    <span class="page-size-label">
-      100 records per page
-    </span>
-  </div>
+            <div class="page-indicator">
+              Page <strong>{{ currentPage }}</strong>
+              of <strong>{{ totalPages }}</strong>
+            </div>
 
-  <div class="pagination-controls">
-
-    <button
-      type="button"
-      class="pagination-btn"
-      (click)="previousPage()"
-      [disabled]="currentPage === 1"
-      aria-label="Previous page">
-      <i class="bi bi-chevron-left"></i>
-      Previous
-    </button>
-
-    <div class="page-indicator">
-      <span>Page</span>
-      <strong>{{ currentPage }}</strong>
-      <span>of</span>
-      <strong>{{ totalPages }}</strong>
-    </div>
-
-    <button
-      type="button"
-      class="pagination-btn pagination-next"
-      (click)="nextPage()"
-      [disabled]="currentPage >= totalPages"
-      aria-label="Next page">
-      Next
-      <i class="bi bi-chevron-right"></i>
-    </button>
-
-  </div>
-
-</div>
+            <button class="pagination-btn"
+                    (click)="nextPage()"
+                    [disabled]="currentPage >= totalPages">
+              Next <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </div>
       </section>
 
-      <!-- ================= RIGHT SIDEBAR ================= -->
-      <div class="dashboard-side-column">
+      <!-- RIGHT SIDEBAR -->
+      <aside class="dashboard-side-column">
 
-        <!-- PRODUCT OVERVIEW -->
+        <!-- PRODUCT PERFORMANCE -->
         <section class="dashboard-panel product-panel">
-
           <div class="panel-header">
             <div>
-              <h3>Product Overview</h3>
-              <p>Product-wise enquiry distribution</p>
+              <span class="section-kicker">PORTFOLIO</span>
+              <h3>Product Performance</h3>
+              <p>Enquiry distribution by product.</p>
             </div>
+            <i class="bi bi-pie-chart-fill text-primary"></i>
           </div>
 
           <div class="product-list" *ngIf="productSummaries.length > 0">
-
-            <div
-              class="product-item"
-              *ngFor="let product of productSummaries">
-
+            <div class="product-item"
+                 *ngFor="let product of productSummaries">
               <div class="product-info-row">
                 <strong>{{ product.name }}</strong>
-
                 <span>
                   {{ product.count }}
                   <small>({{ product.percentage }}%)</small>
@@ -418,51 +382,43 @@
               </div>
 
               <div class="progress product-progress">
-                <div
-                  class="progress-bar"
-                  role="progressbar"
-                  [style.width.%]="product.percentage"
-                  [attr.aria-valuenow]="product.percentage"
-                  aria-valuemin="0"
-                  aria-valuemax="100">
+                <div class="progress-bar"
+                     [style.width.%]="product.percentage"
+                     role="progressbar"
+                     [attr.aria-valuenow]="product.percentage"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
                 </div>
               </div>
-
             </div>
-
           </div>
 
           <div class="mini-empty-state" *ngIf="productSummaries.length === 0">
             <i class="bi bi-bar-chart"></i>
             <p>No product data available</p>
           </div>
-
         </section>
 
-        <!-- CONVERSION OVERVIEW -->
+        <!-- CONVERSION -->
         <section class="dashboard-panel conversion-panel">
-
           <div class="panel-header">
             <div>
+              <span class="section-kicker">SALES RESULTS</span>
               <h3>Conversion Overview</h3>
-              <p>Overall enquiry conversion</p>
+              <p>Your enquiry-to-deal performance.</p>
             </div>
           </div>
 
           <div class="conversion-content">
-
             <div class="conversion-circle"
                  [style.--conversion-rate]="conversionRate + '%'">
-
               <div class="conversion-inner">
                 <strong>{{ conversionRate }}%</strong>
-                <small>Conversion</small>
+                <small>Conversion Rate</small>
               </div>
-
             </div>
 
             <div class="conversion-details">
-
               <div>
                 <span class="conversion-dot won-dot"></span>
                 <span>Won Enquiries</span>
@@ -474,100 +430,75 @@
                 <span>Total Enquiries</span>
                 <strong>{{ leads.length }}</strong>
               </div>
-
             </div>
-
           </div>
-
         </section>
 
-      </div>
-
+      </aside>
     </div>
 
-    <!-- ================= RECENT ENQUIRIES ================= -->
+    <!-- RECENT ENQUIRIES -->
     <section class="dashboard-panel recent-panel">
-
       <div class="panel-header">
-
         <div>
+          <span class="section-kicker">LATEST ACTIVITY</span>
           <h3>Recent Enquiries</h3>
-          <p>Your latest assigned enquiries</p>
+          <p>Stay updated with your latest opportunities.</p>
         </div>
 
-        <button
-          type="button"
-          class="btn btn-sm btn-outline-primary"
-          (click)="openMyLeads()">
-          View All
-          <i class="bi bi-arrow-right"></i>
+        <button class="btn btn-outline-primary btn-sm"
+                (click)="openMyLeads()">
+          <i class="bi bi-eye"></i> View All
         </button>
-
       </div>
 
       <div class="recent-list" *ngIf="recentLeads.length > 0">
+        <div class="recent-item"
+             *ngFor="let lead of recentLeads"
+             (click)="openLead(lead.id)"
+             role="button"
+             tabindex="0"
+             (keydown.enter)="openLead(lead.id)">
 
-        <div
-          class="recent-item"
-          *ngFor="let lead of recentLeads"
-          (click)="openLead(lead.id)"
-          role="button"
-          tabindex="0"
-          (keydown.enter)="openLead(lead.id)">
-
-          <div class="recent-avatar">
-            {{ getInitials(lead) }}
-          </div>
+          <div class="recent-avatar">{{ getInitials(lead) }}</div>
 
           <div class="recent-info">
             <strong>{{ getFullName(lead) }}</strong>
-
-            <span>
-             {{ getProductLabel(lead.product) }}
-            </span>
+            <span>{{ getProductLabel(lead.product) }}</span>
           </div>
 
           <div class="recent-meta">
-            <span
-              class="status-badge"
-              [ngClass]="getStatusClass(lead.status)">
+            <span class="status-badge"
+                  [ngClass]="getStatusClass(lead.status)">
               {{ getStatusLabel(lead.status) }}
             </span>
-
             <small>{{ formatDate(lead.createdAt) }}</small>
           </div>
 
-          <i class="bi bi-chevron-right recent-arrow"></i>
-
+          <i class="bi bi-eye recent-arrow"></i>
         </div>
-
       </div>
 
       <div class="empty-state recent-empty" *ngIf="recentLeads.length === 0">
-
         <div class="empty-icon">
           <i class="bi bi-clipboard-data"></i>
         </div>
-
         <h4>No Recent Enquiries</h4>
-        <p>Assigned enquiries will appear here automatically.</p>
-
+        <p>Your assigned enquiries will appear here.</p>
       </div>
-
     </section>
 
-    <!-- ================= FOOTER ================= -->
-    <div class="dashboard-footer">
+    <!-- FOOTER -->
+    <footer class="dashboard-footer">
       <span>
         <i class="bi bi-shield-check"></i>
-        HEXAFIN CRM Workspace
+        HEXAFIN CRM · Sales Workspace
       </span>
-
       <span>
-        Dashboard data is loaded dynamically
+        <i class="bi bi-cloud-check"></i>
+        Live dashboard data
       </span>
-    </div>
+    </footer>
 
   </ng-container>
-
 </div>
