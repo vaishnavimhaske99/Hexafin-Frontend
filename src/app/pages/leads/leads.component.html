@@ -1,1330 +1,1138 @@
 
 <div class="leads-page">
 
-  <!-- PAGE HEADER -->
-<header
-  class="leads-page-header"
-  *ngIf="!showBatchEnquiriesPage">
+  <!-- ================= PAGE HEADER ================= -->
+  <header class="crm-header" *ngIf="!showBatchEnquiriesPage">
+    <div class="header-content">
+      <div class="breadcrumb">
+        <span>CRM</span>
+        <i class="bi bi-chevron-right"></i>
+        <span>Sales Management</span>
+      </div>
 
-    <div class="page-title">
-      <span class="page-eyebrow">CRM / SALES MANAGEMENT</span>
-      <h2>Enquiry Management</h2>
-      <p>Manage, organize and assign incoming customer enquiries.</p>
+      <h1>Enquiry Management</h1>
+      <p>Manage customer enquiries, track opportunities and grow your business.</p>
     </div>
 
-    <div class="lead-actions">
-
-      <button class="btn btn-secondary" (click)="loadLeads()">
-        ↻ Refresh
-      </button>
-
-      <button class="btn btn-outline" (click)="openBulkUpload()">
-        ↑ Bulk Enquiry Upload
-      </button>
-
-      <button class="btn btn-primary" (click)="openAddLead()">
-        + Add Enquiry
-      </button>
-
-    </div>
-
-  </header>
-<!-- DATE-WISE ENQUIRY GROUPING -->
-<button
-  type="button"
-  class="btn btn-outline"
-  *ngIf="!showUploadHistory && !showBatchEnquiriesPage"
-  (click)="openUploadHistory()">
-  <i class="bi bi-clock-history"></i>
-  Upload History
-</button>
-<!-- UPLOAD HISTORY -->
-<section
-  class="upload-history-section"
-  *ngIf="showUploadHistory && !showBatchEnquiriesPage">
-
-  <div class="section-heading">
-    <div>
-      <h3>Upload History</h3>
-      <p>View uploaded files and enquiries saved from each batch.</p>
-    </div>
-
-    <button
-      type="button"
-      class="btn btn-outline"
-      (click)="loadImportBatches()">
-      ↻ Refresh History
-    </button>
-  </div>
-
-  <div *ngIf="isBatchHistoryLoading" class="date-group-message">
-    Loading upload history...
-  </div>
-
-  <div *ngIf="batchHistoryError" class="alert alert-danger">
-    {{ batchHistoryError }}
-  </div>
-
-  <div
-    *ngIf="!isBatchHistoryLoading && !batchHistoryError && importBatches.length === 0"
-    class="date-group-message">
-    No upload history found.
-  </div>
-
-  <div
-    class="table-responsive"
-    *ngIf="!isBatchHistoryLoading && importBatches.length > 0">
-
-    <table class="date-group-table">
-      <thead>
-        <tr>
-          <th>File Name</th>
-          <th>Upload Date</th>
-          <th>Uploaded By</th>
-          <th>Total Rows</th>
-          <th>Saved Rows</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        <tr *ngFor="let batch of importBatches">
-          <td>{{ batch.fileName }}</td>
-
-          <td>
-            {{ batch.createdAt | date:'dd MMM yyyy, hh:mm a' }}
-          </td>
-
-          <td>
-            {{ batch.uploadedByName || batch.uploadedByEmail || 'Unknown' }}
-          </td>
-
-          <td>{{ batch.totalRows }}</td>
-          <td>{{ batch.savedCount }}</td>
-
-          <td>
-            <button
+    <div class="header-actions">
+      <button class="btn-crm btn-light"
               type="button"
-              class="date-view-btn"
-              (click)="openImportBatch(batch)">
-              View Enquiries
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-  </div>
-  
-
-  <!-- SELECTED BATCH ENQUIRIES -->
- <!-- BATCH ENQUIRIES FULL PAGE -->
-<section
-  class="batch-enquiries-page"
-  *ngIf="showBatchEnquiriesPage && selectedBatch">
-
-  <!-- PAGE HEADER -->
-  <div class="workspace-toolbar">
-
-    <div>
-      <button
-        type="button"
-        class="btn btn-outline"
-        (click)="closeSelectedBatch()">
-        ← Back to Upload History
+              (click)="loadLeads()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Refresh
       </button>
 
-      <h3>Batch Enquiries</h3>
-
-      <p>
-        File: {{ selectedBatch.fileName }}
-        | Total: {{ selectedBatch.totalRows }}
-        | Saved: {{ selectedBatch.savedCount }}
-      </p>
-    </div>
-
-    <button
-      type="button"
-      class="btn btn-outline"
-      (click)="loadSelectedBatchLeads()">
-      ↻ Refresh
-    </button>
-
-  </div>
-
-  <!-- LOADING -->
-  <div
-    class="loading-container"
-    *ngIf="isBatchLeadsLoading">
-    <p>Loading batch enquiries...</p>
-  </div>
-
-  <!-- ERROR -->
-  <div
-    class="alert alert-danger"
-    *ngIf="batchLeadsError">
-    {{ batchLeadsError }}
-  </div>
-
-  <!-- TABLE -->
-  <section
-    class="table-container"
-    *ngIf="batchLeads && !isBatchLeadsLoading">
-
-    <table class="leads-table">
-
-      <thead>
-        <tr>
-          <th>Enquiry ID</th>
-
-          <th *ngFor="let header of batchLeads.headers">
-            {{ header }}
-          </th>
-
-          <th>Assigned To</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-
-      <tbody>
-
-        <tr *ngFor="let row of batchLeads.rows">
-
-          <td>#{{ row.leadId }}</td>
-
-          <td *ngFor="let header of batchLeads.headers">
-            {{ row.rawData?.[header] || '—' }}
-          </td>
-
-          <td>{{ row.assignedToName || 'Unassigned' }}</td>
-
-          <td class="action-cell">
-            <div class="action-buttons">
-
-              <button
-                type="button"
-                class="action-icon view-action"
-                title="View Enquiry"
-                (click)="openLeadProfile(row.leadId)">
-                <i class="bi bi-eye-fill"></i>
-              </button>
-
-              <button
-                type="button"
-                class="action-icon edit-action"
-                title="Edit Enquiry"
-                (click)="editLead(row.leadId)">
-                <i class="bi bi-pencil-square"></i>
-              </button>
-
-            </div>
-          </td>
-
-        </tr>
-
-        <tr *ngIf="batchLeads.rows.length === 0">
-          <td
-            [attr.colspan]="batchLeads.headers.length + 3"
-            class="empty-state">
-            No enquiries found in this batch.
-          </td>
-        </tr>
-
-      </tbody>
-
-    </table>
-
-    <!-- PAGINATION -->
-    <div
-      class="pagination-container"
-      *ngIf="batchLeads.totalElements > 0">
-
-      <div class="pagination-info">
-        Total {{ batchLeads.totalElements }} enquiries
-      </div>
-
-      <div class="pagination-controls">
-
-        <button
-          class="btn btn-outline btn-sm"
-          [disabled]="batchCurrentPage === 0"
-          (click)="previousBatchPage()">
-          Previous
-        </button>
-
-        <span class="page-indicator">
-          Page {{ batchCurrentPage + 1 }} of {{ batchLeads.totalPages }}
-        </span>
-
-        <button
-          class="btn btn-outline btn-sm"
-          [disabled]="batchCurrentPage >= batchLeads.totalPages - 1"
-          (click)="nextBatchPage()">
-          Next
-        </button>
-
-      </div>
-
-    </div>
-
-  </section>
-
-</section> 
-
-</section>
-
-<!-- BATCH ENQUIRIES FULL PAGE -->
-<section
-  class="batch-enquiries-page"
-  *ngIf="showBatchEnquiriesPage && selectedBatch">
-
-  <div class="workspace-toolbar">
-    <div>
-      <button
-        type="button"
-        class="btn btn-outline"
-        (click)="closeSelectedBatch()">
-        ← Back to Upload History
+      <button class="btn-crm btn-light"
+              type="button"
+              (click)="openUploadHistory()"
+              *ngIf="!showUploadHistory">
+        <i class="bi bi-clock-history"></i>
+        Upload History
       </button>
 
-      <h3>Batch Enquiries</h3>
+      <button class="btn-crm btn-light"
+              type="button"
+              (click)="openBulkUpload()">
+        <i class="bi bi-cloud-arrow-up"></i>
+        Import Enquiries
+      </button>
 
-      <p>
-        File: {{ selectedBatch.fileName }}
-        | Total: {{ selectedBatch.totalRows }}
-        | Saved: {{ selectedBatch.savedCount }}
-      </p>
+      <button class="btn-crm btn-primary"
+              type="button"
+              (click)="openAddLead()">
+        <i class="bi bi-plus-lg"></i>
+        Add Enquiry
+      </button>
     </div>
+  </header>
 
-    <button
-      type="button"
-      class="btn btn-outline"
-      (click)="loadSelectedBatchLeads()">
-      ↻ Refresh
-    </button>
+  <!-- ================= ALERTS ================= -->
+  <div class="crm-alert success" *ngIf="successMessage">
+    <i class="bi bi-check-circle-fill"></i>
+    <span>{{ successMessage }}</span>
   </div>
 
-  <div class="loading-container" *ngIf="isBatchLeadsLoading">
-    <p>Loading batch enquiries...</p>
+  <div class="crm-alert danger" *ngIf="assignmentError">
+    <i class="bi bi-exclamation-circle-fill"></i>
+    <span>{{ assignmentError }}</span>
   </div>
 
-  <div class="alert alert-danger" *ngIf="batchLeadsError">
-    {{ batchLeadsError }}
+  <div class="crm-alert danger" *ngIf="errorMessage">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>{{ errorMessage }}</span>
   </div>
 
-  <section
-    class="table-container"
-    *ngIf="batchLeads && !isBatchLeadsLoading">
-
-    <table class="leads-table">
-      <thead>
-        <tr>
-          <th>Enquiry ID</th>
-          <th *ngFor="let header of batchLeads.headers">
-            {{ header }}
-          </th>
-          <th>Assigned To</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        <tr *ngFor="let row of batchLeads.rows">
-          <td>#{{ row.leadId }}</td>
-
-          <td *ngFor="let header of batchLeads.headers">
-            {{ row.rawData?.[header] || '—' }}
-          </td>
-
-          <td>{{ row.assignedToName || 'Unassigned' }}</td>
-
-          <td class="action-cell">
-            <div class="action-buttons">
-              <button
-                type="button"
-                class="action-icon view-action"
-                title="View Enquiry"
-                (click)="openLeadProfile(row.leadId)">
-                <i class="bi bi-eye-fill"></i>
-              </button>
-
-              <button
-                type="button"
-                class="action-icon edit-action"
-                title="Edit Enquiry"
-                (click)="editLead(row.leadId)">
-                <i class="bi bi-pencil-square"></i>
-              </button>
-            </div>
-          </td>
-        </tr>
-
-        <tr *ngIf="batchLeads.rows.length === 0">
-          <td
-            [attr.colspan]="batchLeads.headers.length + 3"
-            class="empty-state">
-            No enquiries found in this batch.
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div
-      class="pagination-container"
-      *ngIf="batchLeads.totalElements > 0">
-
-      <div class="pagination-info">
-        Total {{ batchLeads.totalElements }} enquiries
-      </div>
-
-      <div class="pagination-controls">
-        <button
-          class="btn btn-outline btn-sm"
-          [disabled]="batchCurrentPage === 0"
-          (click)="previousBatchPage()">
-          Previous
-        </button>
-
-        <span class="page-indicator">
-          Page {{ batchCurrentPage + 1 }} of {{ batchLeads.totalPages }}
-        </span>
-
-        <button
-          class="btn btn-outline btn-sm"
-          [disabled]="batchCurrentPage >= batchLeads.totalPages - 1"
-          (click)="nextBatchPage()">
-          Next
-        </button>
-      </div>
-    </div>
-  </section>
-</section>
-
-  <!-- SUCCESS / ERROR -->
-  <div class="alert alert-success" *ngIf="successMessage">
-    {{ successMessage }}
-  </div>
-
-  <div class="alert alert-danger" *ngIf="assignmentError">
-    {{ assignmentError }}
-  </div>
-
-  <div class="alert alert-danger" *ngIf="errorMessage">
-    {{ errorMessage }}
-  </div>
-
-  <!-- DASHBOARD HOME -->
- <ng-container *ngIf="leadView === 'HOME' && !showBatchEnquiriesPage">
-
-    <section class="lead-summary-grid">
-
-      <div class="summary-card"
-           (click)="navigateToLeadView('ALL')">
-
-        <div class="summary-icon">📋</div>
-
-        <div class="summary-info">
-          <span>Total Enquiries</span>
-          <h3>{{ allLeadsCount }}</h3>
-          <small>All received enquiries</small>
-        </div>
-
-      </div>
-
-      <div class="summary-card"
-           (click)="navigateToLeadView('ASSIGNED')">
-
-        <div class="summary-icon">👥</div>
-
-        <div class="summary-info">
-          <span>Assigned Enquiries</span>
-          <h3>{{ assignedCount }}</h3>
-          <small>Assigned to team members</small>
-        </div>
-
-      </div>
-
-      <div class="summary-card"
-           (click)="navigateToLeadView('UNASSIGNED')">
-
-        <div class="summary-icon">⏳</div>
-
-        <div class="summary-info">
-          <span>Unassigned Enquiries</span>
-          <h3>{{ unassignedCount }}</h3>
-          <small>Waiting for assignment</small>
-        </div>
-
-      </div>
-
-      <div class="summary-card"
-           (click)="navigateToLeadView('PRODUCTS')">
-
-        <div class="summary-icon">💼</div>
-
-        <div class="summary-info">
-          <span>Product Enquiries</span>
-          <h3>{{ allProductsLeadsCount }}</h3>
-          <small>Enquiries with selected products</small>
-        </div>
-
-      </div>
-
-      <div class="summary-card">
-
-        <div class="summary-icon">📥</div>
-
-        <div class="summary-info">
-          <span>Raw Enquiries</span>
-          <h3>{{ rawLeadsCount }}</h3>
-          <small>Imported enquiries pending validation</small>
-        </div>
-
-      </div>
-
-    </section>
-
-    <!-- PRODUCT SECTION -->
-    <section class="product-section">
-
-      <div class="section-heading">
-
-        <div>
-          <h3>Enquiries by Loan Product</h3>
-          <p>Select a product to view its enquiries.</p>
-        </div>
-
-        <button
-          class="btn btn-outline"
-          (click)="navigateToLeadView('PRODUCTS')">
-          View All Products
-        </button>
-
-      </div>
-
-      <div class="product-grid">
-
-        <div
-          class="product-card"
-          *ngFor="let product of loanProducts"
-          (click)="selectProduct(product.value)">
-
-          <div class="product-card-icon">💰</div>
-
-          <div class="product-card-content">
-            <h4>{{ product.label }}</h4>
-            <span>
-              {{ getProductCount(product.value) }} Enquiries
-            </span>
-          </div>
-
-          <span class="product-arrow">→</span>
-
-        </div>
-
-      </div>
-
-    </section>
-
-    <!-- WORKSPACE -->
-    <section class="product-workspace">
-
-      <div class="workspace-toolbar">
-
-        <div>
-          <h3>Enquiry Workspace</h3>
-          <p>Open enquiry lists to manage and assign enquiries.</p>
-        </div>
-
-        <button
-          class="btn btn-primary"
-          (click)="navigateToLeadView('ALL')">
-          View All Enquiries →
-        </button>
-
-      </div>
-
-      <div class="workspace-options">
-
-        <div
-          class="workspace-option"
-          (click)="navigateToLeadView('ALL')">
-
-          <span class="workspace-option-icon">📋</span>
-
-          <div>
-            <h4>All Enquiries</h4>
-            <p>View all received enquiries.</p>
-          </div>
-
-          <span>→</span>
-
-        </div>
-
-        <div
-          class="workspace-option"
-          (click)="navigateToLeadView('ASSIGNED')">
-
-          <span class="workspace-option-icon">👥</span>
-
-          <div>
-            <h4>Assigned Enquiries</h4>
-            <p>View enquiries assigned to users.</p>
-          </div>
-
-          <span>→</span>
-
-        </div>
-
-        <div
-          class="workspace-option"
-          (click)="navigateToLeadView('UNASSIGNED')">
-
-          <span class="workspace-option-icon">⏳</span>
-
-          <div>
-            <h4>Unassigned Enquiries</h4>
-            <p>View enquiries waiting for assignment.</p>
-          </div>
-
-          <span>→</span>
-
-        </div>
-
-      </div>
-
-    </section>
-
-  </ng-container>
-
-  <!-- ENQUIRY LIST VIEWS -->
- <ng-container
-  *ngIf="leadView !== 'HOME' && !showBatchEnquiriesPage">
-
-    <!-- LIST HEADER -->
-    <div class="workspace-toolbar">
-
+  <!-- ================= UPLOAD HISTORY ================= -->
+  <section class="crm-panel upload-panel"
+           *ngIf="showUploadHistory && !showBatchEnquiriesPage">
+
+    <div class="panel-heading">
       <div>
+        <span class="section-eyebrow">IMPORT MANAGEMENT</span>
+        <h2>Upload History</h2>
+        <p>Review previously uploaded enquiry files and their records.</p>
+      </div>
 
-        <button
-          class="btn btn-outline"
-          (click)="backToProducts()">
-          ← Back to Dashboard
+      <div class="heading-actions">
+        <button class="btn-crm btn-light"
+                type="button"
+                (click)="loadImportBatches()">
+          <i class="bi bi-arrow-clockwise"></i>
+          Refresh
         </button>
 
-        <h3>
-          {{
-            leadView === 'ASSIGNED'
-              ? 'Assigned Enquiries'
-              : leadView === 'UNASSIGNED'
-                ? 'Unassigned Enquiries'
-                : leadView === 'PRODUCTS'
-                  ? 'Product Enquiries'
-                  : leadView === 'PRODUCT'
-                    ? getProductLabel(selectedProduct)
-                    : 'All Enquiries'
-          }}
-        </h3>
-
-        <p>Search, filter, review and assign enquiries.</p>
-
-      </div>
-
-      <div class="lead-actions">
-
-        <button
-          class="btn btn-outline"
-          (click)="loadLeads()">
-          ↻ Refresh
+        <button class="btn-crm btn-dark"
+                type="button"
+                (click)="closeUploadHistory()">
+          <i class="bi bi-x-lg"></i>
+          Close
         </button>
-
-        <button
-          class="btn btn-primary"
-          (click)="openAddLead()">
-          + Add Enquiry
-        </button>
-
       </div>
-
     </div>
 
-    <!-- PRODUCT FILTER CARDS -->
-    <section
-      class="product-section"
-      *ngIf="leadView === 'PRODUCTS'">
-
-      <div class="product-grid">
-
-        <div
-          class="product-card"
-          *ngFor="let product of loanProducts"
-          (click)="selectProduct(product.value)">
-
-          <div class="product-card-icon">💰</div>
-
-          <div class="product-card-content">
-            <h4>{{ product.label }}</h4>
-            <span>
-              {{ getProductCount(product.value) }} Enquiries
-            </span>
-          </div>
-
-          <span class="product-arrow">→</span>
-
-        </div>
-
-      </div>
-
-    </section>
-
-    <!-- PRODUCT WORKSPACE -->
-    <div
-      class="workspace-toolbar"
-      *ngIf="leadView === 'PRODUCT'">
-
-      <div>
-        <h3>{{ getProductLabel(selectedProduct) }}</h3>
-        <p>Enquiries received for this loan product.</p>
-      </div>
-
-      <button
-        class="btn btn-outline"
-        (click)="backToProducts()">
-        ← Back to Products
-      </button>
-
+    <div class="loading-state" *ngIf="isBatchHistoryLoading">
+      <div class="crm-spinner"></div>
+      <p>Loading upload history...</p>
     </div>
 
-
-<!-- ADVANCED ENQUIRY FILTERS -->
-<section class="lead-filters advanced-lead-filters">
-
-  <div class="filter-search">
-    <label>Search Enquiries</label>
-    <input
-      type="text"
-      [(ngModel)]="searchText"
-      (ngModelChange)="onFiltersChanged()"
-      placeholder="Search name, email, phone, city..."/>
-  </div>
-
-  <div class="filter-item">
-    <label>Enquiry ID From</label>
-    <input
-      type="number"
-      [(ngModel)]="enquiryIdFrom"
-      placeholder="Enter starting ID"/>
-  </div>
-
-  <div class="filter-item">
-    <label>Enquiry ID To</label>
-    <input
-      type="number"
-      [(ngModel)]="enquiryIdTo"
-      placeholder="Enter ending ID"/>
-  </div>
-
-  <div class="filter-item">
-    <label>Assignment Status</label>
-    <select
-      [(ngModel)]="assignmentStatus"
-      (ngModelChange)="onFiltersChanged()">
-      <option value="ALL">All Enquiries</option>
-      <option value="ASSIGNED">Assigned</option>
-      <option value="UNASSIGNED">Unassigned</option>
-    </select>
-  </div>
-
-  <div class="filter-item">
-    <label>Enquiry Status</label>
-    <select
-      [(ngModel)]="selectedStatus"
-      (ngModelChange)="onFiltersChanged()">
-      <option value="ALL">All Statuses</option>
-      <option *ngFor="let status of statuses" [value]="status">
-        {{ status.replace('_', ' ') }}
-      </option>
-    </select>
-  </div>
-
-  <div class="filter-item">
-    <label>Loan Product</label>
-    <select
-      [(ngModel)]="selectedProduct"
-      (ngModelChange)="onFiltersChanged()">
-      <option value="ALL">All Products</option>
-      <option
-        *ngFor="let product of loanProducts"
-        [ngValue]="product.value">
-        {{ product.label }}
-      </option>
-    </select>
-  </div>
-
-  <div class="filter-actions">
-    <button class="btn btn-outline" (click)="clearFilters()">
-      Clear Filters
-    </button>
-    <button class="btn btn-primary" (click)="applyAdvancedFilters()">
-      Apply Filters
-    </button>
-  </div>
-
-</section>
-
-
-    <!-- SELECTION TOOLBAR -->
-
-<!-- SELECTION TOOLBAR -->
-<section class="bulk-action-bar">
-
-  <div>
-    <button
-      type="button"
-      class="btn btn-outline"
-      (click)="toggleSelectionMode()">
-      {{ isSelectionMode ? 'Cancel Selection' : 'Select Enquiries' }}
-    </button>
-
-    <span *ngIf="isSelectionMode">
-      {{ selectedLeadIds.size }} selected
-    </span>
-  </div>
-
-  <div
-    class="bulk-assignment-controls"
-    *ngIf="isSelectionMode">
-
-    <!-- BULK ASSIGN -->
-    <select [(ngModel)]="bulkAssignUserId">
-      <option [ngValue]="null">Select User to Assign</option>
-
-      <option
-        *ngFor="let user of eligibleUsers"
-        [ngValue]="user.id">
-        {{ getUserDisplayName(user) }} ({{ user.role }})
-      </option>
-    </select>
-
-    <button
-      type="button"
-      class="btn btn-primary"
-      [disabled]="selectedLeadIds.size === 0 || !bulkAssignUserId || isBulkAssigning"
-      (click)="bulkAssign()">
-      {{ isBulkAssigning ? 'Assigning...' : 'Assign Selected' }}
-    </button>
-
-    <!-- BULK DELETE -->
-    <button
-      *ngIf="userRole === 'ADMIN'"
-      type="button"
-      class="btn btn-danger"
-      [disabled]="selectedLeadIds.size === 0 || isBulkDeleting"
-      (click)="bulkDeleteSelected()">
-      {{ isBulkDeleting ? 'Deleting...' : 'Delete Selected' }}
-    </button>
-
-  </div>
-
-</section>
-
-
-    <!-- LOADING -->
-    <div
-      class="loading-container"
-      *ngIf="isLoading">
-
-      <p>Loading enquiries...</p>
-
+    <div class="empty-state" *ngIf="!isBatchHistoryLoading &&
+         !batchHistoryError && importBatches.length === 0">
+      <i class="bi bi-folder2-open"></i>
+      <h3>No upload history</h3>
+      <p>Uploaded enquiry batches will appear here.</p>
     </div>
 
-    <!-- TABLE -->
-    <section
-      class="table-container"
-      *ngIf="!isLoading">
-
-      <table class="leads-table">
-
+    <div class="crm-table-wrap"
+         *ngIf="!isBatchHistoryLoading && importBatches.length > 0">
+      <table class="crm-table">
         <thead>
-
           <tr>
-
-            <th *ngIf="isSelectionMode">
-
-              <input
-                #allCheckbox
-                type="checkbox"
-                [checked]="isAllSelected()"
-                (change)="toggleAll(allCheckbox.checked)"
-              />
-
-            </th>
-
-            <th>Enquiry ID</th>
-            <th>Customer Name</th>
-            <th>Company</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>City</th>
-            <th>Product</th>
-            <th>Status</th>
-            <th>Assigned To</th>
-            <th>Import Status</th>
+            <th>File Name</th>
+            <th>Upload Date</th>
+            <th>Uploaded By</th>
+            <th>Total Rows</th>
+            <th>Saved Rows</th>
             <th>Action</th>
-
           </tr>
-
         </thead>
 
         <tbody>
-
-          <tr
-            *ngFor="let lead of filteredLeads"
-            class="clickable-row"
-            (click)="openLeadProfile(lead.id)">
-
-            <!-- SELECT CHECKBOX -->
-            <td *ngIf="isSelectionMode">
-
-              <input
-                type="checkbox"
-                [checked]="selectedLeadIds.has(lead.id)"
-                (click)="$event.stopPropagation()"
-                (change)="toggleSelection(
-                  lead.id,
-                  $any($event.target).checked
-                )"
-              />
-
-            </td>
-
-            <!-- LEAD ID -->
+          <tr *ngFor="let batch of importBatches">
             <td>
-              #{{ lead.id }}
-            </td>
-
-            <!-- CUSTOMER NAME -->
-            <td>
-              {{ getCustomerName(lead) }}
-            </td>
-
-            <!-- COMPANY -->
-            <td>
-              {{ lead.companyName || '—' }}
-            </td>
-
-            <!-- EMAIL -->
-            <td>
-              {{ lead.email || '—' }}
-            </td>
-
-            <!-- PHONE -->
-            <td>
-              {{ lead.phone || '—' }}
-            </td>
-
-            <!-- CITY -->
-            <td>
-              {{ lead.city || '—' }}
-            </td>
-
-            <!-- PRODUCT -->
-            <td>
-              {{ lead.product ? getProductLabel(lead.product) : '—' }}
-            </td>
-
-            <!-- STATUS -->
-            <td>
-
-              <span
-                class="status-badge"
-                [ngClass]="getStatusClass(lead.status)">
-
-                {{ lead.status || 'NORMAL' }}
-
-              </span>
-
-            </td>
-
-            <!-- ASSIGNED TO -->
-            <td>
-
-              <span *ngIf="lead.assignedToName">
-                {{ lead.assignedToName }}
-              </span>
-
-              <span *ngIf="!lead.assignedToName">
-                Unassigned
-              </span>
-
-            </td>
-
-            <!-- IMPORT STATUS -->
-            <td>
-
-              <span
-                class="status-badge"
-                [ngClass]="getStatusClass(getImportStatus(lead))">
-
-                {{ getImportStatus(lead) }}
-
-              </span>
-
-            </td>
-
-            <!-- ACTION -->
-<!-- ACTION -->
-<td class="action-cell">
-
-  <div class="action-buttons">
-
-    <!-- VIEW -->
-    <button
-      type="button"
-      class="action-icon view-action"
-      title="View Enquiry"
-      (click)="$event.stopPropagation(); openLeadProfile(lead.id)">
-
-      <i class="bi bi-eye-fill"></i>
-
-    </button>
-
-    <!-- EDIT -->
-    <button
-      type="button"
-      class="action-icon edit-action"
-      title="Edit Enquiry"
-      (click)="$event.stopPropagation(); editLead(lead.id)">
-
-      <i class="bi bi-pencil-square"></i>
-
-    </button>
-
-    <!-- DELETE -->
-    <button
-      *ngIf="userRole === 'ADMIN'"
-      type="button"
-      class="action-icon delete-action"
-      title="Delete Enquiry"
-      (click)="$event.stopPropagation(); deleteLead(lead.id)">
-
-      <i class="bi bi-trash-fill"></i>
-
-    </button>
-
-  </div>
-
-</td>
-
-          </tr>
-
-          <!-- EMPTY STATE -->
-          <tr *ngIf="filteredLeads.length === 0">
-
-            <td
-              [attr.colspan]="isSelectionMode ? 12 : 11"
-              class="empty-state">
-
-              <div>
-                <span>📭</span>
-                <h4>No Enquiries Found</h4>
-                <p>No enquiries match your current filters.</p>
+              <div class="file-cell">
+                <span class="file-icon">
+                  <i class="bi bi-file-earmark-spreadsheet"></i>
+                </span>
+                <strong>{{ batch.fileName }}</strong>
               </div>
-
             </td>
 
+            <td>{{ batch.createdAt | date:'dd MMM yyyy, hh:mm a' }}</td>
+
+            <td>{{ batch.uploadedByName || batch.uploadedByEmail || 'Unknown' }}</td>
+
+            <td>{{ batch.totalRows }}</td>
+
+            <td>
+              <span class="count-pill">{{ batch.savedCount }}</span>
+            </td>
+
+            <td>
+              <button class="table-action-btn"
+                      type="button"
+                      (click)="openImportBatch(batch)">
+                View Enquiries
+                <i class="bi bi-arrow-right"></i>
+              </button>
+            </td>
           </tr>
-
         </tbody>
-
       </table>
+    </div>
+  </section>
 
-    </section>
+  <!-- ================= BATCH ENQUIRIES ================= -->
+  <section class="crm-panel batch-panel"
+           *ngIf="showBatchEnquiriesPage && selectedBatch">
 
-    <!-- PAGINATION -->
-    <section
-      class="pagination-container"
-      *ngIf="!isLoading && totalElements > 0">
-
-      <div class="pagination-info">
-        Showing <strong>{{ startRecord }}</strong>
-        to <strong>{{ endRecord }}</strong>
-        of <strong>{{ totalElements }}</strong> enquiries
-      </div>
-
-      <div class="pagination-controls">
-
-        <button
-          class="btn btn-outline btn-sm"
-          [disabled]="isFirstPage || isLoading"
-          (click)="firstPage()">
-          First
+    <div class="panel-heading">
+      <div>
+        <button class="back-link"
+                type="button"
+                (click)="closeSelectedBatch()">
+          <i class="bi bi-arrow-left"></i>
+          Back to Upload History
         </button>
 
-        <button
-          class="btn btn-outline btn-sm"
-          [disabled]="isFirstPage || isLoading"
-          (click)="previousPage()">
+        <span class="section-eyebrow">IMPORT BATCH</span>
+        <h2>Batch Enquiries</h2>
+        <p>{{ selectedBatch.fileName }}</p>
+      </div>
+
+      <button class="btn-crm btn-light"
+              type="button"
+              (click)="loadSelectedBatchLeads()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Refresh
+      </button>
+    </div>
+
+    <div class="batch-stats">
+      <div>
+        <span>Total Rows</span>
+        <strong>{{ selectedBatch.totalRows }}</strong>
+      </div>
+      <div>
+        <span>Saved Enquiries</span>
+        <strong>{{ selectedBatch.savedCount }}</strong>
+      </div>
+      <div>
+        <span>Selected</span>
+        <strong>{{ selectedBatchLeadIds.size }}</strong>
+      </div>
+    </div>
+
+    <div class="table-toolbar">
+      <div>
+        <button class="btn-crm btn-light"
+                type="button"
+                (click)="toggleBatchSelectionMode()">
+          <i class="bi bi-check2-square"></i>
+          {{ isBatchSelectionMode ? 'Cancel Selection' : 'Select Enquiries' }}
+        </button>
+
+        <span class="selection-count"
+              *ngIf="isBatchSelectionMode">
+          {{ selectedBatchLeadIds.size }} selected
+        </span>
+      </div>
+
+      <button class="btn-crm btn-light"
+              type="button"
+              *ngIf="isBatchSelectionMode"
+              [disabled]="selectedBatchLeadIds.size === 0"
+              (click)="clearBatchSelection()">
+        Clear Selection
+      </button>
+    </div>
+
+    <div class="loading-state" *ngIf="isBatchLeadsLoading">
+      <div class="crm-spinner"></div>
+      <p>Loading batch enquiries...</p>
+    </div>
+
+    <div class="crm-alert danger" *ngIf="batchLeadsError">
+      {{ batchLeadsError }}
+    </div>
+
+    <div class="crm-table-wrap"
+         *ngIf="batchLeads && !isBatchLeadsLoading">
+      <table class="crm-table">
+        <thead>
+          <tr>
+            <th *ngIf="isBatchSelectionMode">
+              <input type="checkbox"
+                     [checked]="isAllBatchPageSelected()"
+                     (change)="toggleAllBatchPage($any($event.target).checked)">
+            </th>
+
+            <th>Enquiry ID</th>
+
+            <th *ngFor="let header of batchLeads.headers">
+              {{ header }}
+            </th>
+
+            <th>Assigned To</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of batchLeads.rows">
+            <td *ngIf="isBatchSelectionMode">
+              <input type="checkbox"
+                     [checked]="selectedBatchLeadIds.has(row.leadId)"
+                     (click)="$event.stopPropagation()"
+                     (change)="toggleBatchLeadSelection(
+                       row.leadId,
+                       $any($event.target).checked
+                     )">
+            </td>
+
+            <td><strong>#{{ row.leadId }}</strong></td>
+
+            <td *ngFor="let header of batchLeads.headers">
+              {{ row.rawData?.[header] || '—' }}
+            </td>
+
+            <td>{{ row.assignedToName || 'Unassigned' }}</td>
+
+            <td>
+              <div class="row-actions">
+                <button class="icon-btn view"
+                        type="button"
+                        title="View"
+                        (click)="openLeadProfile(row.leadId)">
+                  <i class="bi bi-eye"></i>
+                </button>
+
+                <button class="icon-btn edit"
+                        type="button"
+                        title="Edit"
+                        (click)="editLead(row.leadId)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="batchLeads.rows.length === 0">
+            <td [attr.colspan]="batchLeads.headers.length + (isBatchSelectionMode ? 4 : 3)"
+                class="empty-cell">
+              No enquiries found in this batch.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-bar"
+         *ngIf="batchLeads && batchLeads.totalElements > 0">
+      <span>
+        Total {{ batchLeads.totalElements }} enquiries
+        <span *ngIf="isBatchSelectionMode">
+          · {{ selectedBatchLeadIds.size }} selected
+        </span>
+      </span>
+
+      <div class="pagination-actions">
+        <button class="btn-crm btn-light btn-small"
+                type="button"
+                [disabled]="batchCurrentPage === 0"
+                (click)="previousBatchPage()">
           Previous
         </button>
 
-        <span class="page-indicator">
-          Page {{ currentPage + 1 }} of {{ totalPages }}
-        </span>
+        <strong>Page {{ batchCurrentPage + 1 }} of {{ batchLeads.totalPages }}</strong>
 
-        <button
-          class="btn btn-outline btn-sm"
-          [disabled]="isLastPage || isLoading"
-          (click)="nextPage()">
+        <button class="btn-crm btn-light btn-small"
+                type="button"
+                [disabled]="batchCurrentPage >= batchLeads.totalPages - 1"
+                (click)="nextBatchPage()">
           Next
         </button>
+      </div>
+    </div>
+  </section>
 
-        <button
-          class="btn btn-outline btn-sm"
-          [disabled]="isLastPage || isLoading"
-          (click)="lastPage()">
-          Last
-        </button>
+  <!-- ================= HOME DASHBOARD ================= -->
+  <ng-container *ngIf="leadView === 'HOME' &&
+                       !showBatchEnquiriesPage &&
+                       !showUploadHistory">
 
+    <section class="welcome-strip">
+      <div>
+        <span class="section-eyebrow">OVERVIEW</span>
+        <h2>Your Enquiry Dashboard</h2>
+        <p>Monitor your enquiry pipeline and manage customer opportunities.</p>
+      </div>
+
+      <div class="welcome-icon">
+        <i class="bi bi-graph-up-arrow"></i>
+      </div>
+    </section>
+
+    <!-- KPI CARDS -->
+    <section class="kpi-grid">
+
+      <div class="kpi-card clickable"
+           (click)="navigateToLeadView('ALL')">
+        <div class="kpi-top">
+          <span class="kpi-icon blue">
+            <i class="bi bi-people"></i>
+          </span>
+          <span class="kpi-label">TOTAL ENQUIRIES</span>
+        </div>
+        <h2>{{ allLeadsCount }}</h2>
+        <p>All received enquiries</p>
+        <span class="kpi-link">View all <i class="bi bi-arrow-up-right"></i></span>
+      </div>
+
+      <div class="kpi-card clickable"
+           (click)="navigateToLeadView('ASSIGNED')">
+        <div class="kpi-top">
+          <span class="kpi-icon green">
+            <i class="bi bi-person-check"></i>
+          </span>
+          <span class="kpi-label">ASSIGNED</span>
+        </div>
+        <h2>{{ assignedCount }}</h2>
+        <p>Assigned to team members</p>
+        <span class="kpi-link">View assigned <i class="bi bi-arrow-up-right"></i></span>
+      </div>
+
+      <div class="kpi-card clickable"
+           (click)="navigateToLeadView('UNASSIGNED')">
+        <div class="kpi-top">
+          <span class="kpi-icon orange">
+            <i class="bi bi-person-exclamation"></i>
+          </span>
+          <span class="kpi-label">UNASSIGNED</span>
+        </div>
+        <h2>{{ unassignedCount }}</h2>
+        <p>Waiting for assignment</p>
+        <span class="kpi-link">Assign enquiries <i class="bi bi-arrow-up-right"></i></span>
+      </div>
+
+      <div class="kpi-card clickable"
+           (click)="navigateToLeadView('PRODUCTS')">
+        <div class="kpi-top">
+          <span class="kpi-icon purple">
+            <i class="bi bi-briefcase"></i>
+          </span>
+          <span class="kpi-label">PRODUCT ENQUIRIES</span>
+        </div>
+        <h2>{{ allProductsLeadsCount }}</h2>
+        <p>Enquiries with loan products</p>
+        <span class="kpi-link">View products <i class="bi bi-arrow-up-right"></i></span>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-icon slate">
+            <i class="bi bi-cloud-arrow-down"></i>
+          </span>
+          <span class="kpi-label">RAW ENQUIRIES</span>
+        </div>
+        <h2>{{ rawLeadsCount }}</h2>
+        <p>Imported raw enquiries on current page</p>
       </div>
 
     </section>
 
+    <!-- PRODUCTS -->
+    <section class="crm-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-eyebrow">PRODUCT PORTFOLIO</span>
+          <h2>Enquiries by Loan Product</h2>
+          <p>Select a product to explore its enquiries.</p>
+        </div>
+
+        <button class="btn-crm btn-light"
+                type="button"
+                (click)="navigateToLeadView('PRODUCTS')">
+          View all products
+          <i class="bi bi-arrow-right"></i>
+        </button>
+      </div>
+
+      <div class="product-grid">
+        <div class="product-card"
+             *ngFor="let product of loanProducts"
+             (click)="selectProduct(product.value)">
+
+          <span class="product-icon">
+            <i class="bi bi-bank"></i>
+          </span>
+
+          <div class="product-info">
+            <h3>{{ product.label }}</h3>
+            <p>{{ getProductCount(product.value) }} enquiries on current page</p>
+          </div>
+
+          <i class="bi bi-arrow-up-right product-arrow"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE -->
+    <section class="crm-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-eyebrow">QUICK ACCESS</span>
+          <h2>Enquiry Workspace</h2>
+          <p>Choose a workspace to manage your enquiries.</p>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="workspace-card"
+             (click)="navigateToLeadView('ALL')">
+          <span class="workspace-icon blue">
+            <i class="bi bi-list-ul"></i>
+          </span>
+          <div>
+            <h3>All Enquiries</h3>
+            <p>Review and manage all accessible enquiries.</p>
+          </div>
+          <i class="bi bi-arrow-right"></i>
+        </div>
+
+        <div class="workspace-card"
+             (click)="navigateToLeadView('ASSIGNED')">
+          <span class="workspace-icon green">
+            <i class="bi bi-person-check"></i>
+          </span>
+          <div>
+            <h3>Assigned Enquiries</h3>
+            <p>Work on enquiries assigned to team members.</p>
+          </div>
+          <i class="bi bi-arrow-right"></i>
+        </div>
+
+        <div class="workspace-card"
+             (click)="navigateToLeadView('UNASSIGNED')">
+          <span class="workspace-icon orange">
+            <i class="bi bi-person-plus"></i>
+          </span>
+          <div>
+            <h3>Unassigned Enquiries</h3>
+            <p>Find and distribute pending enquiries.</p>
+          </div>
+          <i class="bi bi-arrow-right"></i>
+        </div>
+      </div>
+    </section>
+
   </ng-container>
-<!-- DELETE CONFIRMATION MODAL -->
-<div
-  class="delete-modal-overlay"
-  *ngIf="showDeleteModal"
-  (click)="cancelDelete()">
 
-  <div
-    class="delete-modal"
-    (click)="$event.stopPropagation()">
+  <!-- ================= LEAD LIST ================= -->
+  <ng-container *ngIf="leadView !== 'HOME' &&
+                       !showBatchEnquiriesPage &&
+                       !showUploadHistory">
 
-    <!-- CLOSE BUTTON -->
-    <button
-      type="button"
-      class="delete-modal-close"
-      [disabled]="isDeleting"
-      (click)="cancelDelete()">
-      <i class="bi bi-x-lg"></i>
-    </button>
-
-    <!-- ICON -->
-    <div class="delete-modal-icon">
-      <i class="bi bi-trash3-fill"></i>
-    </div>
-
-    <!-- CONTENT -->
-    <h3>Delete Enquiry?</h3>
-
-    <p class="delete-modal-description">
-      Are you sure you want to delete this enquiry?
-      This action cannot be undone.
-    </p>
-
-    <div class="delete-modal-info">
-      <span>ENQUIRY ID</span>
-      <strong>#{{ selectedDeleteLeadId }}</strong>
-    </div>
-
-    <!-- ACTION BUTTONS -->
-    <div class="delete-modal-actions">
-
-      <button
-        type="button"
-        class="delete-cancel-btn"
-        [disabled]="isDeleting"
-        (click)="cancelDelete()">
-        Cancel
-      </button>
-
-      <button
-        type="button"
-        class="delete-confirm-btn"
-        [disabled]="isDeleting"
-        (click)="confirmDelete()">
-
-        <i
-          class="bi"
-          [ngClass]="isDeleting ? 'bi-arrow-repeat' : 'bi-trash3'">
-        </i>
-
-        {{ isDeleting ? 'Deleting...' : 'Delete Enquiry' }}
-
-      </button>
-
-    </div>
-
-  </div>
-
-  
-</div>
-<!-- FOLLOW-UP MODAL -->
-<div class="modal-overlay" *ngIf="showFollowUpModal">
-
-  <div class="modal-container follow-up-modal">
-
-    <div class="modal-header">
+    <!-- LIST TITLE -->
+    <section class="list-heading">
       <div>
-        <h2>Schedule Follow-up</h2>
-        <p>Create a new customer follow-up activity</p>
-      </div>
-
-      <button
-        type="button"
-        class="modal-close"
-        (click)="closeFollowUpModal()">
-        &times;
-      </button>
-    </div>
-
-    <form (ngSubmit)="saveFollowUp()">
-
-      <div class="form-group">
-        <label>Enquiry ID</label>
-        <input
-          type="number"
-          name="leadId"
-          [(ngModel)]="followUpForm.leadId"
-          required
-          min="1"
-          placeholder="Enter Enquiry ID">
-      </div>
-
-      <div class="form-group">
-        <label>Follow-up Type</label>
-        <select
-          name="type"
-          [(ngModel)]="followUpForm.type"
-          required>
-          <option value="CALL">Call</option>
-          <option value="WHATSAPP">WhatsApp</option>
-          <option value="EMAIL">Email</option>
-          <option value="MEETING">Meeting</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Scheduled Date & Time</label>
-        <input
-          type="datetime-local"
-          name="scheduledAt"
-          [(ngModel)]="followUpForm.scheduledAt"
-          required>
-      </div>
-
-      <div class="form-group">
-        <label>Reminder Date & Time</label>
-        <input
-          type="datetime-local"
-          name="reminderAt"
-          [(ngModel)]="followUpForm.reminderAt">
-      </div>
-
-      <div class="form-group">
-        <label>Purpose</label>
-        <input
-          type="text"
-          name="purpose"
-          [(ngModel)]="followUpForm.purpose"
-          placeholder="e.g. Loan requirement discussion">
-      </div>
-
-      <div class="form-group">
-        <label>Notes</label>
-        <textarea
-          name="notes"
-          [(ngModel)]="followUpForm.notes"
-          rows="3"
-          placeholder="Enter follow-up notes">
-        </textarea>
-      </div>
-
-      <div class="error-message" *ngIf="followUpError">
-        {{ followUpError }}
-      </div>
-
-      <div class="modal-footer">
-        <button
-          type="button"
-          class="btn-cancel"
-          (click)="closeFollowUpModal()">
-          Cancel
+        <button class="back-link"
+                type="button"
+                (click)="backToProducts()">
+          <i class="bi bi-arrow-left"></i>
+          Dashboard
         </button>
 
-        <button
-          type="submit"
-          class="btn-primary"
-          [disabled]="isSavingFollowUp">
-          {{ isSavingFollowUp ? 'Saving...' : 'Save Follow-up' }}
+        <span class="section-eyebrow">ENQUIRY WORKSPACE</span>
+
+        <h2>
+          {{
+            leadView === 'ASSIGNED' ? 'Assigned Enquiries' :
+            leadView === 'UNASSIGNED' ? 'Unassigned Enquiries' :
+            leadView === 'PRODUCTS' ? 'Product Enquiries' :
+            leadView === 'PRODUCT' ? getProductLabel(selectedProduct) :
+            'All Enquiries'
+          }}
+        </h2>
+
+        <p>Search, organize and manage your customer enquiries.</p>
+      </div>
+
+      <div class="heading-actions">
+        <button class="btn-crm btn-light"
+                type="button"
+                (click)="loadLeads()">
+          <i class="bi bi-arrow-clockwise"></i>
+          Refresh
+        </button>
+
+        <button class="btn-crm btn-primary"
+                type="button"
+                (click)="openAddLead()">
+          <i class="bi bi-plus-lg"></i>
+          Add Enquiry
+        </button>
+      </div>
+    </section>
+
+    <!-- PRODUCT SHORTCUTS -->
+    <section class="crm-panel"
+             *ngIf="leadView === 'PRODUCTS'">
+      <div class="panel-heading">
+        <div>
+          <h2>Loan Products</h2>
+          <p>Select a product to filter enquiries.</p>
+        </div>
+      </div>
+
+      <div class="product-grid">
+        <div class="product-card"
+             *ngFor="let product of loanProducts"
+             (click)="selectProduct(product.value)">
+          <span class="product-icon">
+            <i class="bi bi-bank"></i>
+          </span>
+          <div class="product-info">
+            <h3>{{ product.label }}</h3>
+            <p>{{ getProductCount(product.value) }} enquiries on current page</p>
+          </div>
+          <i class="bi bi-arrow-up-right product-arrow"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILTER PANEL -->
+    <section class="crm-panel filter-panel">
+
+      <div class="filter-top">
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+          <input type="text"
+                 [(ngModel)]="searchText"
+                 (ngModelChange)="onFiltersChanged()"
+                 placeholder="Search by customer, company, email, phone or city...">
+        </div>
+
+        <button class="btn-crm btn-light"
+                type="button"
+                (click)="showFilters = !showFilters">
+          <i class="bi bi-sliders"></i>
+          {{ showFilters ? 'Hide Filters' : 'Advanced Filters' }}
+          <i class="bi"
+             [ngClass]="showFilters ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
         </button>
       </div>
 
-    </form>
+      <div class="advanced-filters" *ngIf="showFilters">
 
-  </div>
-</div>
-<!-- FOLLOW-UP LIST -->
-<div class="follow-up-list" *ngIf="followUps.length > 0">
+        <div class="filter-field">
+          <label>Enquiry ID From</label>
+          <input type="number"
+                 [(ngModel)]="enquiryIdFrom"
+                 placeholder="Starting ID">
+        </div>
 
-  <div class="follow-up-card"
-       *ngFor="let item of followUps">
+        <div class="filter-field">
+          <label>Enquiry ID To</label>
+          <input type="number"
+                 [(ngModel)]="enquiryIdTo"
+                 placeholder="Ending ID">
+        </div>
 
-    <div class="follow-up-card-header">
+        <div class="filter-field">
+          <label>Assignment</label>
+          <select [(ngModel)]="assignmentStatus">
+            <option value="ALL">All Enquiries</option>
+            <option value="ASSIGNED">Assigned</option>
+            <option value="UNASSIGNED">Unassigned</option>
+          </select>
+        </div>
 
-      <div>
-        <h3>{{ item.purpose || item.type }}</h3>
-        <span class="follow-up-type">
-          {{ item.type }}
+        <div class="filter-field">
+          <label>Enquiry Status</label>
+          <select [(ngModel)]="selectedStatus">
+            <option value="ALL">All Statuses</option>
+            <option *ngFor="let status of statuses" [value]="status">
+              {{ status.replace('_', ' ') }}
+            </option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label>Loan Product</label>
+          <select [(ngModel)]="selectedProduct">
+            <option value="ALL">All Products</option>
+            <option *ngFor="let product of loanProducts"
+                    [ngValue]="product.value">
+              {{ product.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="filter-buttons">
+          <button class="btn-crm btn-light"
+                  type="button"
+                  (click)="clearFilters()">
+            Reset
+          </button>
+
+          <button class="btn-crm btn-primary"
+                  type="button"
+                  (click)="applyAdvancedFilters()">
+            <i class="bi bi-funnel"></i>
+            Apply Filters
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-footer">
+        <span>
+          <i class="bi bi-info-circle"></i>
+          {{ totalElements }} enquiries available in this result
+        </span>
+
+        <button class="text-btn"
+                type="button"
+                (click)="clearFilters()">
+          Clear all filters
+        </button>
+      </div>
+    </section>
+
+    <!-- BULK ACTIONS -->
+    <section class="bulk-toolbar">
+      <div class="bulk-left">
+        <button class="btn-crm btn-light"
+                type="button"
+                (click)="toggleSelectionMode()">
+          <i class="bi bi-check2-square"></i>
+          {{ isSelectionMode ? 'Cancel Selection' : 'Select Enquiries' }}
+        </button>
+
+        <span class="selection-count" *ngIf="isSelectionMode">
+          {{ selectedLeadIds.size }} selected
         </span>
       </div>
 
-      <span
-        class="follow-up-status"
-        [ngClass]="item.status?.toLowerCase()">
-        {{ item.status }}
-      </span>
+      <div class="bulk-right" *ngIf="isSelectionMode">
 
+        <select [(ngModel)]="bulkAssignUserId">
+          <option [ngValue]="null">Select team member</option>
+          <option *ngFor="let user of eligibleUsers"
+                  [ngValue]="user.id">
+            {{ getUserDisplayName(user) }} ({{ user.role }})
+          </option>
+        </select>
+
+        <button class="btn-crm btn-primary"
+                type="button"
+                [disabled]="selectedLeadIds.size === 0 ||
+                            !bulkAssignUserId ||
+                            isBulkAssigning"
+                (click)="bulkAssign()">
+          <i class="bi bi-person-check"></i>
+          {{ isBulkAssigning ? 'Assigning...' : 'Assign Selected' }}
+        </button>
+
+        <button class="btn-crm btn-danger"
+                type="button"
+                *ngIf="userRole === 'ADMIN'"
+                [disabled]="selectedLeadIds.size === 0 || isBulkDeleting"
+                (click)="bulkDeleteSelected()">
+          <i class="bi bi-trash"></i>
+          {{ isBulkDeleting ? 'Deleting...' : 'Delete Selected' }}
+        </button>
+
+        <button class="text-btn"
+                type="button"
+                (click)="clearSelection()">
+          Clear
+        </button>
+      </div>
+    </section>
+
+    <!-- LOADING -->
+    <section class="crm-panel loading-state" *ngIf="isLoading">
+      <div class="crm-spinner"></div>
+      <h3>Loading enquiries</h3>
+      <p>Please wait while we fetch your records.</p>
+    </section>
+
+    <!-- LEADS TABLE -->
+    <section class="crm-panel table-panel" *ngIf="!isLoading">
+
+      <div class="table-heading">
+        <div>
+          <h3>Enquiry Records</h3>
+          <p>Showing {{ filteredLeads.length }} records on this page.</p>
+        </div>
+
+        <span class="total-records">
+          {{ totalElements }} Total
+        </span>
+      </div>
+
+      <div class="crm-table-wrap">
+        <table class="crm-table leads-data-table">
+          <thead>
+            <tr>
+              <th *ngIf="isSelectionMode">
+                <input type="checkbox"
+                       [checked]="isAllSelected()"
+                       (change)="toggleAll($any($event.target).checked)">
+              </th>
+
+              <th>ENQUIRY</th>
+              <th>CUSTOMER</th>
+              <th>CONTACT DETAILS</th>
+              <th>PRODUCT</th>
+              <th>STATUS</th>
+              <th>ASSIGNED TO</th>
+              <th>IMPORT</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let lead of filteredLeads"
+                class="lead-row"
+                (click)="openLeadProfile(lead.id)">
+
+              <td *ngIf="isSelectionMode">
+                <input type="checkbox"
+                       [checked]="selectedLeadIds.has(lead.id)"
+                       (click)="$event.stopPropagation()"
+                       (change)="toggleSelection(
+                         lead.id,
+                         $any($event.target).checked
+                       )">
+              </td>
+
+              <td>
+                <div class="enquiry-id">
+                  <strong>#{{ lead.id }}</strong>
+                  <span>Enquiry ID</span>
+                </div>
+              </td>
+
+              <td>
+                <div class="customer-cell">
+                  <span class="customer-avatar">
+                    {{ (getCustomerName(lead).charAt(0) || '?').toUpperCase() }}
+                  </span>
+                  <div>
+                    <strong>{{ getCustomerName(lead) }}</strong>
+                    <span>{{ lead.companyName || 'Individual Customer' }}</span>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                <div class="contact-cell">
+                  <span>
+                    <i class="bi bi-envelope"></i>
+                    {{ lead.email || 'No email' }}
+                  </span>
+                  <span>
+                    <i class="bi bi-telephone"></i>
+                    {{ lead.phone || 'No phone' }}
+                  </span>
+                  <span *ngIf="lead.city">
+                    <i class="bi bi-geo-alt"></i>
+                    {{ lead.city }}
+                  </span>
+                </div>
+              </td>
+
+              <td>
+                <span class="product-tag">
+                  {{ lead.product ? getProductLabel(lead.product) : 'Not specified' }}
+                </span>
+              </td>
+
+              <td>
+                <span class="status-badge"
+                      [ngClass]="getStatusClass(lead.status)">
+                  {{ (lead.status || 'NORMAL').replace('_', ' ') }}
+                </span>
+              </td>
+
+              <td>
+                <div class="assigned-cell">
+                  <span class="assigned-dot"
+                        [class.unassigned-dot]="!lead.assignedToName"></span>
+                  <span>{{ lead.assignedToName || 'Unassigned' }}</span>
+                </div>
+              </td>
+
+              <td>
+                <span class="import-badge"
+                      [ngClass]="getStatusClass(getImportStatus(lead))">
+                  {{ getImportStatus(lead) }}
+                </span>
+              </td>
+
+              <td (click)="$event.stopPropagation()">
+                <div class="row-actions">
+                  <button class="icon-btn view"
+                          type="button"
+                          title="View Enquiry"
+                          (click)="openLeadProfile(lead.id)">
+                    <i class="bi bi-eye"></i>
+                  </button>
+
+                  <button class="icon-btn edit"
+                          type="button"
+                          title="Edit Enquiry"
+                          (click)="editLead(lead.id)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+
+                  <button class="icon-btn follow"
+                          type="button"
+                          title="Schedule Follow-up"
+                          (click)="openFollowUpModal(lead.id)">
+                    <i class="bi bi-calendar-plus"></i>
+                  </button>
+
+                  <button class="icon-btn delete"
+                          type="button"
+                          title="Delete Enquiry"
+                          *ngIf="userRole === 'ADMIN'"
+                          (click)="deleteLead(lead.id)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="filteredLeads.length === 0">
+              <td [attr.colspan]="isSelectionMode ? 9 : 8"
+                  class="empty-cell">
+                <div class="empty-state">
+                  <i class="bi bi-search"></i>
+                  <h3>No enquiries found</h3>
+                  <p>Try changing your search or filters.</p>
+                  <button class="btn-crm btn-light"
+                          type="button"
+                          (click)="clearFilters()">
+                    Clear Filters
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PAGINATION -->
+      <div class="pagination-bar" *ngIf="totalElements > 0">
+        <div>
+          Showing <strong>{{ startRecord }}</strong> –
+          <strong>{{ endRecord }}</strong> of
+          <strong>{{ totalElements }}</strong> enquiries
+        </div>
+
+        <div class="pagination-actions">
+          <button class="btn-crm btn-light btn-small"
+                  type="button"
+                  [disabled]="isFirstPage || isLoading"
+                  (click)="firstPage()">
+            <i class="bi bi-chevron-bar-left"></i>
+          </button>
+
+          <button class="btn-crm btn-light btn-small"
+                  type="button"
+                  [disabled]="isFirstPage || isLoading"
+                  (click)="previousPage()">
+            Previous
+          </button>
+
+          <span class="page-number">
+            {{ currentPage + 1 }} / {{ totalPages }}
+          </span>
+
+          <button class="btn-crm btn-light btn-small"
+                  type="button"
+                  [disabled]="isLastPage || isLoading"
+                  (click)="nextPage()">
+            Next
+          </button>
+
+          <button class="btn-crm btn-light btn-small"
+                  type="button"
+                  [disabled]="isLastPage || isLoading"
+                  (click)="lastPage()">
+            <i class="bi bi-chevron-bar-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+
+  <!-- ================= DELETE MODAL ================= -->
+  <div class="crm-modal-overlay" *ngIf="showDeleteModal"
+       (click)="cancelDelete()">
+
+    <div class="crm-modal delete-dialog"
+         (click)="$event.stopPropagation()">
+
+      <button class="modal-close"
+              type="button"
+              [disabled]="isDeleting"
+              (click)="cancelDelete()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+      <div class="delete-icon">
+        <i class="bi bi-trash3"></i>
+      </div>
+
+      <h2>Delete Enquiry?</h2>
+      <p>This action cannot be undone. Are you sure you want to permanently delete this enquiry?</p>
+
+      <div class="delete-reference">
+        <span>ENQUIRY ID</span>
+        <strong>#{{ selectedDeleteLeadId }}</strong>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-crm btn-light"
+                type="button"
+                [disabled]="isDeleting"
+                (click)="cancelDelete()">
+          Cancel
+        </button>
+
+        <button class="btn-crm btn-danger"
+                type="button"
+                [disabled]="isDeleting"
+                (click)="confirmDelete()">
+          <i class="bi bi-trash"></i>
+          {{ isDeleting ? 'Deleting...' : 'Delete Enquiry' }}
+        </button>
+      </div>
     </div>
-
-    <div class="follow-up-details">
-
-      <p>
-        <strong>Enquiry:</strong>
-        {{ item.leadName || ('#' + item.leadId) }}
-      </p>
-
-      <p>
-        <strong>Scheduled:</strong>
-        {{ item.scheduledAt | date:'dd MMM yyyy, hh:mm a' }}
-      </p>
-
-      <p *ngIf="item.reminderAt">
-        <strong>Reminder:</strong>
-        {{ item.reminderAt | date:'dd MMM yyyy, hh:mm a' }}
-      </p>
-
-      <p *ngIf="item.assignedToName">
-        <strong>Assigned To:</strong>
-        {{ item.assignedToName }}
-      </p>
-
-      <p *ngIf="item.notes">
-        <strong>Notes:</strong>
-        {{ item.notes }}
-      </p>
-
-    </div>
-
   </div>
 
-</div>
+  <!-- ================= FOLLOW-UP MODAL ================= -->
+  <div class="crm-modal-overlay"
+       *ngIf="showFollowUpModal"
+       (click)="closeFollowUpModal()">
 
-<div class="empty-follow-ups"
-     *ngIf="followUps.length === 0">
+    <div class="crm-modal followup-dialog"
+         (click)="$event.stopPropagation()">
 
-  <p>No follow-ups found for this enquiry.</p>
+      <div class="modal-heading">
+        <div>
+          <span class="section-eyebrow">CUSTOMER ENGAGEMENT</span>
+          <h2>Schedule Follow-up</h2>
+          <p>Plan your next interaction with the customer.</p>
+        </div>
 
-</div>
+        <button class="modal-close"
+                type="button"
+                (click)="closeFollowUpModal()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <form (ngSubmit)="saveFollowUp()">
+
+        <div class="form-grid">
+          <div class="filter-field">
+            <label>Enquiry ID *</label>
+            <input type="number"
+                   name="leadId"
+                   [(ngModel)]="followUpForm.leadId"
+                   required
+                   min="1"
+                   placeholder="Enter enquiry ID">
+          </div>
+
+          <div class="filter-field">
+            <label>Follow-up Type *</label>
+            <select name="type"
+                    [(ngModel)]="followUpForm.type"
+                    required>
+              <option value="CALL">Call</option>
+              <option value="WHATSAPP">WhatsApp</option>
+              <option value="EMAIL">Email</option>
+              <option value="MEETING">Meeting</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label>Scheduled Date & Time *</label>
+            <input type="datetime-local"
+                   name="scheduledAt"
+                   [(ngModel)]="followUpForm.scheduledAt"
+                   required>
+          </div>
+
+          <div class="filter-field">
+            <label>Reminder Date & Time</label>
+            <input type="datetime-local"
+                   name="reminderAt"
+                   [(ngModel)]="followUpForm.reminderAt">
+          </div>
+
+          <div class="filter-field full-width">
+            <label>Purpose</label>
+            <input type="text"
+                   name="purpose"
+                   [(ngModel)]="followUpForm.purpose"
+                   placeholder="e.g. Loan requirement discussion">
+          </div>
+
+          <div class="filter-field full-width">
+            <label>Notes</label>
+            <textarea name="notes"
+                      rows="4"
+                      [(ngModel)]="followUpForm.notes"
+                      placeholder="Enter follow-up notes"></textarea>
+          </div>
+        </div>
+
+        <div class="crm-alert danger" *ngIf="followUpError">
+          {{ followUpError }}
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-crm btn-light"
+                  type="button"
+                  (click)="closeFollowUpModal()">
+            Cancel
+          </button>
+
+          <button class="btn-crm btn-primary"
+                  type="submit"
+                  [disabled]="isSavingFollowUp">
+            <i class="bi bi-calendar-check"></i>
+            {{ isSavingFollowUp ? 'Saving...' : 'Schedule Follow-up' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= FOLLOW-UP RESULTS ================= -->
+  <section class="crm-panel followup-results"
+           *ngIf="selectedFollowUpLeadId !== null">
+
+    <div class="panel-heading">
+      <div>
+        <span class="section-eyebrow">CUSTOMER ENGAGEMENT</span>
+        <h2>Follow-up Activities</h2>
+        <p>Enquiry #{{ selectedFollowUpLeadId }}</p>
+      </div>
+
+      <button class="btn-crm btn-light"
+              type="button"
+              (click)="selectedFollowUpLeadId = null; followUps = []">
+        <i class="bi bi-x-lg"></i>
+        Close
+      </button>
+    </div>
+
+    <div class="empty-state" *ngIf="followUps.length === 0">
+      <i class="bi bi-calendar2-check"></i>
+      <h3>No follow-ups found</h3>
+      <p>There are no follow-up activities for this enquiry.</p>
+    </div>
+
+    <div class="followup-grid" *ngIf="followUps.length > 0">
+      <div class="followup-card" *ngFor="let item of followUps">
+        <div class="followup-card-top">
+          <div>
+            <h3>{{ item.purpose || item.type }}</h3>
+            <span>{{ item.type }}</span>
+          </div>
+
+          <span class="status-badge"
+                [ngClass]="getStatusClass(item.status)">
+            {{ item.status }}
+          </span>
+        </div>
+
+        <div class="followup-meta">
+          <p><i class="bi bi-hash"></i> {{ item.leadName || ('Enquiry #' + item.leadId) }}</p>
+          <p><i class="bi bi-calendar-event"></i> {{ item.scheduledAt | date:'dd MMM yyyy, hh:mm a' }}</p>
+          <p *ngIf="item.reminderAt"><i class="bi bi-bell"></i> {{ item.reminderAt | date:'dd MMM yyyy, hh:mm a' }}</p>
+          <p *ngIf="item.assignedToName"><i class="bi bi-person"></i> {{ item.assignedToName }}</p>
+          <p *ngIf="item.notes"><i class="bi bi-card-text"></i> {{ item.notes }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
 </div>

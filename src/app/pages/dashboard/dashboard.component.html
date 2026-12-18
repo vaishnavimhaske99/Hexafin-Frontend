@@ -47,8 +47,8 @@
     <section class="stats-grid">
 
       <!-- TOTAL LEADS -->
-      <div class="stat-card"
-        (click)="openAssignedLeads()">
+     <div class="stat-card"
+     (click)="openLeads('ALL')">
 
         <div class="stat-card-top">
           <div class="stat-info">
@@ -118,9 +118,8 @@
       </div>
 
       <!-- ASSIGNED LEADS -->
-      <div class="stat-card"
-           (click)="openLeads('ALL')">
-
+   <div class="stat-card"
+     (click)="openAssignedLeads()">
         <div class="stat-card-top">
           <div class="stat-info">
             <p>Assigned Leads</p>

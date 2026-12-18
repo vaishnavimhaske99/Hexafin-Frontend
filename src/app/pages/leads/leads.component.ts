@@ -563,15 +563,7 @@ closeDateGroup(): void {
 
           this.isLoading = false;
 
-          const currentIds = new Set(
-            this.leads.map(lead => lead.id)
-          );
-
-          this.selectedLeadIds.forEach(id => {
-            if (!currentIds.has(id)) {
-              this.selectedLeadIds.delete(id);
-            }
-          });
+       
 
           console.log('Filtered Leads Response:', response);
           console.log('Total Filtered Records:', this.totalElements);
@@ -1478,6 +1470,53 @@ nextBatchPage(): void {
 }
 
 
+// BATCH SELECTION
+isBatchSelectionMode = false;
+selectedBatchLeadIds = new Set<number>();
+
+toggleBatchSelectionMode(): void {
+  this.isBatchSelectionMode = !this.isBatchSelectionMode;
+
+  if (!this.isBatchSelectionMode) {
+    this.selectedBatchLeadIds.clear();
+  }
+}
+
+toggleBatchLeadSelection(
+  leadId: number,
+  checked: boolean
+): void {
+  if (checked) {
+    this.selectedBatchLeadIds.add(leadId);
+  } else {
+    this.selectedBatchLeadIds.delete(leadId);
+  }
+}
+
+isAllBatchPageSelected(): boolean {
+  const rows = this.batchLeads?.rows ?? [];
+
+  return rows.length > 0 &&
+    rows.every(row => this.selectedBatchLeadIds.has(row.leadId));
+}
+
+toggleAllBatchPage(checked: boolean): void {
+  const rows = this.batchLeads?.rows ?? [];
+
+  for (const row of rows) {
+    if (checked) {
+      this.selectedBatchLeadIds.add(row.leadId);
+    } else {
+      this.selectedBatchLeadIds.delete(row.leadId);
+    }
+  }
+}
+
+clearBatchSelection(): void {
+  this.selectedBatchLeadIds.clear();
+}
+
+
 previousBatchPage(): void {
 
   if (this.batchCurrentPage <= 0) {
@@ -1502,7 +1541,6 @@ closeSelectedBatch(): void {
 }
 // OPEN FOLLOW-UP FOR A LEAD
 viewLeadFollowUps(leadId: number): void {
-
   this.selectedFollowUpLeadId = leadId;
   this.loadFollowUps(leadId);
 }
