@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { forkJoin } from 'rxjs';
+
 import {
   Lead,
   LeadService,
@@ -27,6 +27,9 @@ interface UserDto {
   name?: string;
   role: string;
   reportsToId?: number | null;
+ reportsTo?: {
+    id: number;
+  } | null;
 }
 
 type LeadWithRawFlag = Lead & {
@@ -694,10 +697,100 @@ closeDateGroup(): void {
   }
 
   // ELIGIBLE USERS
-  get eligibleUsers(): UserDto[] {
+// NORMALIZE ROLE
+private normalizeRole(role: string | null | undefined): string {
+  return (role || '')
+    .replace('ROLE_', '')
+    .trim()
+    .toUpperCase();
+}
+
+// GET LOGGED-IN USER ID
+private get currentUserId(): number {
+  return Number(localStorage.getItem('crm_user_id')) || 0;
+}
+
+// GET REPORTS TO ID
+private getReportsToId(user: UserDto): number | null {
+
+  if (user.reportsToId != null) {
+    return Number(user.reportsToId);
+  }
+
+  if (user.reportsTo?.id != null) {
+    return Number(user.reportsTo.id);
+  }
+
+  return null;
+}
+
+// CHECK USER UNDER CURRENT USER HIERARCHY
+private isUnderCurrentHierarchy(targetUser: UserDto): boolean {
+
+  const currentId = this.currentUserId;
+
+  if (!currentId || targetUser.id === currentId) {
+    return false;
+  }
+
+  const userMap = new Map<number, UserDto>(
+    this.allUsers.map(user => [user.id, user])
+  );
+
+  let current: UserDto | undefined = targetUser;
+  const visited = new Set<number>();
+
+  while (current) {
+
+    if (visited.has(current.id)) {
+      return false;
+    }
+
+    visited.add(current.id);
+
+    const parentId = this.getReportsToId(current);
+
+    if (!parentId) {
+      return false;
+    }
+
+    if (parentId === currentId) {
+      return true;
+    }
+
+    current = userMap.get(parentId);
+  }
+
+  return false;
+}
+
+// ELIGIBLE USERS FOR ASSIGNMENT
+get eligibleUsers(): UserDto[] {
+
+  const role = this.normalizeRole(this.userRole);
+
+  // ADMIN can assign to everyone
+  if (role === 'ADMIN') {
     return this.allUsers;
   }
 
+  // MANAGER can assign to all users under own hierarchy
+  if (role === 'MANAGER') {
+    return this.allUsers.filter(user =>
+      this.isUnderCurrentHierarchy(user)
+    );
+  }
+
+  // TEAM_LEAD can assign only to SALES users under own hierarchy
+  if (role === 'TEAM_LEAD') {
+    return this.allUsers.filter(user =>
+      this.normalizeRole(user.role) === 'SALES' &&
+      this.isUnderCurrentHierarchy(user)
+    );
+  }
+
+  return [];
+}
   // CUSTOMER DISPLAY NAME
   getCustomerName(lead: Lead): string {
 
@@ -1115,53 +1208,73 @@ bulkDeleteSelected(): void {
 }
 
   // BULK ASSIGNMENT
-  bulkAssign(): void {
+ // BULK ASSIGNMENT
+bulkAssign(): void {
 
-    if (
-      this.selectedLeadIds.size === 0 ||
-      !this.bulkAssignUserId
-    ) {
-      return;
-    }
-
-    const userId = this.bulkAssignUserId;
-    const leadIds = Array.from(this.selectedLeadIds);
-
-    this.isBulkAssigning = true;
-    this.successMessage = '';
-    this.assignmentError = '';
-
-    const requests = leadIds.map(leadId =>
-      this.leadService.assignLead(leadId, userId)
-    );
-
-    forkJoin(requests).subscribe({
-
-      next: () => {
-
-        this.isBulkAssigning = false;
-
-        this.successMessage =
-          `${leadIds.length} leads assigned successfully.`;
-
-        this.clearSelection();
-        this.isSelectionMode = false;
-
-        this.loadLeads();
-      },
-
-      error: (error) => {
-
-        console.error('Bulk Assignment Error:', error);
-
-        this.isBulkAssigning = false;
-
-        this.assignmentError =
-          'Bulk assignment failed. Please check the selected leads and try again.';
-      }
-    });
+  if (this.selectedLeadIds.size === 0) {
+    this.assignmentError = 'Please select at least one enquiry.';
+    return;
   }
-  
+
+  if (!this.bulkAssignUserId) {
+    this.assignmentError = 'Please select a team member.';
+    return;
+  }
+
+  const selectedUser = this.eligibleUsers.find(
+    user => user.id === this.bulkAssignUserId
+  );
+
+  if (!selectedUser) {
+    this.assignmentError =
+      'You are not authorized to assign leads to this user.';
+    return;
+  }
+
+  const leadIds = Array.from(this.selectedLeadIds);
+
+  const payload = {
+    leadIds: leadIds,
+    assignedToId: this.bulkAssignUserId
+  };
+
+  this.isBulkAssigning = true;
+  this.successMessage = '';
+  this.assignmentError = '';
+
+  this.http.put<any>(
+    `${this.apiUrl}/leads/bulk-assign`,
+    payload,
+    { headers: this.getHeaders() }
+  ).subscribe({
+
+    next: (response) => {
+
+      this.isBulkAssigning = false;
+
+      this.successMessage =
+        response?.message ||
+        `${leadIds.length} leads assigned successfully.`;
+
+      this.clearSelection();
+      this.isSelectionMode = false;
+
+      this.loadLeads();
+      this.loadDateGroups();
+    },
+
+    error: (error) => {
+
+      console.error('Bulk Assignment Error:', error);
+
+      this.isBulkAssigning = false;
+
+      this.assignmentError =
+        error?.error?.message ||
+        'Bulk assignment failed. Please try again.';
+    }
+  });
+}
 
   // ADD LEAD
   openAddLead(): void {
