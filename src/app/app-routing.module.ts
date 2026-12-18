@@ -163,7 +163,7 @@ const routes: Routes = [
         redirectTo: 'team-lead-dashboard',
         pathMatch: 'full'
       },
-
+{ path: 'my-leads', component: MyLeadsComponent },
       { path: 'my-organization', component: MyOrganizationComponent },
 
       // Leads

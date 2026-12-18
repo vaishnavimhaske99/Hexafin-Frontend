@@ -66,45 +66,64 @@ export class MyLeadsComponent implements OnInit {
   }
 
   // LOAD ASSIGNED LEADS
+
+  // LOAD ALL ASSIGNED LEADS
   loadMyLeads(): void {
 
     this.loading = true;
     this.errorMessage = '';
+    this.leads = [];
 
-    this.leadService.getMyLeads().subscribe({
+    const pageSize = 100;
+    let currentPage = 0;
+    const allLeads: Lead[] = [];
 
-      next: (response: Lead[]) => {
+    const loadNextPage = (): void => {
 
-        this.leads = response ?? [];
+      this.leadService.getMyLeadsPage(currentPage, pageSize)
+        .subscribe({
 
-        this.currentPage = 1;
-        this.loading = false;
-      },
+          next: (response) => {
 
-      error: (error) => {
+            const pageContent = response.content ?? [];
 
-        console.error('Unable to load assigned leads:', error);
+            allLeads.push(...pageContent);
 
-        if (error.status === 401) {
-          this.errorMessage =
-            'Your session has expired. Please log in again.';
+            if (!response.last && pageContent.length > 0) {
+              currentPage++;
+              loadNextPage();
+              return;
+            }
 
-        } else if (error.status === 403) {
-          this.errorMessage =
-            'You do not have permission to view these leads.';
+            this.leads = allLeads;
+            this.currentPage = 1;
+            this.loading = false;
+          },
 
-        } else if (error.status === 0) {
-          this.errorMessage =
-            'Cannot connect to the backend server.';
+          error: (error) => {
 
-        } else {
-          this.errorMessage =
-            'Unable to load your leads. Please try again.';
-        }
+            console.error('Unable to load assigned leads:', error);
 
-        this.loading = false;
-      }
-    });
+            if (error.status === 401) {
+              this.errorMessage =
+                'Your session has expired. Please log in again.';
+            } else if (error.status === 403) {
+              this.errorMessage =
+                'You do not have permission to view these leads.';
+            } else if (error.status === 0) {
+              this.errorMessage =
+                'Cannot connect to the backend server.';
+            } else {
+              this.errorMessage =
+                'Unable to load your leads. Please try again.';
+            }
+
+            this.loading = false;
+          }
+        });
+    };
+
+    loadNextPage();
   }
 
   // FILTER SELECTION

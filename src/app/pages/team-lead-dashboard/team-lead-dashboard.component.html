@@ -1,302 +1,413 @@
+
 <div class="dashboard-container">
 
-  <!-- ================= HEADER ================= -->
-  <header class="dashboard-header">
-    <div>
-      <p class="eyebrow">TEAM LEAD WORKSPACE</p>
-      <h1>{{ currentUserName }}'s Dashboard</h1>
-      <p class="subtitle">Manage your sales team and assign leads.</p>
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input
+        type="text"
+        placeholder="Search leads, users..."
+        [(ngModel)]="searchText">
     </div>
-    <div class="header-actions">
-      <button class="btn-outline" (click)="openMyOrganization()">
-        🏢 My Organization
+
+    <div class="header-right">
+      <button class="notification-btn">
+        <i class="bi bi-bell"></i>
+        <span class="notification-count">3</span>
       </button>
-      <button class="btn-primary" (click)="loadDashboard()" [disabled]="isLoading">
-        ⟳ Refresh
-      </button>
+
+      <div class="header-avatar">
+        <i class="bi bi-person-fill"></i>
+      </div>
     </div>
   </header>
 
-  <!-- ================= MESSAGES ================= -->
-  <div *ngIf="isLoading" class="loading-message">Loading dashboard...</div>
-  <div *ngIf="errorMessage" class="alert alert-error">{{ errorMessage }}</div>
-  <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+  <!-- WELCOME SECTION -->
+  <section class="welcome-section">
+    <div class="welcome-left">
+      <div class="welcome-avatar">
+        <i class="bi bi-person-fill"></i>
+        <span class="online-dot"></span>
+      </div>
+
+      <div>
+        <h1>Welcome back, {{ currentUserName }}!</h1>
+        <p>Here's your team performance overview for this month.</p>
+      </div>
+    </div>
+
+    <div class="welcome-actions">
+      <select class="period-select" [(ngModel)]="selectedPeriod">
+        <option value="THIS_MONTH">This Month</option>
+        <option value="THIS_WEEK">This Week</option>
+        <option value="TODAY">Today</option>
+        <option value="THIS_YEAR">This Year</option>
+      </select>
+
+      <button class="organization-btn" (click)="openMyOrganization()">
+        <i class="bi bi-buildings"></i>
+        My Organization
+      </button>
+    </div>
+  </section>
+
+  <!-- ALERT MESSAGES -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-section" *ngIf="isLoading">
+    <div class="spinner-border text-primary"></div>
+    <p>Loading dashboard...</p>
+  </div>
 
   <ng-container *ngIf="!isLoading">
 
-    <!-- ================= STATS CARDS ================= -->
+    <!-- KPI CARDS -->
     <section class="stats-grid">
-      <div class="stat-card" role="button" tabindex="0"
-           (click)="openTeamList()" (keydown.enter)="openTeamList()">
-        <div class="stat-icon blue">👥</div>
+
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <i class="bi bi-people-fill"></i>
+        </div>
         <div class="stat-content">
-          <span class="stat-label">My Team</span>
-          <strong>{{ stats.totalSales }}</strong>
-          <span class="stat-desc">Sales Users</span>
-        </div>
-      </div>
-
-      <div class="stat-card" role="button" tabindex="0"
-           (click)="openLeadsList('ALL')" (keydown.enter)="openLeadsList('ALL')">
-        <div class="stat-icon green">📋</div>
-        <div class="stat-content">
-          <span class="stat-label">Total Leads</span>
-          <strong>{{ stats.totalLeads }}</strong>
-          <span class="stat-desc">Team leads</span>
-        </div>
-      </div>
-
-      <div class="stat-card" role="button" tabindex="0"
-           (click)="openLeadsList('NEW')" (keydown.enter)="openLeadsList('NEW')">
-        <div class="stat-icon orange">✨</div>
-        <div class="stat-content">
-          <span class="stat-label">New Leads</span>
-          <strong>{{ stats.newLeads }}</strong>
-          <span class="stat-desc">Awaiting contact</span>
-        </div>
-      </div>
-
-      <div class="stat-card" role="button" tabindex="0"
-           (click)="openLeadsList('WON')" (keydown.enter)="openLeadsList('WON')">
-        <div class="stat-icon purple">🏆</div>
-        <div class="stat-content">
-          <span class="stat-label">Won Leads</span>
-          <strong>{{ stats.wonLeads }}</strong>
-          <span class="stat-desc">Conversion: {{ stats.conversionRate }}%</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= TEAM LIST VIEW ================= -->
-    <section class="panel" *ngIf="selectedView === 'TEAM'">
-      <div class="panel-header">
-        <div>
-          <h2>My Sales Team ({{ mySalesTeam.length }})</h2>
-          <p>Click a member to open their profile.</p>
-        </div>
-        <button class="btn-outline" (click)="backToDashboard()">← Back</button>
-      </div>
-
-      <div class="team-grid" *ngIf="mySalesTeam.length > 0">
-        <!-- ✅ UPDATED: memberInitials() + mobile -->
-        <div class="team-card"
-             *ngFor="let member of mySalesTeam"
-             role="button"
-             tabindex="0"
-             (click)="openUserProfile(member.id)"
-             (keydown.enter)="openUserProfile(member.id)">
-          <div class="member-avatar">
-            {{ memberInitials(member) }}
+          <h3>My Team</h3>
+          <h2>{{ stats.totalSales }}</h2>
+          <div class="stat-footer">
+            <span>Sales Users</span>
+            <span class="growth"><i class="bi bi-arrow-up"></i> Team</span>
           </div>
-          <div class="member-info">
-            <strong>{{ member.firstName }} {{ member.lastName }}</strong>
-            <span class="role-badge">{{ member.role }}</span>
-            <p class="email">{{ member.email }}</p>
-            <p class="mobile" *ngIf="member.mobile">📱 {{ member.mobile }}</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <i class="bi bi-clipboard-data-fill"></i>
+        </div>
+        <div class="stat-content">
+          <h3>Total Leads</h3>
+          <h2>{{ stats.totalLeads }}</h2>
+          <div class="stat-footer">
+            <span>Team Enquiries</span>
+            <span class="growth"><i class="bi bi-arrow-up"></i> Total</span>
           </div>
-          <span class="arrow">→</span>
         </div>
       </div>
 
-      <div *ngIf="mySalesTeam.length === 0" class="empty-state">
-        <span class="empty-icon">👥</span>
-        <strong>No sales team members yet</strong>
-        <p>Ask Admin to add Sales users under you.</p>
-      </div>
-    </section>
-
-    <!-- ================= LEADS LIST VIEW ================= -->
-    <section class="panel" *ngIf="selectedView === 'LEADS'">
-      <div class="panel-header">
-        <div>
-          <h2>
-            {{ selectedFilter === 'ALL' ? 'All Team Leads' :
-               selectedFilter === 'NEW' ? 'New Leads' :
-               selectedFilter === 'WON' ? 'Won Leads' :
-               selectedFilter === 'LOST' ? 'Lost Leads' :
-               'Active Leads' }}
-            ({{ filteredLeads.length }})
-          </h2>
-          <p>Click a lead name to open its profile.</p>
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          <i class="bi bi-trophy-fill"></i>
         </div>
-        <button class="btn-outline" (click)="backToDashboard()">← Back</button>
+        <div class="stat-content">
+          <h3>Won Leads</h3>
+          <h2>{{ stats.wonLeads }}</h2>
+          <div class="stat-footer">
+            <span>Conversion: {{ stats.conversionRate }}%</span>
+            <span class="growth"><i class="bi bi-arrow-up"></i> Won</span>
+          </div>
+        </div>
       </div>
 
-      <!-- FILTER TABS -->
-      <div class="filter-tabs">
-        <button [class.active]="selectedFilter === 'ALL'" (click)="selectFilter('ALL')">All</button>
-        <button [class.active]="selectedFilter === 'NEW'" (click)="selectFilter('NEW')">New</button>
-        <button [class.active]="selectedFilter === 'ACTIVE'" (click)="selectFilter('ACTIVE')">Active</button>
-        <button [class.active]="selectedFilter === 'WON'" (click)="selectFilter('WON')">Won</button>
-        <button [class.active]="selectedFilter === 'LOST'" (click)="selectFilter('LOST')">Lost</button>
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+        <div class="stat-content">
+          <h3>Active Leads</h3>
+          <h2>{{ stats.activeLeads }}</h2>
+          <div class="stat-footer">
+            <span>In Progress</span>
+            <span class="growth"><i class="bi bi-arrow-up"></i> Active</span>
+          </div>
+        </div>
       </div>
 
-      <!-- LEADS TABLE -->
-      <div class="table-wrapper" *ngIf="filteredLeads.length > 0">
-        <table class="leads-table">
-          <thead>
-            <tr>
-              <th>LEAD</th>
-              <th>PRODUCT</th>
-              <th>STATUS</th>
-              <th>ASSIGNED TO</th>
-              <th>ASSIGN TO SALES</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let lead of filteredLeads">
-              <td>
-                <button type="button" class="lead-identity" (click)="openLeadProfile(lead.id)">
-                  <span class="avatar">{{ getInitials(lead) }}</span>
-                  <span class="lead-text">
-                    <strong>{{ getFullName(lead) }}</strong>
-                    <small>{{ lead.companyName || lead.email || 'No company' }}</small>
-                  </span>
-                </button>
-              </td>
-              <td>{{ lead.product || '—' }}</td>
-              <td>
-                <span class="status-badge" [ngClass]="'status-' + getStatusClass(lead.status)">
-                  {{ lead.status }}
-                </span>
-              </td>
-              <td>{{ getAssignedName(lead) }}</td>
-              <td>
-                <select class="field-select"
-                        [value]="lead.assignedToId || ''"
-                        (click)="$event.stopPropagation()"
-                        (change)="onAssignSelection(lead.id, $event)">
-                  <option value="">-- Assign --</option>
-                  <option *ngFor="let member of mySalesTeam" [value]="member.id">
-                    {{ member.firstName }} {{ member.lastName }}
-                  </option>
-                </select>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div *ngIf="filteredLeads.length === 0" class="empty-state">
-        <span class="empty-icon">⌕</span>
-        <strong>No {{ selectedFilter.toLowerCase() }} leads found</strong>
-        <p>Try a different filter.</p>
-        <button class="btn-outline" (click)="selectFilter('ALL')">View All</button>
-      </div>
     </section>
 
-    <!-- ================= DEFAULT DASHBOARD VIEW ================= -->
-    <ng-container *ngIf="selectedView === 'DASHBOARD'">
+    <!-- PERFORMANCE + TEAM -->
+    <section class="middle-grid">
 
-      <!-- MY SALES TEAM -->
-      <section class="panel">
+      <!-- TEAM PERFORMANCE -->
+      <div class="panel performance-panel">
         <div class="panel-header">
-          <div>
-            <h2>My Sales Team ({{ mySalesTeam.length }})</h2>
-            <p>Click a member to open their profile.</p>
+          <div class="panel-title">
+            <i class="bi bi-bar-chart-fill"></i>
+            <h2>Team Performance</h2>
           </div>
-          <button class="btn-outline" (click)="openTeamList()">View Team →</button>
+
+          <button class="text-action" (click)="openLeadsList('ALL')">
+            View Report <i class="bi bi-arrow-right"></i>
+          </button>
         </div>
 
-        <div class="team-grid" *ngIf="mySalesTeam.length > 0">
-          <!-- ✅ UPDATED: memberInitials() + mobile -->
-          <div class="team-card"
-               *ngFor="let member of mySalesTeam"
-               role="button"
-               tabindex="0"
-               (click)="openUserProfile(member.id)"
-               (keydown.enter)="openUserProfile(member.id)">
+        <div class="chart-legend">
+          <span><i class="legend-dot leads-dot"></i> Leads</span>
+          <span><i class="legend-dot won-dot"></i> Won</span>
+        </div>
+
+        <div class="performance-chart">
+          <div class="chart-y-axis">
+            <span>150</span>
+            <span>100</span>
+            <span>50</span>
+            <span>0</span>
+          </div>
+
+          <div class="chart-area">
+            <div class="chart-grid-lines">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+
+            <div class="chart-bars">
+              <div class="chart-day" *ngFor="let day of weeklyPerformance">
+                <div class="bar-group">
+                  <div class="bar leads-bar"
+                       [style.height.%]="day.leadsPercent"
+                       [title]="'Leads: ' + day.leads">
+                  </div>
+                  <div class="bar won-bar"
+                       [style.height.%]="day.wonPercent"
+                       [title]="'Won: ' + day.won">
+                  </div>
+                </div>
+                <span class="day-label">{{ day.day }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SALES TEAM -->
+      <div class="panel team-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="bi bi-person-fill"></i>
+            <h2>My Sales Team ({{ mySalesTeam.length }})</h2>
+          </div>
+
+          <button class="text-action" (click)="openTeamList()">
+            View All <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+
+        <div class="team-members" *ngIf="mySalesTeam.length > 0">
+          <div class="team-member"
+               *ngFor="let member of mySalesTeam.slice(0, 4)"
+               (click)="openUserProfile(member.id)">
+
             <div class="member-avatar">
               {{ memberInitials(member) }}
+              <span class="member-online"></span>
             </div>
-            <div class="member-info">
-              <strong>{{ member.firstName }} {{ member.lastName }}</strong>
-              <span class="role-badge">{{ member.role }}</span>
-              <p class="email">{{ member.email }}</p>
-              <p class="mobile" *ngIf="member.mobile">📱 {{ member.mobile }}</p>
+
+            <h4>{{ member.firstName }} {{ member.lastName }}</h4>
+            <p>Sales</p>
+          </div>
+
+          <div class="more-members"
+               *ngIf="mySalesTeam.length > 4"
+               (click)="openTeamList()">
+            <div class="more-avatar">
+              <i class="bi bi-people-fill"></i>
             </div>
-            <span class="arrow">→</span>
+            <span>+{{ mySalesTeam.length - 4 }} more</span>
           </div>
         </div>
 
-        <div *ngIf="mySalesTeam.length === 0" class="empty-state">
-          <strong>No sales team members yet</strong>
-          <p>Ask Admin to add Sales users under you.</p>
+        <div class="empty-team" *ngIf="mySalesTeam.length === 0">
+          <i class="bi bi-people"></i>
+          <p>No Sales Users found in your team.</p>
         </div>
-      </section>
+      </div>
+
+    </section>
+
+    <!-- LEADS + QUICK ACTIONS -->
+    <section class="bottom-grid">
 
       <!-- LEADS TO ASSIGN -->
-      <section class="panel">
+      <div class="panel leads-panel">
         <div class="panel-header">
-          <div>
-            <h2>Leads to Assign ({{ filteredLeads.length }})</h2>
-            <p>Filter: {{ selectedFilter }}</p>
+          <div class="panel-title">
+            <i class="bi bi-people-fill"></i>
+            <h2>Team Leads ({{ teamLeads.length }})</h2>
           </div>
-          <button class="btn-outline" (click)="openLeadsList('ALL')">View All Leads →</button>
+
+          <button class="text-action" (click)="openLeadsList('ALL')">
+            View All Leads <i class="bi bi-arrow-right"></i>
+          </button>
         </div>
 
-        <!-- Filter Tabs -->
+        <!-- FILTER TABS -->
         <div class="filter-tabs">
-          <button [class.active]="selectedFilter === 'ALL'" (click)="selectFilter('ALL')">All</button>
-          <button [class.active]="selectedFilter === 'NEW'" (click)="selectFilter('NEW')">New</button>
-          <button [class.active]="selectedFilter === 'ACTIVE'" (click)="selectFilter('ACTIVE')">Active</button>
-          <button [class.active]="selectedFilter === 'WON'" (click)="selectFilter('WON')">Won</button>
-          <button [class.active]="selectedFilter === 'LOST'" (click)="selectFilter('LOST')">Lost</button>
+          <button
+            [class.active]="selectedFilter === 'ALL'"
+            (click)="selectFilter('ALL')">
+            All ({{ stats.totalLeads }})
+          </button>
+
+          <button
+            [class.active]="selectedFilter === 'NEW'"
+            (click)="selectFilter('NEW')">
+            New ({{ stats.newLeads }})
+          </button>
+
+          <button
+            [class.active]="selectedFilter === 'ACTIVE'"
+            (click)="selectFilter('ACTIVE')">
+            Active ({{ stats.activeLeads }})
+          </button>
+
+          <button
+            [class.active]="selectedFilter === 'WON'"
+            (click)="selectFilter('WON')">
+            Won ({{ stats.wonLeads }})
+          </button>
+
+          <button
+            [class.active]="selectedFilter === 'LOST'"
+            (click)="selectFilter('LOST')">
+            Lost ({{ stats.lostLeads }})
+          </button>
         </div>
 
-        <div class="table-wrapper" *ngIf="filteredLeads.length > 0">
+        <!-- LEADS TABLE -->
+        <div class="table-wrapper">
           <table class="leads-table">
             <thead>
               <tr>
-                <th>LEAD</th>
-                <th>PRODUCT</th>
-                <th>STATUS</th>
-                <th>ASSIGNED TO</th>
-                <th>ASSIGN TO SALES</th>
+                <th>Lead</th>
+                <th>Product</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th>Action</th>
               </tr>
             </thead>
+
             <tbody>
               <tr *ngFor="let lead of filteredLeads">
+
                 <td>
-                  <button type="button" class="lead-identity" (click)="openLeadProfile(lead.id)">
-                    <span class="avatar">{{ getInitials(lead) }}</span>
-                    <span class="lead-text">
+                  <div class="lead-info"
+                       (click)="openLeadProfile(lead.id)">
+                    <div class="lead-avatar">
+                      {{ getInitials(lead) }}
+                    </div>
+                    <div>
                       <strong>{{ getFullName(lead) }}</strong>
-                      <small>{{ lead.companyName || lead.email || 'No company' }}</small>
-                    </span>
-                  </button>
+                      <small>{{ lead.email || 'No email' }}</small>
+                    </div>
+                  </div>
                 </td>
-                <td>{{ lead.product || '—' }}</td>
+
+                <td>{{ lead.product || 'N/A' }}</td>
+
                 <td>
-                  <span class="status-badge" [ngClass]="'status-' + getStatusClass(lead.status)">
+                  <span class="status-badge"
+                        [ngClass]="getStatusClass(lead.status)">
                     {{ lead.status }}
                   </span>
                 </td>
+
                 <td>{{ getAssignedName(lead) }}</td>
+
                 <td>
-                  <select class="field-select"
-                          [value]="lead.assignedToId || ''"
-                          (click)="$event.stopPropagation()"
-                          (change)="onAssignSelection(lead.id, $event)">
-                    <option value="">-- Assign --</option>
-                    <option *ngFor="let member of mySalesTeam" [value]="member.id">
+                  <select
+                    class="assign-select"
+                    [disabled]="assignLoading"
+                    [value]="lead.assignedToId || ''"
+                    (change)="onAssignSelection(lead.id, $event)">
+
+                    <option value="" disabled>Assign</option>
+
+                    <option
+                      *ngFor="let member of mySalesTeam"
+                      [value]="member.id">
                       {{ member.firstName }} {{ member.lastName }}
                     </option>
                   </select>
                 </td>
+
               </tr>
+
+              <tr *ngIf="filteredLeads.length === 0">
+                <td colspan="5" class="empty-row">
+                  <i class="bi bi-inbox"></i>
+                  <p>No leads found.</p>
+                </td>
+              </tr>
+
             </tbody>
           </table>
         </div>
+      </div>
 
-        <div *ngIf="filteredLeads.length === 0" class="empty-state">
-          <strong>No {{ selectedFilter.toLowerCase() }} leads found</strong>
-          <p>Try a different filter.</p>
-          <button class="btn-outline" (click)="selectFilter('ALL')">View All</button>
+      <!-- QUICK ACTIONS -->
+      <div class="quick-actions-column">
+
+        <div class="panel quick-actions-panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <i class="bi bi-lightning-charge-fill"></i>
+              <h2>Quick Actions</h2>
+            </div>
+          </div>
+
+          <div class="quick-actions-grid">
+
+            <button (click)="openTeamList()">
+              <i class="bi bi-people-fill"></i>
+              <span>View Team</span>
+            </button>
+
+            <button (click)="openLeadsList('ALL')">
+              <i class="bi bi-list-ul"></i>
+              <span>View All Leads</span>
+            </button>
+
+            <button (click)="openMyOrganization()">
+              <i class="bi bi-buildings-fill"></i>
+              <span>My Organization</span>
+            </button>
+
+            <button (click)="openLeadsList('WON')">
+              <i class="bi bi-bar-chart-fill"></i>
+              <span>Won Leads</span>
+            </button>
+
+          </div>
         </div>
-      </section>
 
-    </ng-container>
+        <!-- INSIGHTS CARD -->
+        <div class="insights-card">
+          <div class="insights-icon">
+            <i class="bi bi-rocket-takeoff-fill"></i>
+          </div>
+
+          <div>
+            <h3>Boost Your Team</h3>
+            <p>Achieve more together!</p>
+            <button (click)="openTeamList()">
+              View Insights <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+
+          <i class="bi bi-bar-chart-fill insights-bg-icon"></i>
+        </div>
+
+      </div>
+
+    </section>
 
   </ng-container>
+
 </div>

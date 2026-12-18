@@ -1,65 +1,162 @@
-<aside class="team-sidebar">
-  
-  <!-- Brand -->
+
+<!-- MOBILE HAMBURGER BUTTON -->
+<button
+  type="button"
+  class="mobile-menu-btn"
+  (click)="toggleMobileMenu()"
+  aria-label="Open navigation">
+  <span></span>
+  <span></span>
+  <span></span>
+</button>
+
+<!-- MOBILE OVERLAY -->
+<div
+  class="sidebar-overlay"
+  [class.show]="isMobileMenuOpen"
+  (click)="closeMobileMenu()">
+</div>
+
+<!-- SIDEBAR -->
+<aside
+  class="user-sidebar"
+  [class.mobile-open]="isMobileMenuOpen">
+
+  <!-- BRAND -->
   <div class="sidebar-brand">
-    <div class="brand-logo">T</div>
-    <h2>Team Workspace</h2>
+
+    <div class="brand-icon">
+      <img src="assets/logo1.jpeg" alt="CRM Logo">
+    </div>
+
+    <div class="brand-text">
+      <h2>CRM Portal</h2>
+      <span>Team Lead Workspace</span>
+    </div>
+
+    <button
+      type="button"
+      class="mobile-close-btn"
+      (click)="closeMobileMenu()">
+      ✕
+    </button>
+
   </div>
 
-  <!-- Menu -->
-  <nav class="sidebar-menu">
-    
-    <!-- ✅ Dashboard -->
-    <a routerLink="/team-lead-dashboard" 
-       routerLinkActive="active" 
-       [routerLinkActiveOptions]="{ exact: false }"
-       class="menu-item">
-      <span class="menu-icon">📊</span> Dashboard
+  <!-- WORKSPACE -->
+  <div class="sidebar-section-label">
+    WORKSPACE
+  </div>
+
+  <nav class="sidebar-nav">
+
+    <!-- DASHBOARD -->
+    <a
+      routerLink="/team-lead-dashboard"
+      [queryParams]="{ view: 'DASHBOARD' }"
+      routerLinkActive="active"
+      class="nav-item"
+      (click)="closeMobileMenu()">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">My Dashboard</span>
     </a>
 
-    <!-- ✅ My Team (Team Leads page) -->
-    <a routerLink="/team-lead-dashboard" 
-       routerLinkActive="active" 
-       [routerLinkActiveOptions]="{ exact: true }"
-       class="menu-item">
-      <span class="menu-icon">👥</span> My Team
+    <!-- MY SALES TEAM -->
+    <a
+      routerLink="/team-lead-dashboard"
+      [queryParams]="{ view: 'TEAM' }"
+      routerLinkActive="active"
+      class="nav-item"
+      (click)="closeMobileMenu()">
+      <span class="nav-icon">👥</span>
+      <span class="nav-label">My Sales Team</span>
     </a>
 
-    <!-- ✅ Leads (Team Lead चे सगळे लीड्स) -->
-    <a routerLink="/leads" 
-       routerLinkActive="active" 
-       class="menu-item">
-      <span class="menu-icon">📋</span> Leads
+    <!-- TEAM LEADS -->
+    <a
+      routerLink="/team-lead-dashboard"
+      [queryParams]="{ view: 'LEADS' }"
+      routerLinkActive="active"
+      class="nav-item"
+      (click)="closeMobileMenu()">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">Team Leads</span>
     </a>
 
-    <!-- ✅ Customers -->
-    <a routerLink="/customers" 
-       routerLinkActive="active" 
-       class="menu-item">
-      <span class="menu-icon">👤</span> Customers
+    <!-- MY LEADS -->
+ <a
+  routerLink="/my-leads"
+  routerLinkActive="active"
+  class="nav-item"
+  (click)="closeMobileMenu()">
+
+  <span class="nav-icon">🗂️</span>
+  <span class="nav-label">My Leads</span>
+</a>
+    <!-- CUSTOMERS -->
+    <a
+      routerLink="/customers"
+      routerLinkActive="active"
+      class="nav-item"
+      (click)="closeMobileMenu()">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Customers</span>
     </a>
 
-    <!-- ✅ My Organization -->
-    <a routerLink="/my-organization" 
-       routerLinkActive="active" 
-       class="menu-item">
-      <span class="menu-icon">🏢</span> My Organization
+    <!-- TASKS -->
+    <a
+      routerLink="/tasks"
+      routerLinkActive="active"
+      class="nav-item"
+      (click)="closeMobileMenu()">
+      <span class="nav-icon">✓</span>
+      <span class="nav-label">My Tasks</span>
     </a>
 
-    <!-- ✅ My Profile -->
-    <a routerLink="/user-profile" 
-       routerLinkActive="active" 
-       class="menu-item">
-      <span class="menu-icon">👤</span> My Profile
+    <!-- FOLLOW UPS -->
+    <a
+      routerLink="/follow-ups"
+      routerLinkActive="active"
+      class="nav-item"
+      (click)="closeMobileMenu()">
+      <span class="nav-icon">📅</span>
+      <span class="nav-label">Follow-up Management</span>
+    </a>
+
+    <!-- PRIVATE CHAT -->
+    <a
+      routerLink="/chat"
+      routerLinkActive="active"
+      class="nav-item"
+      (click)="closeMobileMenu()">
+      <span class="nav-icon">💬</span>
+      <span class="nav-label">Private Chat</span>
     </a>
 
   </nav>
 
-  <!-- Footer -->
-  <div class="sidebar-footer">
-    <button type="button" (click)="logout()" class="logout-btn">
-      <span class="menu-icon">🚪</span> Logout
+  <!-- BOTTOM SECTION -->
+  <div class="sidebar-bottom">
+
+    <!-- PROFILE -->
+    <a
+      routerLink="/users"
+      routerLinkActive="active"
+      class="nav-item"
+      (click)="closeMobileMenu()">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">My Profile</span>
+    </a>
+
+    <!-- LOGOUT -->
+    <button
+      type="button"
+      class="nav-item logout-item"
+      (click)="logout()">
+      <span class="nav-icon">🚪</span>
+      <span class="nav-label">Logout</span>
     </button>
+
   </div>
 
 </aside>

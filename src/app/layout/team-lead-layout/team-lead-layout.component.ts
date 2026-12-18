@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+
+import { Component, HostListener } from '@angular/core';
 
 @Component({
   selector: 'app-team-lead-layout',
@@ -7,4 +8,30 @@ import { Component } from '@angular/core';
 })
 export class TeamLeadLayoutComponent {
 
+  isMobileView = false;
+  isSidebarOpen = false;
+
+  constructor() {
+    this.checkScreenSize();
+  }
+
+  // Screen size detect
+  @HostListener('window:resize')
+  checkScreenSize(): void {
+    this.isMobileView = window.innerWidth <= 768;
+
+    if (!this.isMobileView) {
+      this.isSidebarOpen = false;
+    }
+  }
+
+  // Sidebar toggle
+  toggleSidebar(): void {
+    this.isSidebarOpen = !this.isSidebarOpen;
+  }
+
+  // Sidebar close
+  closeSidebar(): void {
+    this.isSidebarOpen = false;
+  }
 }
