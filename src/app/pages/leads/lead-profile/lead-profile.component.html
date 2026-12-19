@@ -1346,108 +1346,226 @@
         </div>
       </div>
 
-      <!-- ═══════════ 5. LOAN DETAILS ═══════════ -->
-      <div class="form-section">
-        <div class="form-section-header">
-          <span class="section-icon">💰</span>
-          <h3>Current Loan Requirement</h3>
-        </div>
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Loan Type <span class="required">*</span></label>
-            <select [(ngModel)]="customerForm.loanType" class="form-control">
-              <option value="">Select Loan Type</option>
-              <option value="HOME_LOAN">🏠 Home Loan</option>
-              <option value="PERSONAL_LOAN">👤 Personal Loan</option>
-              <option value="BUSINESS_LOAN">💼 Business Loan</option>
-              <option value="LOAN_AGAINST_PROPERTY">🏢 Loan Against Property</option>
-              <option value="CAR_LOAN">🚗 Car Loan</option>
-              <option value="LOAN_AGAINST_SECURITIES">📈 Loan Against Securities</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Loan Purpose</label>
-            <input type="text" [(ngModel)]="customerForm.loanPurpose" class="form-control" placeholder="E.g. Home Purchase" />
-          </div>
-          <div class="form-group">
-            <label>Loan Amount (₹) <span class="required">*</span></label>
-            <input type="number" [(ngModel)]="customerForm.loanAmount" class="form-control" />
-          </div>
-          <div class="form-group">
-            <label>Tenure (Months) <span class="required">*</span></label>
-            <input type="number" [(ngModel)]="customerForm.tenureMonths" class="form-control" />
-          </div>
-          <div class="form-group">
-            <label>Interest Rate (%)</label>
-            <input type="number" [(ngModel)]="customerForm.interestRate" step="0.01" class="form-control" />
-          </div>
-          <div class="form-group">
-            <label>Expected EMI (₹)</label>
-            <input type="number" [(ngModel)]="customerForm.expectedEmi" class="form-control" />
-          </div>
-          <div class="form-group">
-            <label>Down Payment (₹)</label>
-            <input type="number" [(ngModel)]="customerForm.downPayment" class="form-control" />
-          </div>
-          <div class="form-group">
-            <label>Urgency</label>
-            <select [(ngModel)]="customerForm.urgency" class="form-control">
-              <option *ngFor="let u of urgencies" [value]="u">{{ u }}</option>
-            </select>
-          </div>
-        </div>
+    
+<!-- ═══════════ 5. LOAN DETAILS ═══════════ -->
+<div class="form-section">
+  <div class="form-section-header">
+    <span class="section-icon">💰</span>
+    <h3>Current Loan Requirement</h3>
+  </div>
+
+  <div class="form-grid">
+    <div class="form-group">
+      <label>Loan Type <span class="required">*</span></label>
+      <select [(ngModel)]="customerForm.loanType" class="form-control">
+        <option value="">Select Loan Type</option>
+        <option value="HOME_LOAN">🏠 Home Loan</option>
+        <option value="PERSONAL_LOAN">👤 Personal Loan</option>
+        <option value="BUSINESS_LOAN">💼 Business Loan</option>
+        <option value="LOAN_AGAINST_PROPERTY">🏢 Loan Against Property</option>
+        <option value="CAR_LOAN">🚗 Car Loan</option>
+        <option value="LOAN_AGAINST_SECURITIES">📈 Loan Against Securities</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Loan Purpose</label>
+      <input type="text" [(ngModel)]="customerForm.loanPurpose"
+        class="form-control" placeholder="E.g. Home Purchase" />
+    </div>
+
+    <!-- Loan Amount -->
+    <div class="form-group">
+      <label>Loan Amount <span class="required">*</span></label>
+      <div class="amount-input-group">
+        <input type="number" min="0" step="any"
+          [(ngModel)]="amountDisplay.loanAmount"
+          (ngModelChange)="updateAmount('loanAmount')"
+          class="form-control" placeholder="Enter amount" />
+
+        <select [(ngModel)]="amountUnit.loanAmount"
+          (ngModelChange)="changeAmountUnit('loanAmount')"
+          class="form-control amount-unit">
+          <option *ngFor="let unit of amountUnits" [value]="unit.value">
+            {{ unit.label }}
+          </option>
+        </select>
       </div>
+      <small class="amount-preview">
+        ₹{{ customerForm.loanAmount || 0 | number:'1.0-0':'en-IN' }}
+      </small>
+    </div>
 
-      <!-- ═══════════ 6. FINANCIAL DETAILS ═══════════ -->
-      <div class="form-section">
-        <div class="form-section-header">
-          <span class="section-icon">📊</span>
-          <h3>Financial Details</h3>
-        </div>
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Monthly Salary (₹)</label>
-            <input type="number" [(ngModel)]="customerForm.monthlyIncome" class="form-control" />
-          </div>
-          <div class="form-group">
-            <label>Other Income (₹)</label>
-            <input type="number" [(ngModel)]="customerForm.otherIncome" class="form-control" />
-          </div>
-          <div class="form-group">
-            <label>Property Value (₹)</label>
-            <input type="number" [(ngModel)]="customerForm.propertyValue" class="form-control" />
-          </div>
-          <div class="form-group">
-            <label>Existing EMI (₹)</label>
-            <input type="number" [(ngModel)]="customerForm.existingEmi" class="form-control" />
-          </div>
-          <div class="form-group">
-            <label>CIBIL Score (300-900)</label>
-            <input type="number" [(ngModel)]="customerForm.cibilScore" min="300" max="900" class="form-control" />
-          </div>
-        </div>
+    <div class="form-group">
+      <label>Tenure (Months) <span class="required">*</span></label>
+      <input type="number" [(ngModel)]="customerForm.tenureMonths"
+        class="form-control" />
+    </div>
 
-        <!-- Annual income preview -->
-        <div class="income-preview-inline">
-          <span>Estimated Annual Income:</span>
-          <strong>₹{{ formTotalAnnualIncome | number:'1.0-0' }}</strong>
-        </div>
+    <div class="form-group">
+      <label>Interest Rate (%)</label>
+      <input type="number" [(ngModel)]="customerForm.interestRate"
+        step="0.01" class="form-control" />
+    </div>
+
+    <!-- Expected EMI -->
+    <div class="form-group">
+      <label>Expected EMI</label>
+      <div class="amount-input-group">
+        <input type="number" min="0" step="any"
+          [(ngModel)]="amountDisplay.expectedEmi"
+          (ngModelChange)="updateAmount('expectedEmi')"
+          class="form-control" placeholder="Enter amount" />
+        <select [(ngModel)]="amountUnit.expectedEmi"
+          (ngModelChange)="changeAmountUnit('expectedEmi')"
+          class="form-control amount-unit">
+          <option *ngFor="let unit of amountUnits" [value]="unit.value">
+            {{ unit.label }}
+          </option>
+        </select>
       </div>
+      <small class="amount-preview">
+        ₹{{ customerForm.expectedEmi || 0 | number:'1.0-0':'en-IN' }}
+      </small>
+    </div>
 
-      <!-- ═══════════ 7. PREVIOUS LOAN ═══════════ -->
-      <div class="form-section">
-        <div class="form-section-header">
-          <span class="section-icon">📜</span>
-          <h3>Previous Loan History</h3>
-        </div>
-        <div class="form-grid">
-          <div class="form-group span-2">
-            <label class="checkbox-inline">
-              <input type="checkbox" [(ngModel)]="customerForm.previousLoanTaken" />
-              Has taken a previous loan?
-            </label>
-          </div>
-        </div>
+    <!-- Down Payment -->
+    <div class="form-group">
+      <label>Down Payment</label>
+      <div class="amount-input-group">
+        <input type="number" min="0" step="any"
+          [(ngModel)]="amountDisplay.downPayment"
+          (ngModelChange)="updateAmount('downPayment')"
+          class="form-control" placeholder="Enter amount" />
+        <select [(ngModel)]="amountUnit.downPayment"
+          (ngModelChange)="changeAmountUnit('downPayment')"
+          class="form-control amount-unit">
+          <option *ngFor="let unit of amountUnits" [value]="unit.value">
+            {{ unit.label }}
+          </option>
+        </select>
+      </div>
+      <small class="amount-preview">
+        ₹{{ customerForm.downPayment || 0 | number:'1.0-0':'en-IN' }}
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label>Urgency</label>
+      <select [(ngModel)]="customerForm.urgency" class="form-control">
+        <option *ngFor="let u of urgencies" [value]="u">{{ u }}</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 6. FINANCIAL DETAILS ═══════════ -->
+<div class="form-section">
+  <div class="form-section-header">
+    <span class="section-icon">📊</span>
+    <h3>Financial Details</h3>
+  </div>
+
+  <div class="form-grid">
+
+    <!-- Monthly Salary -->
+    <div class="form-group">
+      <label>Monthly Salary</label>
+      <div class="amount-input-group">
+        <input type="number" min="0" step="any"
+          [(ngModel)]="amountDisplay.monthlyIncome"
+          (ngModelChange)="updateAmount('monthlyIncome')"
+          class="form-control" placeholder="Enter amount" />
+        <select [(ngModel)]="amountUnit.monthlyIncome"
+          (ngModelChange)="changeAmountUnit('monthlyIncome')"
+          class="form-control amount-unit">
+          <option *ngFor="let unit of amountUnits" [value]="unit.value">
+            {{ unit.label }}
+          </option>
+        </select>
+      </div>
+      <small class="amount-preview">
+        ₹{{ customerForm.monthlyIncome || 0 | number:'1.0-0':'en-IN' }}
+      </small>
+    </div>
+
+    <!-- Other Income -->
+    <div class="form-group">
+      <label>Other Income</label>
+      <div class="amount-input-group">
+        <input type="number" min="0" step="any"
+          [(ngModel)]="amountDisplay.otherIncome"
+          (ngModelChange)="updateAmount('otherIncome')"
+          class="form-control" placeholder="Enter amount" />
+        <select [(ngModel)]="amountUnit.otherIncome"
+          (ngModelChange)="changeAmountUnit('otherIncome')"
+          class="form-control amount-unit">
+          <option *ngFor="let unit of amountUnits" [value]="unit.value">
+            {{ unit.label }}
+          </option>
+        </select>
+      </div>
+      <small class="amount-preview">
+        ₹{{ customerForm.otherIncome || 0 | number:'1.0-0':'en-IN' }}
+      </small>
+    </div>
+
+    <!-- Property Value -->
+    <div class="form-group">
+      <label>Property Value</label>
+      <div class="amount-input-group">
+        <input type="number" min="0" step="any"
+          [(ngModel)]="amountDisplay.propertyValue"
+          (ngModelChange)="updateAmount('propertyValue')"
+          class="form-control" placeholder="Enter amount" />
+        <select [(ngModel)]="amountUnit.propertyValue"
+          (ngModelChange)="changeAmountUnit('propertyValue')"
+          class="form-control amount-unit">
+          <option *ngFor="let unit of amountUnits" [value]="unit.value">
+            {{ unit.label }}
+          </option>
+        </select>
+      </div>
+      <small class="amount-preview">
+        ₹{{ customerForm.propertyValue || 0 | number:'1.0-0':'en-IN' }}
+      </small>
+    </div>
+
+    <!-- Existing EMI -->
+    <div class="form-group">
+      <label>Existing EMI</label>
+      <div class="amount-input-group">
+        <input type="number" min="0" step="any"
+          [(ngModel)]="amountDisplay.existingEmi"
+          (ngModelChange)="updateAmount('existingEmi')"
+          class="form-control" placeholder="Enter amount" />
+        <select [(ngModel)]="amountUnit.existingEmi"
+          (ngModelChange)="changeAmountUnit('existingEmi')"
+          class="form-control amount-unit">
+          <option *ngFor="let unit of amountUnits" [value]="unit.value">
+            {{ unit.label }}
+          </option>
+        </select>
+      </div>
+      <small class="amount-preview">
+        ₹{{ customerForm.existingEmi || 0 | number:'1.0-0':'en-IN' }}
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label>CIBIL Score (300-900)</label>
+      <input type="number" [(ngModel)]="customerForm.cibilScore"
+        min="300" max="900" class="form-control" />
+    </div>
+
+  </div>
+
+  <!-- Annual income preview -->
+  <div class="income-preview-inline">
+    <span>Estimated Annual Income:</span>
+    <strong>₹{{ formTotalAnnualIncome | number:'1.0-0':'en-IN' }}</strong>
+  </div>
+</div>
 
         <div class="form-grid" *ngIf="customerForm.previousLoanTaken">
           <div class="form-group">
@@ -1458,14 +1576,67 @@
             <label>Lender / Bank</label>
             <input type="text" [(ngModel)]="customerForm.previousLoanLender" class="form-control" />
           </div>
-          <div class="form-group">
-            <label>Loan Amount (₹)</label>
-            <input type="number" [(ngModel)]="customerForm.previousLoanAmount" class="form-control" />
-          </div>
-          <div class="form-group">
-            <label>EMI Amount (₹)</label>
-            <input type="number" [(ngModel)]="customerForm.previousLoanEmi" class="form-control" />
-          </div>
+        
+<!-- Previous Loan Amount -->
+<div class="form-group">
+  <label>Previous Loan Amount</label>
+
+  <div class="amount-input-group">
+    <input
+      type="number"
+      min="0"
+      step="any"
+      [(ngModel)]="amountDisplay.previousLoanAmount"
+      (ngModelChange)="updateAmount('previousLoanAmount')"
+      class="form-control"
+      placeholder="Enter amount" />
+
+    <select
+      [(ngModel)]="amountUnit.previousLoanAmount"
+      (ngModelChange)="changeAmountUnit('previousLoanAmount')"
+      class="form-control amount-unit">
+
+      <option *ngFor="let unit of amountUnits" [value]="unit.value">
+        {{ unit.label }}
+      </option>
+    </select>
+  </div>
+
+  <small class="amount-preview">
+    ₹{{ customerForm.previousLoanAmount || 0 | number:'1.0-0':'en-IN' }}
+  </small>
+</div>
+
+<!-- Previous Loan EMI -->
+<div class="form-group">
+  <label>Previous Loan EMI</label>
+
+  <div class="amount-input-group">
+    <input
+      type="number"
+      min="0"
+      step="any"
+      [(ngModel)]="amountDisplay.previousLoanEmi"
+      (ngModelChange)="updateAmount('previousLoanEmi')"
+      class="form-control"
+      placeholder="Enter amount" />
+
+    <select
+      [(ngModel)]="amountUnit.previousLoanEmi"
+      (ngModelChange)="changeAmountUnit('previousLoanEmi')"
+      class="form-control amount-unit">
+
+      <option *ngFor="let unit of amountUnits" [value]="unit.value">
+        {{ unit.label }}
+      </option>
+    </select>
+  </div>
+
+  <small class="amount-preview">
+    ₹{{ customerForm.previousLoanEmi || 0 | number:'1.0-0':'en-IN' }}
+  </small>
+</div>
+
           <div class="form-group">
             <label>Tenure (Months)</label>
             <input type="number" [(ngModel)]="customerForm.previousLoanTenure" class="form-control" />

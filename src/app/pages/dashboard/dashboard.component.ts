@@ -3,19 +3,12 @@ import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 
-interface SalesUserLeadCount {
+interface UserPerformance {
   userId: number;
-  userName: string;
-  leadCount: number;
-}
-
-interface UserDto {
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
+  name: string;
   role: string;
-  status?: string;
+  status: string;
+  leadCount: number;
 }
 
 interface DashboardResponse {
@@ -30,7 +23,7 @@ interface DashboardResponse {
   assignedLeads: number;
   unassignedLeads: number;
   totalSalesUsers: number;
-  salesUserLeadCounts: SalesUserLeadCount[];
+  allUsers: UserPerformance[];
 }
 
 @Component({
@@ -41,13 +34,9 @@ interface DashboardResponse {
 export class DashboardComponent implements OnInit {
 
   private apiUrl = 'https://api.hexafin.cloud/api/dashboard';
-  private usersApiUrl = 'https://api.hexafin.cloud/api/users';
 
   isLoading = true;
   errorMessage = '';
-
-  salesUsers: UserDto[] = [];
-  usersLoading = false;
 
   userRole = '';
   userId: number | null = null;
@@ -64,7 +53,7 @@ export class DashboardComponent implements OnInit {
     assignedLeads: 0,
     unassignedLeads: 0,
     totalSalesUsers: 0,
-    salesUserLeadCounts: []
+    allUsers: []
   };
 
   constructor(
@@ -72,33 +61,27 @@ export class DashboardComponent implements OnInit {
     private router: Router
   ) {}
 
-  // ==============================
-  // INITIALIZATION
-  // ==============================
-
   ngOnInit(): void {
     this.getLoggedInUser();
-
     this.loadDashboard();
-
-    if (this.userRole === 'ADMIN') {
-      this.loadSalesUsers();
-    }
   }
 
-  // ==============================
   // LOGGED IN USER
-  // ==============================
-getLoggedInUser(): void {
-  this.userRole = (localStorage.getItem('role') || '').toUpperCase();
 
-  const storedId = localStorage.getItem('userId') || localStorage.getItem('crmUserId');
-  this.userId = storedId ? Number(storedId) : null;
-}
+  getLoggedInUser(): void {
 
-  // ==============================
+    this.userRole = (
+      localStorage.getItem('role') || ''
+    ).toUpperCase();
+
+    const storedId =
+      localStorage.getItem('userId') ||
+      localStorage.getItem('crmUserId');
+
+    this.userId = storedId ? Number(storedId) : null;
+  }
+
   // LOAD DASHBOARD
-  // ==============================
 
   loadDashboard(): void {
 
@@ -121,9 +104,7 @@ getLoggedInUser(): void {
 
     } else {
 
-      this.errorMessage =
-        'Dashboard role or user ID not found.';
-
+      this.errorMessage = 'Dashboard role or user ID not found.';
       this.isLoading = false;
       return;
     }
@@ -134,92 +115,58 @@ getLoggedInUser(): void {
 
         this.stats = {
           ...response,
-          salesUserLeadCounts:
-            response.salesUserLeadCounts || []
+          allUsers: response.allUsers || []
         };
 
         this.isLoading = false;
-
       },
 
       error: (error) => {
 
         console.error('Dashboard API Error:', error);
 
-        this.errorMessage =
-          'Unable to load dashboard data.';
-
+        this.errorMessage = 'Unable to load dashboard data.';
         this.isLoading = false;
-
       }
-
     });
   }
 
-  // ==============================
-  // LOAD ALL SALES USERS (ADMIN)
-  // ==============================
+  // EXCLUDE ADMIN FROM TEAM USER LIST
 
-  loadSalesUsers(): void {
+  get teamUsers(): UserPerformance[] {
 
-    this.usersLoading = true;
-
-    this.http.get<UserDto[]>(this.usersApiUrl).subscribe({
-
-      next: (users) => {
-
-        this.salesUsers = (users || []).filter(
-          user =>
-            user.role?.toUpperCase() === 'SALES' &&
-            user.status?.toUpperCase() !== 'INACTIVE'
-        );
-
-        this.usersLoading = false;
-
-      },
-
-      error: (error) => {
-
-        console.error('Users API Error:', error);
-
-        this.salesUsers = [];
-
-        this.usersLoading = false;
-
-      }
-
-    });
+    return this.stats.allUsers.filter(
+      user => user.role?.toUpperCase() !== 'ADMIN'
+    );
   }
 
-  // ==============================
-  // SALES USER-WISE LEAD COUNT
-  // ==============================
+  // TOTAL CRM USERS
 
-  getSalesUserLeadCount(userId: number): number {
+  getTotalUsers(): number {
+    return this.teamUsers.length;
+  }
 
-    const salesData =
-      this.stats.salesUserLeadCounts || [];
+  // USER-WISE ENQUIRY COUNT
 
-    const user = salesData.find(
-      item =>
-        Number(item.userId) === Number(userId)
+  getUserLeadCount(userId: number): number {
+
+    const user = this.teamUsers.find(
+      item => Number(item.userId) === Number(userId)
     );
 
     return user ? Number(user.leadCount) || 0 : 0;
   }
 
-  // ==============================
-  // DYNAMIC SALES PROGRESS
-  // ==============================
+  // USER PROGRESS
 
-  getSalesPercentage(count: number): number {
+  getUserPercentage(count: number): number {
 
-    if (!this.salesUsers.length) {
+    if (!this.teamUsers.length) {
       return 0;
     }
 
-    const counts = this.salesUsers.map(user =>
-      this.getSalesUserLeadCount(user.id)
+    const counts = this.teamUsers.map(
+      user => Number(user.leadCount) || 0
     );
 
     const maxCount = Math.max(0, ...counts);
@@ -234,18 +181,19 @@ getLoggedInUser(): void {
     );
   }
 
-  // ==============================
-  // TOTAL SALES USERS
-  // ==============================
+  // OPEN USER PROFILE
 
-  getTotalSalesUsers(): number {
+ openSalesUser(userId: number): void {
+  if (this.userRole !== 'ADMIN') return;
 
-    return this.salesUsers.length;
-  }
+  const user = this.teamUsers.find(
+    item => Number(item.userId) === Number(userId)
+  );
 
-  // ==============================
-  // STATUS PERCENTAGE
-  // ==============================
+  if (!user) return;
+
+  this.router.navigate(['/sales-user-dashboard', userId]);
+}
 
   getStatusPercentage(value: number): number {
 
@@ -256,14 +204,11 @@ getLoggedInUser(): void {
       : 0;
   }
 
-  // ==============================
   // PIPELINE DONUT CHART
-  // ==============================
 
   getPipelineGradient(): string {
 
     const statuses = [
-
       { value: this.stats.newLeads, color: '#3478f6' },
       { value: this.stats.contactedLeads, color: '#8b5cf6' },
       { value: this.stats.qualifiedLeads, color: '#16a879' },
@@ -271,7 +216,6 @@ getLoggedInUser(): void {
       { value: this.stats.proposalLeads, color: '#ec4899' },
       { value: this.stats.wonLeads, color: '#0d9488' },
       { value: this.stats.lostLeads, color: '#ef6464' }
-
     ];
 
     const total = statuses.reduce(
@@ -288,19 +232,15 @@ getLoggedInUser(): void {
     const parts = statuses.map(item => {
 
       const start = current;
-
       current += (item.value / total) * 100;
 
       return `${item.color} ${start}% ${current}%`;
-
     });
 
     return `conic-gradient(${parts.join(', ')})`;
   }
 
-  // ==============================
   // WON / TOTAL PERCENTAGE
-  // ==============================
 
   getPercentage(value: number): number {
 
@@ -313,52 +253,53 @@ getLoggedInUser(): void {
     );
   }
 
-  // ==============================
-  // NAVIGATION
-  // ==============================
-
-  openAssignedLeads(): void {
-
-    this.router.navigate(['/leads/assigned']);
-
-  }
+  // OPEN ALL / STATUS-WISE LEADS
 
   openLeads(status: string): void {
 
     this.router.navigate(['/leads/all'], {
-
       queryParams: {
         filter: status
       }
-
     });
-
   }
 
-  openSalesUser(userId: number): void {
+  // OPEN ASSIGNED LEADS
+
+  openAssignedLeads(): void {
 
     this.router.navigate(['/leads/assigned'], {
-
       queryParams: {
-        assignedToId: userId
+        assignmentStatus: 'ASSIGNED'
       }
-
     });
-
   }
 
-  // ==============================
-  // REFRESH DASHBOARD
-  // ==============================
+  // OPEN UNASSIGNED LEADS
 
-  refreshDashboard(): void {
+  openUnassignedLeads(): void {
 
-    this.loadDashboard();
+    this.router.navigate(['/leads/unassigned'], {
+      queryParams: {
+        assignmentStatus: 'UNASSIGNED'
+      }
+    });
+  }
 
-    if (this.userRole === 'ADMIN') {
-      this.loadSalesUsers();
+  // OPEN ALL SALES USERS
+
+  openSalesUsers(): void {
+
+    if (this.userRole !== 'ADMIN') {
+      return;
     }
 
+    this.router.navigate(['/sales-users']);
   }
 
+  // REFRESH DASHBOARD
+
+  refreshDashboard(): void {
+    this.loadDashboard();
+  }
 }

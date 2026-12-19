@@ -52,9 +52,9 @@
 
         <div class="stat-card-top">
           <div class="stat-info">
-            <p>Total Leads</p>
-            <h2>{{ stats.totalLeads | number }}</h2>
-            <span>All database leads</span>
+           <p>Total Enquiries</p>
+<h2>{{ stats.totalLeads | number }}</h2>
+<span>Total enquiries in database</span>
           </div>
 
           <div class="stat-icon icon-blue">
@@ -70,29 +70,28 @@
       </div>
 
       <!-- WON LEADS -->
-      <div class="stat-card"
-           (click)="openLeads('WON')">
+    <!-- UNASSIGNED ENQUIRIES -->
+<div class="stat-card clickable-stat"
+     (click)="openUnassignedLeads()">
 
-        <div class="stat-card-top">
-          <div class="stat-info">
-            <p>Won Leads</p>
-            <h2>{{ stats.wonLeads | number }}</h2>
-            <span>
-              {{ getPercentage(stats.wonLeads) }}% of total leads
-            </span>
-          </div>
+  <div class="stat-card-top">
+    <div class="stat-info">
+      <p>Unassigned Enquiries</p>
+      <h2>{{ stats.unassignedLeads | number }}</h2>
+      <span>Enquiries awaiting allocation</span>
+    </div>
 
-          <div class="stat-icon icon-green">
-            <i class="fas fa-trophy"></i>
-          </div>
-        </div>
+    <div class="stat-icon icon-orange">
+      <i class="fas fa-user-clock"></i>
+    </div>
+  </div>
 
-        <div class="stat-footer">
-          <i class="fas fa-chart-line"></i>
-          <span>Successfully converted</span>
-          <i class="fas fa-arrow-right"></i>
-        </div>
-      </div>
+  <div class="stat-footer">
+    <i class="fas fa-inbox"></i>
+    <span>View unassigned enquiries</span>
+    <i class="fas fa-arrow-right"></i>
+  </div>
+</div>
 
       <!-- FOLLOW UP -->
       <div class="stat-card"
@@ -100,9 +99,9 @@
 
         <div class="stat-card-top">
           <div class="stat-info">
-            <p>Follow-up Leads</p>
-            <h2>{{ stats.followUpLeads | number }}</h2>
-            <span>Leads requiring follow-up</span>
+           <p>Follow-up Enquiries</p>
+<h2>{{ stats.followUpLeads | number }}</h2>
+<span>Enquiries requiring follow-up</span>
           </div>
 
           <div class="stat-icon icon-purple">
@@ -118,29 +117,28 @@
       </div>
 
       <!-- ASSIGNED LEADS -->
-   <div class="stat-card"
+    <!-- ASSIGNED LEADS -->
+<div class="stat-card clickable-stat"
      (click)="openAssignedLeads()">
-        <div class="stat-card-top">
-          <div class="stat-info">
-            <p>Assigned Leads</p>
-            <h2>{{ stats.assignedLeads | number }}</h2>
-            <span>
-              {{ stats.unassignedLeads }} unassigned
-            </span>
-          </div>
 
-          <div class="stat-icon icon-orange">
-            <i class="fas fa-user-check"></i>
-          </div>
-        </div>
+  <div class="stat-card-top">
+    <div class="stat-info">
+     <p>Assigned Enquiries</p>
+<h2>{{ stats.assignedLeads | number }}</h2>
+<span>View allocated enquiries</span>
+    </div>
 
-        <div class="stat-footer">
-          <i class="fas fa-user-group"></i>
-          <span>Lead allocation</span>
-          <i class="fas fa-arrow-right"></i>
-        </div>
-      </div>
+    <div class="stat-icon icon-orange">
+      <i class="fas fa-user-check"></i>
+    </div>
+  </div>
 
+  <div class="stat-footer">
+    <i class="fas fa-user-group"></i>
+    <span>View assigned leads</span>
+    <i class="fas fa-arrow-right"></i>
+  </div>
+</div>
     </section>
 
 
@@ -232,58 +230,74 @@
 
       <!-- SALES TEAM PERFORMANCE -->
    
+
+<!-- ALL USERS PERFORMANCE -->
+
+
+<!-- TEAM USER OVERVIEW -->
+
+<!-- TEAM USER OVERVIEW -->
 <div class="dashboard-card sales-overview"
      *ngIf="userRole === 'ADMIN'">
 
   <div class="card-heading">
     <div>
-      <h3>Sales Team Performance</h3>
-      <p>Sales executive-wise lead performance</p>
+      <h3>Team User Overview</h3>
+      <p>User-wise assigned enquiry summary</p>
     </div>
 
     <i class="fas fa-users heading-icon icon-purple"></i>
   </div>
 
+  <!-- TOTAL USERS -->
   <div class="sales-summary">
     <div>
-     <h2>{{ getTotalSalesUsers() }}</h2>
-      <span>Total Sales Users</span>
+      <h2>{{ getTotalUsers() | number }}</h2>
+      <span>Total CRM Users</span>
     </div>
 
     <i class="fas fa-user-group"></i>
   </div>
 
+  <!-- USER LIST -->
   <div class="sales-list">
 
     <div class="sales-row"
-         *ngFor="let user of salesUsers"
-         (click)="openSalesUser(user.id)">
+         *ngFor="let user of teamUsers">
 
       <div class="sales-user-icon">
-        <span>
-          {{ user.firstName?.charAt(0) || 'U' }}
-        </span>
+        <span>{{ user.name?.charAt(0) || 'U' }}</span>
       </div>
 
       <div class="sales-user-details">
 
+        <!-- USER NAME: ONLY CLICKABLE ITEM -->
         <div class="sales-user-name">
-          <strong>
-            {{ user.firstName }} {{ user.lastName }}
+          <strong
+            class="clickable-user"
+            (click)="openSalesUser(user.userId)">
+            {{ user.name }}
           </strong>
 
           <span>
-            {{ getSalesUserLeadCount(user.id) }} Leads
+            {{ user.leadCount | number }} Enquiries
           </span>
         </div>
 
-        <small>{{ user.email }}</small>
+        <!-- ROLE AND STATUS -->
+        <div class="sales-user-name">
+          <small>{{ user.role }}</small>
 
+          <span
+            [class.status-active]="user.status?.toUpperCase() === 'ACTIVE'"
+            [class.status-inactive]="user.status?.toUpperCase() !== 'ACTIVE'">
+            {{ user.status || 'UNKNOWN' }}
+          </span>
+        </div>
+
+        <!-- PROGRESS -->
         <div class="sales-progress">
-          <div
-            [style.width.%]="getSalesPercentage(
-              getSalesUserLeadCount(user.id)
-            )">
+          <div [style.width.%]="getUserPercentage(user.leadCount)">
           </div>
         </div>
 
@@ -293,19 +307,16 @@
 
     </div>
 
-    <div class="empty-state" *ngIf="usersLoading">
-      <i class="fas fa-spinner fa-spin"></i>
-      Loading sales users...
-    </div>
-
-    <div class="empty-state"
-         *ngIf="!usersLoading && !salesUsers.length">
+    <!-- EMPTY STATE -->
+    <div class="empty-state" *ngIf="!teamUsers.length">
       <i class="fas fa-user-slash"></i>
-      <p>No sales users found</p>
+      <p>No CRM users found</p>
     </div>
 
   </div>
+
 </div>
+
 
 
 
@@ -534,52 +545,70 @@
 
 
       <!-- ASSIGNMENT OVERVIEW -->
-      <div class="dashboard-card assignment-overview">
+    <!-- ASSIGNMENT OVERVIEW -->
 
-        <div class="card-heading">
-          <div>
-            <h3>Assignment Overview</h3>
-            <p>Lead allocation summary</p>
-          </div>
+<!-- ASSIGNMENT OVERVIEW -->
+<div class="dashboard-card assignment-overview">
 
-          <i class="fas fa-user-group heading-icon icon-purple"></i>
-        </div>
+  <div class="card-heading">
+    <div>
+      <h3>Enquiry Allocation Overview</h3>
+      <p>Enquiry assignment summary</p>
+    </div>
 
-        <div class="assignment-stat">
+    <i class="fas fa-user-group heading-icon icon-purple"></i>
+  </div>
 
-          <i class="fas fa-user-check assignment-icon icon-green"></i>
+  <!-- ASSIGNED ENQUIRIES -->
+  <div class="assignment-stat">
 
-          <div class="assignment-stat-info">
-            <span>Assigned Leads</span>
-            <h2>{{ stats.assignedLeads | number }}</h2>
-          </div>
+    <i class="fas fa-user-check assignment-icon icon-green"></i>
 
-        </div>
+    <div class="assignment-stat-info clickable-text"
+         (click)="openAssignedLeads()">
+      <span>Assigned Enquiries</span>
+      <h2>{{ stats.assignedLeads | number }}</h2>
+      <small>View allocated enquiries</small>
+    </div>
 
-        <div class="assignment-stat">
+  </div>
 
-          <i class="fas fa-user-clock assignment-icon icon-orange"></i>
+  <!-- UNASSIGNED ENQUIRIES -->
+  <div class="assignment-stat">
 
-          <div class="assignment-stat-info">
-            <span>Unassigned Leads</span>
-            <h2>{{ stats.unassignedLeads | number }}</h2>
-          </div>
+    <i class="fas fa-user-clock assignment-icon icon-orange"></i>
 
-        </div>
+    <div class="assignment-stat-info clickable-text"
+         (click)="openUnassignedLeads()">
+      <span>Unassigned Enquiries</span>
+      <h2>{{ stats.unassignedLeads | number }}</h2>
+      <small>View enquiries awaiting allocation</small>
+    </div>
 
-        <div class="assignment-stat"
-             *ngIf="userRole === 'ADMIN'">
+  </div>
 
-          <i class="fas fa-users assignment-icon icon-purple"></i>
+  <!-- TOTAL SALES USERS -->
+ 
+<!-- TOTAL CRM USERS -->
 
-          <div class="assignment-stat-info">
-            <span>Total Sales Users</span>
-            <h2>{{ salesUsers.length }}</h2>
-          </div>
+<div class="assignment-stat"
+     *ngIf="userRole === 'ADMIN'">
 
-        </div>
+  <i class="fas fa-users assignment-icon icon-purple"></i>
 
-      </div>
+  <div class="assignment-stat-info clickable-text"
+       (click)="openSalesUsers()">
+
+    <span>Total CRM Users</span>
+    <h2>{{ getTotalUsers() | number }}</h2>
+    <small>View all CRM users</small>
+
+  </div>
+
+</div>
+
+
+</div>
 
     </section>
 

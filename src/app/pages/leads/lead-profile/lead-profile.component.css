@@ -1788,3 +1788,25 @@
     grid-column: auto;
   }
 }
+.amount-input-group {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.amount-input-group .form-control:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.amount-input-group .amount-unit {
+  width: 125px;
+  flex-shrink: 0;
+}
+
+.amount-preview {
+  display: block;
+  margin-top: 5px;
+  color: #16834a;
+  font-weight: 600;
+}

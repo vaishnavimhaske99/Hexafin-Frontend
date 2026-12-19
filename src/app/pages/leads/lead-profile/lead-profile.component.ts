@@ -255,6 +255,73 @@ isSavingFollowUp = false;
     notes: '',
     nextFollowUp: ''
   };
+  // Amount unit options
+amountUnits = [
+  { label: 'Thousand', value: 'THOUSAND', multiplier: 1000 },
+  { label: 'Lakh', value: 'LAKH', multiplier: 100000 },
+  { label: 'Crore', value: 'CRORE', multiplier: 10000000 }
+];
+
+// Each amount field's display value
+amountDisplay: any = {
+  loanAmount: '',
+  expectedEmi: '',
+  downPayment: '',
+  monthlyIncome: '',
+  otherIncome: '',
+  propertyValue: '',
+  existingEmi: '',
+  previousLoanAmount: '',
+  previousLoanEmi: ''
+};
+
+// Each field's selected unit
+amountUnit: any = {
+  loanAmount: 'LAKH',
+  expectedEmi: 'THOUSAND',
+  downPayment: 'LAKH',
+  monthlyIncome: 'THOUSAND',
+  otherIncome: 'THOUSAND',
+  propertyValue: 'LAKH',
+  existingEmi: 'THOUSAND',
+  previousLoanAmount: 'LAKH',
+  previousLoanEmi: 'THOUSAND'
+};
+
+updateAmount(field: string): void {
+
+  const rawValue = this.amountDisplay[field];
+
+  // Empty input means no amount entered
+  if (
+    rawValue === '' ||
+    rawValue === null ||
+    rawValue === undefined
+  ) {
+    (this.customerForm as any)[field] = undefined;
+    return;
+  }
+
+  const enteredValue = Number(rawValue);
+
+  // Validate amount
+  if (!Number.isFinite(enteredValue) || enteredValue < 0) {
+    (this.customerForm as any)[field] = undefined;
+    return;
+  }
+
+  const selectedUnit = this.amountUnits.find(
+    unit => unit.value === this.amountUnit[field]
+  );
+
+  const multiplier = selectedUnit?.multiplier || 1;
+
+  (this.customerForm as any)[field] =
+    enteredValue * multiplier;
+}
+changeAmountUnit(field: string): void {
+  this.updateAmount(field);
+}
 
   // Current Lead
   private leadId: number | null = null;
@@ -1298,55 +1365,60 @@ reminderOptions = [
     this.showCustomerForm = false;
   }
 
-  saveCustomer(): void {
+ saveCustomer(): void {
 
-    if (!this.leadId) return;
+  if (!this.leadId) return;
 
-    if (
-      !this.customerForm.firstName ||
-      !this.customerForm.phone
-    ) {
-      alert('First name and phone are required.');
-      return;
-    }
-
-    this.isConverting = true;
-
-    this.customerService.convertLeadToCustomer(
-      this.leadId,
-      this.customerForm
-    ).subscribe({
-      next: (customer) => {
-
-        this.isConverting = false;
-        this.showCustomerForm = false;
-
-        this.convertedCustomerName =
-          `${customer.firstName} ${customer.lastName || ''}`.trim();
-
-        this.convertedCustomerId = customer.id;
-        this.convertedCustomerLoanType =
-          customer.loanType || 'N/A';
-
-        this.showSuccessPopup = true;
-
-        if (this.lead) {
-          this.lead.status = 'WON';
-        }
-      },
-      error: (err) => {
-
-        this.isConverting = false;
-
-        alert(
-          err?.error?.message ||
-          'Conversion failed. Please try again.'
-        );
-
-        console.error(err);
-      }
-    });
+  if (
+    !this.customerForm.firstName ||
+    !this.customerForm.phone
+  ) {
+    alert('First name and phone are required.');
+    return;
   }
+
+  // Convert all amount fields into actual rupees
+  Object.keys(this.amountDisplay).forEach(field => {
+    this.updateAmount(field);
+  });
+
+  this.isConverting = true;
+
+  this.customerService.convertLeadToCustomer(
+    this.leadId,
+    this.customerForm
+  ).subscribe({
+    next: (customer) => {
+
+      this.isConverting = false;
+      this.showCustomerForm = false;
+
+      this.convertedCustomerName =
+        `${customer.firstName} ${customer.lastName || ''}`.trim();
+
+      this.convertedCustomerId = customer.id;
+      this.convertedCustomerLoanType =
+        customer.loanType || 'N/A';
+
+      this.showSuccessPopup = true;
+
+      if (this.lead) {
+        this.lead.status = 'WON';
+      }
+    },
+    error: (err) => {
+
+      this.isConverting = false;
+
+      alert(
+        err?.error?.message ||
+        'Conversion failed. Please try again.'
+      );
+
+      console.error(err);
+    }
+  });
+}
 
   closeSuccessPopup(): void {
     this.showSuccessPopup = false;
