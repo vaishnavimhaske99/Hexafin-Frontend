@@ -364,7 +364,9 @@ tabs = [
   // INIT
   // ==========================================
 ngOnInit(): void {
+
   this.route.paramMap.subscribe(params => {
+
     const id = Number(params.get('id'));
 
     if (!id || Number.isNaN(id)) {
@@ -373,12 +375,25 @@ ngOnInit(): void {
       return;
     }
 
+    // Get Lead IDs passed from My Leads List
+    const stateLeadIds =
+      this.router.getCurrentNavigation()?.extras.state?.['leadIds']
+      ?? history.state?.leadIds;
+
+    if (Array.isArray(stateLeadIds)) {
+      this.leadIds = stateLeadIds
+        .map((value: any) => Number(value))
+        .filter((value: number) => Number.isFinite(value));
+    }
+
+    // Find current Lead position
+    this.currentLeadIndex = this.leadIds.indexOf(id);
+
+    // Set Previous and Next IDs
+    this.updateLeadNavigation();
+
     this.leadId = id;
     this.loadLead(id);
-
-    // Previous / Next IDs
-this.previousLeadId = id > 1 ? id - 1 : null;
-this.nextLeadId = id + 1;
   });
 }
   ngOnDestroy(): void {
@@ -388,7 +403,19 @@ this.nextLeadId = id + 1;
   // ==========================================
   // LOAD LEAD
   // ==========================================
+private updateLeadNavigation(): void {
 
+  this.previousLeadId =
+    this.currentLeadIndex > 0
+      ? this.leadIds[this.currentLeadIndex - 1]
+      : null;
+
+  this.nextLeadId =
+    this.currentLeadIndex >= 0 &&
+    this.currentLeadIndex < this.leadIds.length - 1
+      ? this.leadIds[this.currentLeadIndex + 1]
+      : null;
+}
   loadLead(id: number, openEdit = false): void {
 
     this.loading = true;
@@ -455,28 +482,39 @@ this.loadScheduledCalls();
   // PREVIOUS / NEXT NAVIGATION
   // ==========================================
 previousLead(): void {
+
   if (!this.previousLeadId || this.loading) return;
 
   const role = this.authService.getRole()?.toUpperCase();
 
-  if (role === 'SALES') {
-    this.router.navigate(['/my-leads', this.previousLeadId]);
-  } else {
-    this.router.navigate(['/leads', this.previousLeadId]);
-  }
+  const route = role === 'SALES'
+    ? ['/my-leads', this.previousLeadId]
+    : ['/leads', this.previousLeadId];
+
+  this.router.navigate(route, {
+    state: {
+      leadIds: this.leadIds
+    }
+  });
 }
 
 nextLead(): void {
+
   if (!this.nextLeadId || this.loading) return;
 
   const role = this.authService.getRole()?.toUpperCase();
 
-  if (role === 'SALES') {
-    this.router.navigate(['/my-leads', this.nextLeadId]);
-  } else {
-    this.router.navigate(['/leads', this.nextLeadId]);
-  }
-}// ==========================================
+  const route = role === 'SALES'
+    ? ['/my-leads', this.nextLeadId]
+    : ['/leads', this.nextLeadId];
+
+  this.router.navigate(route, {
+    state: {
+      leadIds: this.leadIds
+    }
+  });
+}
+// ==========================================
   // LEAD EDIT
   // ==========================================
 

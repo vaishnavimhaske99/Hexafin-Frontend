@@ -258,7 +258,17 @@ export class MyLeadsComponent implements OnInit {
 
   // VIEW LEAD PROFILE
 openLead(id: number): void {
-  this.router.navigate(['/my-leads', id]);
+
+  const leadIds = this.filteredLeads.map(lead => lead.id);
+
+  this.router.navigate(
+    ['/my-leads', id],
+    {
+      state: {
+        leadIds: leadIds
+      }
+    }
+  );
 }
 openAddLead(): void {
     this.router.navigate(['/leads/add']);
