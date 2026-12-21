@@ -16,40 +16,81 @@
   <ng-container *ngIf="!loading && customer">
 
     <!-- ═══════════ HEADER ═══════════ -->
-    <header class="page-header">
-      <div class="header-left">
-        <button class="back-button" (click)="goBack()">← Back to Customers</button>
-        <h1>{{ fullName }}</h1>
-        <p class="company-name">
-          {{ customer.email || 'No Email' }}
-          <span class="customer-id">Customer #{{ customer.id }}</span>
-        </p>
-      </div>
-      <div class="header-right">
-        <span class="urgency-badge" [ngClass]="urgencyClass(customer.urgency)"
-              *ngIf="customer.urgency && !editMode">
-          {{ customer.urgency }} Priority
-        </span>
-        <span class="status-pill"
-              [ngClass]="'status-' + (customer.loanStatus || 'pending').toLowerCase()"
-              *ngIf="!editMode">
-          {{ customer.loanStatus || 'PENDING' }}
-        </span>
+  
+<!-- PROFESSIONAL CUSTOMER HEADER -->
+<header class="customer-profile-header">
 
-        <!-- ✅ EDIT / SAVE / CANCEL Buttons -->
-        <button class="btn btn-primary" *ngIf="!editMode" (click)="startEdit()">
-          ✏ Edit Profile
-        </button>
-        <ng-container *ngIf="editMode">
-          <button class="btn btn-outline" (click)="cancelEdit()" [disabled]="saving">
-            Cancel
-          </button>
-          <button class="btn btn-success" (click)="saveEdit()" [disabled]="saving">
-            {{ saving ? '⏳ Saving...' : '💾 Save Changes' }}
-          </button>
-        </ng-container>
+  <div class="customer-header-main">
+
+    <button class="customer-back-btn" (click)="goBack()">
+      <span>←</span> Back to Customers
+    </button>
+
+    <div class="customer-heading">
+      <div class="customer-header-avatar">
+        {{ initials }}
       </div>
-    </header>
+
+      <div class="customer-heading-info">
+        <h1>{{ fullName || 'Customer Profile' }}</h1>
+
+        <div class="customer-header-meta">
+          <span>{{ customer.email || 'No Email' }}</span>
+          <span class="meta-separator">•</span>
+          <span>Customer #{{ customer.id }}</span>
+        </div>
+
+        <div class="customer-header-badges">
+          <span
+            class="customer-status-badge"
+            [ngClass]="'status-' + (customer.loanStatus || 'pending').toLowerCase()"
+            *ngIf="!editMode">
+            {{ customer.loanStatus || 'PENDING' }}
+          </span>
+
+          <span
+            class="customer-priority-badge"
+            [ngClass]="urgencyClass(customer.urgency)"
+            *ngIf="customer.urgency && !editMode">
+            {{ customer.urgency }} PRIORITY
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="customer-header-actions">
+
+    <button
+      class="customer-edit-btn"
+      *ngIf="!editMode"
+      (click)="startEdit()">
+      ✎ Edit Profile
+    </button>
+
+    <ng-container *ngIf="editMode">
+
+      <button
+        class="customer-cancel-btn"
+        (click)="cancelEdit()"
+        [disabled]="saving">
+        Cancel
+      </button>
+
+      <button
+        class="customer-save-btn"
+        (click)="saveEdit()"
+        [disabled]="saving">
+        {{ saving ? 'Saving...' : '✓ Save Changes' }}
+      </button>
+
+    </ng-container>
+
+  </div>
+
+</header>
+
 
     <!-- Save error -->
     <div *ngIf="saveError" class="error-message" style="margin-bottom: 16px;">
@@ -169,72 +210,172 @@
         </nav>
 
         <!-- ═══════════ OVERVIEW ═══════════ -->
-        <section class="content-card" *ngIf="activeTab === 'overview'">
-          <div class="section-heading"><h2>Customer Overview</h2></div>
-          <div class="info-grid">
-            <div class="info-item">
-              <label>First Name</label>
-              <p *ngIf="!editMode">{{ customer.firstName || '—' }}</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.firstName" type="text" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>Last Name</label>
-              <p *ngIf="!editMode">{{ customer.lastName || '—' }}</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.lastName" type="text" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>Email</label>
-              <p *ngIf="!editMode">{{ customer.email || '—' }}</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.email" type="email" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>Phone</label>
-              <p *ngIf="!editMode">{{ customer.phone || '—' }}</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.phone" type="tel" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>Alternate Phone</label>
-              <p *ngIf="!editMode">{{ customer.alternatePhone || '—' }}</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.alternatePhone" type="tel" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>City</label>
-              <p *ngIf="!editMode">{{ customer.city || '—' }}</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.city" type="text" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>State</label>
-              <p *ngIf="!editMode">{{ customer.state || '—' }}</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.state" type="text" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>Pincode</label>
-              <p *ngIf="!editMode">{{ customer.pincode || '—' }}</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.pincode" type="text" maxlength="6" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>Country</label>
-              <p *ngIf="!editMode">{{ customer.country || '—' }}</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.country" type="text" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>Lead Source</label>
-              <p *ngIf="!editMode">{{ formatEnum(customer.leadSource) }}</p>
-              <select *ngIf="editMode" [(ngModel)]="editForm.leadSource" class="edit-input">
-                <option value="">—</option>
-                <option *ngFor="let s of leadSources" [value]="s">{{ formatEnum(s) }}</option>
-              </select>
-            </div>
-            <div class="info-item">
-              <label>Created By</label>
-              <p>{{ customer.createdByName || '—' }}</p>
-            </div>
-            <div class="info-item">
-              <label>Created On</label>
-              <p>{{ formatDate(customer.createdAt) }}</p>
-            </div>
-          </div>
-        </section>
+       
+<!-- PROFESSIONAL CUSTOMER OVERVIEW -->
+<section class="content-card customer-overview"
+         *ngIf="activeTab === 'overview'">
+
+  <div class="customer-section-title">
+    <div>
+      <h2>Customer Overview</h2>
+      <p>Personal contact information and customer summary</p>
+    </div>
+    <span class="section-tag">CUSTOMER DETAILS</span>
+  </div>
+
+  <!-- FINANCIAL SUMMARY -->
+  <div class="customer-summary-grid">
+
+    <div class="customer-summary-card">
+      <span class="summary-label">Loan Amount</span>
+      <strong>₹{{ customer.loanAmount | number:'1.0-0' }}</strong>
+      <small>{{ formatLoanType(customer.loanType) }}</small>
+    </div>
+
+    <div class="customer-summary-card">
+      <span class="summary-label">Annual Income</span>
+      <strong>₹{{ customer.annualIncome | number:'1.0-0' }}</strong>
+      <small>Yearly Income</small>
+    </div>
+
+    <div class="customer-summary-card">
+      <span class="summary-label">CIBIL Score</span>
+      <strong [ngClass]="cibilClass(customer.cibilScore)">
+        {{ customer.cibilScore || '—' }}
+      </strong>
+      <small>Credit Score</small>
+    </div>
+
+    <div class="customer-summary-card">
+      <span class="summary-label">Monthly EMI</span>
+      <strong>₹{{ calculatedEmi | number:'1.0-0' }}</strong>
+      <small>Estimated EMI</small>
+    </div>
+
+  </div>
+
+  <!-- BASIC INFORMATION -->
+  <div class="customer-info-section">
+
+    <div class="customer-subheading">
+      <h3>Basic Information</h3>
+      <span>Personal & Contact Details</span>
+    </div>
+
+    <div class="info-grid">
+
+      <div class="info-item">
+        <label>First Name</label>
+        <p *ngIf="!editMode">{{ customer.firstName || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.firstName"
+               type="text" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Last Name</label>
+        <p *ngIf="!editMode">{{ customer.lastName || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.lastName"
+               type="text" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Email Address</label>
+        <p *ngIf="!editMode">{{ customer.email || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.email"
+               type="email" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Mobile Number</label>
+        <p *ngIf="!editMode">{{ customer.phone || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.phone"
+               type="tel" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Alternate Mobile</label>
+        <p *ngIf="!editMode">{{ customer.alternatePhone || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.alternatePhone"
+               type="tel" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Lead Source</label>
+        <p *ngIf="!editMode">{{ formatEnum(customer.leadSource) }}</p>
+        <select *ngIf="editMode" [(ngModel)]="editForm.leadSource"
+                class="edit-input">
+          <option value="">Select Source</option>
+          <option *ngFor="let s of leadSources" [value]="s">
+            {{ formatEnum(s) }}
+          </option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ADDRESS INFORMATION -->
+  <div class="customer-info-section">
+
+    <div class="customer-subheading">
+      <h3>Address Information</h3>
+      <span>Customer Location</span>
+    </div>
+
+    <div class="info-grid">
+
+      <div class="info-item">
+        <label>City</label>
+        <p *ngIf="!editMode">{{ customer.city || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.city"
+               type="text" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>State</label>
+        <p *ngIf="!editMode">{{ customer.state || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.state"
+               type="text" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Pincode</label>
+        <p *ngIf="!editMode">{{ customer.pincode || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.pincode"
+               type="text" maxlength="6" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Country</label>
+        <p *ngIf="!editMode">{{ customer.country || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.country"
+               type="text" class="edit-input" />
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RECORD INFORMATION -->
+  <div class="customer-record-info">
+
+    <div>
+      <span>Created By</span>
+      <strong>{{ customer.createdByName || '—' }}</strong>
+    </div>
+
+    <div>
+      <span>Customer Since</span>
+      <strong>{{ formatDate(customer.createdAt) }}</strong>
+    </div>
+
+    <div>
+      <span>Customer ID</span>
+      <strong>#{{ customer.id }}</strong>
+    </div>
+
+  </div>
+
+</section>
 
         <!-- ═══════════ KYC & PERSONAL ═══════════ -->
         <section class="content-card" *ngIf="activeTab === 'kyc'">
@@ -318,71 +459,229 @@
         </section>
 
         <!-- ═══════════ EMPLOYMENT ═══════════ -->
-        <section class="content-card" *ngIf="activeTab === 'employment'">
-          <div class="section-heading"><h2>Employment & Income</h2></div>
-          <div class="info-grid">
-            <div class="info-item">
-              <label>Employment Type</label>
-              <p *ngIf="!editMode">{{ formatEnum(customer.employmentType) }}</p>
-              <select *ngIf="editMode" [(ngModel)]="editForm.employmentType" class="edit-input">
-                <option value="">—</option>
-                <option *ngFor="let t of employmentTypes" [value]="t">{{ formatEnum(t) }}</option>
-              </select>
-            </div>
-            <div class="info-item">
-              <label>Company</label>
-              <p *ngIf="!editMode"><strong>{{ customer.companyName || '—' }}</strong></p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.companyName" type="text" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>Designation</label>
-              <p *ngIf="!editMode">{{ customer.designation || '—' }}</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.designation" type="text" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>Experience</label>
-              <p *ngIf="!editMode">{{ customer.experienceYears || '—' }} yrs</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.experienceYears" type="number" min="0" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>ITR Filed</label>
-              <p *ngIf="!editMode">{{ customer.itrFiled ? 'Yes' : 'No' }}</p>
-              <label *ngIf="editMode" class="edit-checkbox">
-                <input type="checkbox" [(ngModel)]="editForm.itrFiled" />
-                <span>ITR Filed</span>
-              </label>
-            </div>
-            <div class="info-item">
-              <label>Monthly Salary</label>
-              <p *ngIf="!editMode">₹{{ customer.monthlyIncome | number:'1.0-0' }}</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.monthlyIncome" type="number" min="0" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>Other Income</label>
-              <p *ngIf="!editMode">₹{{ customer.otherIncome | number:'1.0-0' }}</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.otherIncome" type="number" min="0" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>Annual Income</label>
-              <p><strong>₹{{ customer.annualIncome | number:'1.0-0' }}</strong></p>
-            </div>
-            <div class="info-item">
-              <label>Existing EMI</label>
-              <p *ngIf="!editMode">₹{{ customer.existingEmi | number:'1.0-0' }}</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.existingEmi" type="number" min="0" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>Bank Name</label>
-              <p *ngIf="!editMode">{{ customer.bankName || '—' }}</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.bankName" type="text" class="edit-input" />
-            </div>
-            <div class="info-item">
-              <label>Account Number</label>
-              <p *ngIf="!editMode">{{ customer.accountNumber || '—' }}</p>
-              <input *ngIf="editMode" [(ngModel)]="editForm.accountNumber" type="text" class="edit-input" />
-            </div>
-          </div>
-        </section>
+    
+<!-- ═══════════ EMPLOYMENT ═══════════ -->
+<section class="content-card" *ngIf="activeTab === 'employment'">
+
+  <div class="section-heading">
+    <h2>Employment & Income</h2>
+  </div>
+
+  <div class="info-grid">
+
+    <!-- EMPLOYMENT TYPE -->
+    <div class="info-item">
+      <label>Employment Type</label>
+
+      <p *ngIf="!editMode">
+        {{ formatEnum(customer.employmentType) || '—' }}
+      </p>
+
+      <select *ngIf="editMode"
+              [(ngModel)]="editForm.employmentType"
+              class="edit-input">
+        <option value="">Select Employment Type</option>
+        <option *ngFor="let t of employmentTypes" [value]="t">
+          {{ formatEnum(t) }}
+        </option>
+      </select>
+    </div>
+
+    <!-- ================= SALARIED ================= -->
+    <ng-container *ngIf="(editMode ? editForm.employmentType : customer.employmentType) === 'SALARIED'">
+
+      <div class="info-item">
+        <label>Company Name</label>
+        <p *ngIf="!editMode">{{ customer.companyName || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.companyName" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Designation</label>
+        <p *ngIf="!editMode">{{ customer.designation || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.designation" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Department</label>
+        <p *ngIf="!editMode">{{ customer.department || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.department" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Joining Date</label>
+        <p *ngIf="!editMode">{{ formatDate(customer.joiningDate) }}</p>
+        <input *ngIf="editMode" type="date" [(ngModel)]="editForm.joiningDate" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Experience (Years)</label>
+        <p *ngIf="!editMode">{{ customer.experienceYears ?? '—' }}</p>
+        <input *ngIf="editMode" type="number" min="0" [(ngModel)]="editForm.experienceYears" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Employment Status</label>
+        <p *ngIf="!editMode">{{ formatEnum(customer.employmentStatus) || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.employmentStatus" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Monthly Salary</label>
+        <p *ngIf="!editMode">₹{{ customer.monthlyIncome | number:'1.0-0' }}</p>
+        <input *ngIf="editMode" type="number" min="0" [(ngModel)]="editForm.monthlyIncome" class="edit-input" />
+      </div>
+
+    </ng-container>
+
+    <!-- ================= BUSINESS ================= -->
+    <ng-container *ngIf="(editMode ? editForm.employmentType : customer.employmentType) === 'BUSINESS'">
+
+      <div class="info-item">
+        <label>Business Name</label>
+        <p *ngIf="!editMode">{{ customer.businessName || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.businessName" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Business Type</label>
+        <p *ngIf="!editMode">{{ customer.businessType || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.businessType" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Business Constitution</label>
+        <p *ngIf="!editMode">{{ customer.businessConstitution || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.businessConstitution" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Nature of Business</label>
+        <p *ngIf="!editMode">{{ customer.natureOfBusiness || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.natureOfBusiness" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>GST Number</label>
+        <p *ngIf="!editMode">{{ customer.gstNumber || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.gstNumber" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Business Vintage (Years)</label>
+        <p *ngIf="!editMode">{{ customer.businessVintageYears ?? '—' }}</p>
+        <input *ngIf="editMode" type="number" min="0" [(ngModel)]="editForm.businessVintageYears" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Annual Turnover</label>
+        <p *ngIf="!editMode">₹{{ customer.annualTurnover | number:'1.0-0' }}</p>
+        <input *ngIf="editMode" type="number" min="0" [(ngModel)]="editForm.annualTurnover" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Monthly Turnover</label>
+        <p *ngIf="!editMode">₹{{ customer.monthlyTurnover | number:'1.0-0' }}</p>
+        <input *ngIf="editMode" type="number" min="0" [(ngModel)]="editForm.monthlyTurnover" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Net Profit</label>
+        <p *ngIf="!editMode">₹{{ customer.netProfit | number:'1.0-0' }}</p>
+        <input *ngIf="editMode" type="number" min="0" [(ngModel)]="editForm.netProfit" class="edit-input" />
+      </div>
+
+    </ng-container>
+
+    <!-- ================= SELF EMPLOYED ================= -->
+    <ng-container *ngIf="(editMode ? editForm.employmentType : customer.employmentType) === 'SELF_EMPLOYED'">
+
+      <div class="info-item">
+        <label>Profession</label>
+        <p *ngIf="!editMode">{{ customer.profession || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.profession" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Firm Name</label>
+        <p *ngIf="!editMode">{{ customer.firmName || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.firmName" class="edit-input" />
+      </div>
+
+      <div class="info-item span-2">
+        <label>Professional Address</label>
+        <p *ngIf="!editMode">{{ customer.professionalAddress || '—' }}</p>
+        <textarea *ngIf="editMode" [(ngModel)]="editForm.professionalAddress" class="edit-input"></textarea>
+      </div>
+
+    </ng-container>
+
+    <!-- ================= FREELANCER ================= -->
+    <ng-container *ngIf="(editMode ? editForm.employmentType : customer.employmentType) === 'FREELANCER'">
+
+      <div class="info-item">
+        <label>Freelance Platform</label>
+        <p *ngIf="!editMode">{{ customer.freelancePlatform || '—' }}</p>
+        <input *ngIf="editMode" [(ngModel)]="editForm.freelancePlatform" class="edit-input" />
+      </div>
+
+      <div class="info-item">
+        <label>Freelance Experience (Years)</label>
+        <p *ngIf="!editMode">{{ customer.freelanceExperienceYears ?? '—' }}</p>
+        <input *ngIf="editMode" type="number" min="0" [(ngModel)]="editForm.freelanceExperienceYears" class="edit-input" />
+      </div>
+
+      <div class="info-item span-2">
+        <label>Client Details</label>
+        <p *ngIf="!editMode">{{ customer.clientDetails || '—' }}</p>
+        <textarea *ngIf="editMode" [(ngModel)]="editForm.clientDetails" class="edit-input"></textarea>
+      </div>
+
+    </ng-container>
+
+    <!-- ================= COMMON FINANCIAL DETAILS ================= -->
+    <div class="info-item">
+      <label>Other Income</label>
+      <p *ngIf="!editMode">₹{{ customer.otherIncome | number:'1.0-0' }}</p>
+      <input *ngIf="editMode" type="number" min="0" [(ngModel)]="editForm.otherIncome" class="edit-input" />
+    </div>
+
+    <div class="info-item">
+      <label>Annual Income</label>
+      <p><strong>₹{{ customer.annualIncome | number:'1.0-0' }}</strong></p>
+    </div>
+
+    <div class="info-item">
+      <label>Existing EMI</label>
+      <p *ngIf="!editMode">₹{{ customer.existingEmi | number:'1.0-0' }}</p>
+      <input *ngIf="editMode" type="number" min="0" [(ngModel)]="editForm.existingEmi" class="edit-input" />
+    </div>
+
+    <div class="info-item">
+      <label>ITR Filed</label>
+      <p *ngIf="!editMode">{{ customer.itrFiled ? 'Yes' : 'No' }}</p>
+      <label *ngIf="editMode" class="edit-checkbox">
+        <input type="checkbox" [(ngModel)]="editForm.itrFiled" />
+        <span>ITR Filed</span>
+      </label>
+    </div>
+
+    <!-- BANK DETAILS -->
+    <div class="info-item">
+      <label>Bank Name</label>
+      <p *ngIf="!editMode">{{ customer.bankName || '—' }}</p>
+      <input *ngIf="editMode" [(ngModel)]="editForm.bankName" class="edit-input" />
+    </div>
+
+    <div class="info-item">
+      <label>Account Number</label>
+      <p *ngIf="!editMode">{{ customer.accountNumber || '—' }}</p>
+      <input *ngIf="editMode" [(ngModel)]="editForm.accountNumber" class="edit-input" />
+    </div>
+
+  </div>
+</section>
+
 
         <!-- ═══════════ LOAN DETAILS ═══════════ -->
         <section class="content-card" *ngIf="activeTab === 'loan'">

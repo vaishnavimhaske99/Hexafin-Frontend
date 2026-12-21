@@ -28,11 +28,49 @@ export interface CustomerRequest {
   country?: string;
   pincode?: string;
 
-  employmentType?: string;
-  companyName?: string;
-  designation?: string;
-  experienceYears?: number;
-  itrFiled?: boolean;
+
+employmentType?: string;
+
+// SALARIED
+companyName?: string;
+designation?: string;
+department?: string;
+joiningDate?: string;
+experienceYears?: number;
+employmentStatus?: string;
+monthlyIncome?: number;
+
+// BUSINESS
+businessName?: string;
+businessType?: string;
+businessConstitution?: string;
+natureOfBusiness?: string;
+gstNumber?: string;
+businessVintageYears?: number;
+annualTurnover?: number;
+monthlyTurnover?: number;
+netProfit?: number;
+
+// SELF EMPLOYED
+profession?: string;
+firmName?: string;
+professionalAddress?: string;
+
+// FREELANCER
+freelancePlatform?: string;
+clientDetails?: string;
+freelanceExperienceYears?: number;
+
+// COMMON INCOME DETAILS
+itrFiled?: boolean;
+
+annualIncome?: number;
+
+
+// BANK DETAILS
+
+
+
 
   loanType?: string;
   loanPurpose?: string;
@@ -40,7 +78,7 @@ export interface CustomerRequest {
   tenureMonths?: number;
   interestRate?: number;
 
-  monthlyIncome?: number;
+
   propertyValue?: number;
   existingEmi?: number;
   cibilScore?: number;

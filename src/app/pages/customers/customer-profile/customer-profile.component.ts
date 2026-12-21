@@ -13,7 +13,22 @@ export class CustomerProfileComponent implements OnInit {
   loading = true;
   errorMessage = '';
   activeTab = 'overview';
+// Amount fields display formatting
+amountDisplay: { [key: string]: string } = {};
 
+amountFields = [
+  'loanAmount',
+  'monthlyIncome',
+  'otherIncome',
+  'annualIncome',
+  'existingEmi',
+  'expectedEmi',
+  'downPayment',
+  'propertyValue',
+  'annualTurnover',
+  'monthlyTurnover',
+  'netProfit'
+];
   // ✅ EDIT MODE
   editMode = false;
   saving = false;
@@ -222,17 +237,64 @@ formatFileSize(bytes?: number): string {
     this.activeTab = tabId;
   }
 
-  // ═══════════ EDIT MODE ═══════════
-
-  startEdit(): void {
-    if (!this.customer) return;
-    // Deep clone customer to editForm
-    this.editForm = { ...this.customer };
-    this.editMode = true;
-    this.saveError = '';
-    this.activeTab = 'overview';
+  // Indian currency formatting
+formatAmount(value: number | string | null | undefined): string {
+  if (value === null || value === undefined || value === '') {
+    return '—';
   }
 
+  const num = Number(String(value).replace(/,/g, ''));
+
+  if (isNaN(num)) return '—';
+
+  return new Intl.NumberFormat('en-IN', {
+    maximumFractionDigits: 2
+  }).format(num);
+}
+
+// Amount type करताना live formatting
+onAmountInput(field: string, value: string): void {
+  const rawValue = value.replace(/,/g, '').replace(/[^\d.]/g, '');
+
+  const parts = rawValue.split('.');
+  const cleanValue = parts.length > 1
+    ? parts[0] + '.' + parts.slice(1).join('')
+    : rawValue;
+
+  this.amountDisplay[field] = cleanValue
+    ? this.formatAmount(cleanValue)
+    : '';
+
+  (this.editForm as any)[field] =
+    cleanValue === '' ? null : Number(cleanValue);
+}
+
+// Edit सुरू करताना amount fields format करणे
+initializeAmountDisplay(): void {
+  this.amountDisplay = {};
+
+  this.amountFields.forEach(field => {
+    const value = (this.editForm as any)[field];
+
+    this.amountDisplay[field] =
+      value !== null && value !== undefined && value !== ''
+        ? this.formatAmount(value)
+        : '';
+  });
+}
+  // ═══════════ EDIT MODE ═══════════
+
+ startEdit(): void {
+  if (!this.customer) return;
+
+  this.editForm = { ...this.customer };
+
+  this.initializeAmountDisplay();
+
+  this.editMode = true;
+  this.saveError = '';
+  this.activeTab = 'overview';
+}
   cancelEdit(): void {
     this.editMode = false;
     this.editForm = {};
