@@ -941,6 +941,33 @@ export class LeadService {
   }
 
   // ==========================================
+// UNASSIGN LEAD
+// PUT /api/leads/{leadId}/unassign
+// ==========================================
+
+unassignLead(leadId: number): Observable<Lead> {
+
+  return this.http.put<Lead>(
+    `${this.apiUrl}/${leadId}/unassign`,
+    {},
+    { headers: this.getAuthHeaders() }
+  );
+}
+// ==========================================
+// BULK UNASSIGN
+// PUT /api/leads/bulk-unassign
+// ==========================================
+
+bulkUnassignLeads(leadIds: number[]): Observable<any> {
+
+  return this.http.put(
+    `${this.apiUrl}/bulk-unassign`,
+    { leadIds },
+    { headers: this.getAuthHeaders() }
+  );
+}
+
+  // ==========================================
   // CREATE LEAD
   // ==========================================
 

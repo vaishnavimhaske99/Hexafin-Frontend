@@ -702,7 +702,14 @@
           <i class="bi bi-person-check"></i>
           {{ isBulkAssigning ? 'Assigning...' : 'Assign Selected' }}
         </button>
-
+<button class="btn-crm btn-light"
+        type="button"
+        *ngIf="['ADMIN', 'MANAGER', 'TEAM_LEAD'].includes(normalizeRole(userRole))"
+        [disabled]="selectedLeadIds.size === 0 || isBulkUnassigning"
+        (click)="bulkUnassignSelected()">
+  <i class="bi bi-person-dash"></i>
+  {{ isBulkUnassigning ? 'Unassigning...' : 'Unassign Selected' }}
+</button>
         <button class="btn-crm btn-danger"
                 type="button"
                 *ngIf="userRole === 'ADMIN'"

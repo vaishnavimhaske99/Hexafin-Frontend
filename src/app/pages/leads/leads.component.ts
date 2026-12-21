@@ -134,6 +134,9 @@ showUploadHistory = false;
   bulkAssignUserId: number | null = null;
   isBulkAssigning = false;
 assignedToId: number | null = null;
+isUnassigning = false;
+unassigningLeadId: number | null = null;
+isBulkUnassigning = false;
   successMessage = '';
   assignmentError = '';
 
@@ -698,7 +701,7 @@ closeDateGroup(): void {
 
   // ELIGIBLE USERS
 // NORMALIZE ROLE
-private normalizeRole(role: string | null | undefined): string {
+normalizeRole(role: string | null | undefined): string {
   return (role || '')
     .replace('ROLE_', '')
     .trim()
@@ -1203,6 +1206,124 @@ bulkDeleteSelected(): void {
       this.isBulkDeleting = false;
       this.assignmentError =
         error?.error?.message || 'Unable to delete selected enquiries.';
+    }
+  });
+}
+
+// ==========================================
+// INDIVIDUAL UNASSIGN LEAD
+// ==========================================
+
+unassignLead(lead: Lead): void {
+
+  const role = this.normalizeRole(this.userRole);
+
+  if (!['ADMIN', 'MANAGER', 'TEAM_LEAD'].includes(role)) {
+    this.assignmentError = 'You are not authorized to unassign enquiries.';
+    return;
+  }
+
+  if (!lead.assignedToId) {
+    this.assignmentError = 'This enquiry is already unassigned.';
+    return;
+  }
+
+  if (!confirm(`Unassign enquiry #${lead.id}?`)) {
+    return;
+  }
+
+  this.unassigningLeadId = lead.id;
+  this.isUnassigning = true;
+  this.assignmentError = '';
+  this.successMessage = '';
+
+  this.leadService.unassignLead(lead.id).subscribe({
+
+    next: () => {
+
+      this.isUnassigning = false;
+      this.unassigningLeadId = null;
+
+      this.successMessage =
+        `Enquiry #${lead.id} unassigned successfully.`;
+
+      this.loadLeads();
+      this.loadDateGroups();
+    },
+
+    error: (error) => {
+
+      console.error('Unassign Lead Error:', error);
+
+      this.isUnassigning = false;
+      this.unassigningLeadId = null;
+
+      this.assignmentError =
+        error?.error?.message ||
+        'Unable to unassign enquiry. Please try again.';
+    }
+  });
+}
+// ==========================================
+// BULK UNASSIGN LEADS
+// ==========================================
+
+bulkUnassignSelected(): void {
+
+  const role = this.normalizeRole(this.userRole);
+
+  if (!['ADMIN', 'MANAGER', 'TEAM_LEAD'].includes(role)) {
+    this.assignmentError = 'You are not authorized to unassign enquiries.';
+    return;
+  }
+
+  const selectedIds = Array.from(this.selectedLeadIds);
+
+  // Only currently assigned leads
+  const leadIds = selectedIds.filter(id => {
+    const lead = this.leads.find(item => item.id === id);
+    return !!lead?.assignedToId;
+  });
+
+  if (!leadIds.length) {
+    this.assignmentError = 'Please select at least one assigned enquiry.';
+    return;
+  }
+
+  if (!confirm(`Unassign ${leadIds.length} selected enquiries?`)) {
+    return;
+  }
+
+  this.isBulkUnassigning = true;
+  this.assignmentError = '';
+  this.successMessage = '';
+
+  this.leadService.bulkUnassignLeads(leadIds).subscribe({
+
+    next: (response) => {
+
+      this.isBulkUnassigning = false;
+
+      this.successMessage =
+        response?.message ||
+        `${leadIds.length} enquiries unassigned successfully.`;
+
+      this.clearSelection();
+      this.isSelectionMode = false;
+
+      this.loadLeads();
+      this.loadDateGroups();
+    },
+
+    error: (error) => {
+
+      console.error('Bulk Unassign Error:', error);
+
+      this.isBulkUnassigning = false;
+
+      this.assignmentError =
+        error?.error?.message ||
+        'Unable to unassign selected enquiries.';
     }
   });
 }

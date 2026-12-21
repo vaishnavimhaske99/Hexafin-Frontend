@@ -197,11 +197,10 @@ export class TeamLeadDashboardComponent implements OnInit {
             user.role?.toUpperCase() === 'SALES'
         );
 
-        // Dynamic Sales Team Count
-        this.stats.totalSales = this.mySalesTeam.length;
+        
+       this.isLoading = false;
 
-        // आता Team Leads load करा
-        this.loadLeads();
+this.loadLeads();
       },
 
       error: (error) => {
@@ -250,98 +249,108 @@ export class TeamLeadDashboardComponent implements OnInit {
   // LOAD ALL TEAM LEADS WITH PAGINATION
   // ==========================================
 
-  loadLeads(): void {
+loadLeads(): void {
 
-    if (!this.currentUserId) {
-      this.isLoading = false;
-      return;
-    }
+  if (!this.currentUserId) {
+    this.isLoading = false;
+    return;
+  }
 
-    this.isLoading = true;
+ 
+  this.errorMessage = '';
 
-    this.errorMessage = '';
+  const pageSize = 100;
+  const maxPages = 1000;
 
-    /*
-     * पहिला page load करा.
-     * त्यानंतर totalPages नुसार बाकीचे pages
-     * एकामागोमाग एक load होतील.
-     */
+  console.log('Loading Team Leads API...');
 
-    this.leadService.getTeamLeadsPage(0, 100).pipe(
+  this.leadService.getTeamLeadsPage(0, pageSize).pipe(
 
-      expand(page => {
+    expand((page, index) => {
 
-        const nextPage = page.number + 1;
+      // स्वतःच्या request क्रमांकावरून पुढील page ठरवा
+      const nextPage = index + 1;
 
-        if (nextPage < page.totalPages) {
+      console.log('Received page:', index);
+      console.log('Backend page number:', page.number);
+      console.log('Total pages:', page.totalPages);
 
-          return this.leadService.getTeamLeadsPage(
-            nextPage,
-            100
-          );
-        }
+      if (
+        nextPage < page.totalPages &&
+        nextPage < maxPages
+      ) {
 
-        return EMPTY;
-      }),
+        console.log('Requesting page:', nextPage);
 
-      toArray(),
-
-      finalize(() => {
-        this.isLoading = false;
-      })
-
-    ).subscribe({
-
-      next: (pages) => {
-
-        const allLeads: Lead[] = [];
-
-        pages.forEach(page => {
-
-          if (Array.isArray(page.content)) {
-            allLeads.push(...page.content);
-          }
-
-        });
-
-        // Duplicate Lead IDs remove करा
-        const uniqueLeads = new Map<number, Lead>();
-
-        allLeads.forEach(lead => {
-
-          uniqueLeads.set(
-            lead.id,
-            lead
-          );
-
-        });
-
-        this.teamLeads = Array.from(
-          uniqueLeads.values()
+        return this.leadService.getTeamLeadsPage(
+          nextPage,
+          pageSize
         );
-
-        // Database मधून आलेल्या Leads वरून counts
-        this.calculateStats();
-      },
-
-      error: (error) => {
-
-        console.error(
-          'Team leads loading error:',
-          error
-        );
-
-        this.errorMessage =
-          error?.error?.message ||
-          'Failed to load team leads.';
-
-        this.teamLeads = [];
-
-        this.calculateStats();
       }
 
-    });
-  }
+      return EMPTY;
+    }),
+
+    toArray(),
+
+  finalize(() => {
+  console.log('Team Leads loading completed.');
+})
+
+  ).subscribe({
+
+    next: (pages) => {
+
+      const uniqueLeads = new Map<number, Lead>();
+
+      pages.forEach(page => {
+
+        if (Array.isArray(page.content)) {
+
+          page.content.forEach(lead => {
+            uniqueLeads.set(lead.id, lead);
+          });
+
+        }
+
+      });
+
+      this.teamLeads = Array.from(
+        uniqueLeads.values()
+      );
+
+      this.calculateStats();
+
+      console.log(
+        'Total Team Leads Loaded:',
+        this.teamLeads.length
+      );
+
+      console.log(
+        'Total Pages Loaded:',
+        pages.length
+      );
+    },
+
+    error: (error) => {
+
+      console.error(
+        'Team leads loading error:',
+        error
+      );
+
+      this.errorMessage =
+        error?.error?.message ||
+        'Failed to load team leads.';
+
+      this.teamLeads = [];
+
+      this.calculateStats();
+    }
+
+  });
+}
+
 
   // ==========================================
   // CALCULATE DASHBOARD STATISTICS
