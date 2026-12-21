@@ -228,6 +228,20 @@ export interface ImportBatchRow {
   assignedToName: string | null;
 }
 
+
+export interface TeamLeadDashboardSummary {
+  totalEnquiries: number;
+  myEnquiries: number;
+  teamAssignedEnquiries: number;
+  newEnquiries: number;
+  contactedEnquiries: number;
+  qualifiedEnquiries: number;
+  followUpEnquiries: number;
+  proposalEnquiries: number;
+  activeEnquiries: number;
+  wonEnquiries: number;
+  lostEnquiries: number;
+}
 // ==========================================
 // LEAD FILTER
 // ==========================================
@@ -813,19 +827,19 @@ export class LeadService {
   // TEAM LEADS
   // ==========================================
 
-  getTeamLeadsPage(
-    page: number = 0,
-    size: number = this.defaultPageSize
-  ): Observable<PageResponse<Lead>> {
+getTeamLeadsPage(page: number = 0, size: number = 100): Observable<PageResponse<Lead>> {
+  const params = new HttpParams()
+    .set('page', page.toString())
+    .set('size', size.toString());
 
-    return this.http.get<PageResponse<Lead>>(
-      `${this.apiUrl}/team-leads`,
-      {
-        headers: this.getAuthHeaders(),
-        params: this.getPageParams(page, size)
-      }
-    );
-  }
+  return this.http.get<PageResponse<Lead>>(
+    `${this.apiUrl}/team-leads`,
+    {
+      headers: this.getAuthHeaders(),
+      params
+    }
+  );
+}
 
   // ==========================================
   // LEAD DETAILS

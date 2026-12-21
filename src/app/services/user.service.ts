@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient,HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
 export type UserRole = 'ADMIN' | 'MANAGER' | 'TEAM_LEAD' | 'SALES';
 
 export interface UserResponseDTO {
@@ -68,26 +67,24 @@ export class UserService {
     return this.http.put<UserResponseDTO>(`${this.apiUrl}/${id}/hierarchy`, payload);
   }
 
-  // ═══════════════════════════════════════════════════════
-  // ✅ NEW METHOD — Get team members of a team lead
-  // GET /api/users/reports-to/{teamLeadId}
-  // ═══════════════════════════════════════════════════════
-  getTeamMembers(teamLeadId: number): Observable<UserResponseDTO[]> {
-    return this.http.get<UserResponseDTO[]>(
-      `${this.apiUrl}/reports-to/${teamLeadId}`
-    );
-  }
 
-  // ═══════════════════════════════════════════════════════
-  // ✅ NEW METHOD — Get all leads assigned to a sales user
-  // GET /api/leads/sales-user/{salesUserId}
-  // ═══════════════════════════════════════════════════════
-  getLeadsBySalesUser(salesUserId: number): Observable<LeadResponseDTO[]> {
-    return this.http.get<LeadResponseDTO[]>(
-      `${this.leadsUrl}/sales-user/${salesUserId}`
-    );
-  }
+// GET /api/users/team
+getTeamMembers(): Observable<UserResponseDTO[]> {
+  return this.http.get<UserResponseDTO[]>(
+    `${this.apiUrl}/team`,
+    { headers: this.getHeaders() }
+  );
+}
 
+// GET /api/users/reports-to/{teamLeadId}
+getTeamMembersByTeamLead(
+  teamLeadId: number
+): Observable<UserResponseDTO[]> {
+  return this.http.get<UserResponseDTO[]>(
+    `${this.apiUrl}/reports-to/${teamLeadId}`,
+    { headers: this.getHeaders() }
+  );
+}
   // ═══════════════════════════════════════════════════════
   // ✅ NEW METHOD — Get all leads
   // GET /api/leads
@@ -98,7 +95,16 @@ export class UserService {
   // ═══════════════════════════════════════════════════════
   // ✅ NEW METHODS — Deactivate & Reactivate User
   // ═══════════════════════════════════════════════════════
+private getHeaders(): HttpHeaders {
+  const token =
+    localStorage.getItem('crm_token') ||
+    localStorage.getItem('token') ||
+    localStorage.getItem('jwt');
 
+  return new HttpHeaders({
+    Authorization: `Bearer ${token}`
+  });
+}
  
  // UserService मध्ये ऍड करा:
 

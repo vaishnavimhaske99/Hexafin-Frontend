@@ -1,11 +1,24 @@
+
 import { Component, OnInit } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 
 import { EMPTY } from 'rxjs';
-import { catchError, expand, finalize, toArray } from 'rxjs/operators';
+import {
+  catchError,
+  
+  finalize,
+  map,
+  
+} from 'rxjs/operators';
 
-import { LeadService, Lead } from '../../services/lead.service';
+import {
+  LeadService,
+  Lead,
+  TeamLeadDashboardSummary
+} from '../../services/lead.service';
+
+
 
 // ==========================================
 // USER INTERFACE
@@ -59,6 +72,7 @@ export class TeamLeadDashboardComponent implements OnInit {
   // ==========================================
 
   isLoading = false;
+  leadsLoading = false;
   assignLoading = false;
 
   errorMessage = '';
@@ -76,30 +90,13 @@ export class TeamLeadDashboardComponent implements OnInit {
   // ==========================================
 
   mySalesTeam: UserDto[] = [];
-
   teamLeads: Lead[] = [];
 
   selectedFilter: LeadFilter = 'ALL';
-
   selectedView: ViewMode = 'DASHBOARD';
 
   searchText = '';
-
   selectedPeriod = 'THIS_MONTH';
-
-  // ==========================================
-  // DASHBOARD STATISTICS
-  // ==========================================
-
-  stats = {
-    totalSales: 0,
-    totalLeads: 0,
-    newLeads: 0,
-    wonLeads: 0,
-    activeLeads: 0,
-    lostLeads: 0,
-    conversionRate: 0
-  };
 
   // ==========================================
   // API URLS
@@ -140,12 +137,22 @@ export class TeamLeadDashboardComponent implements OnInit {
     ) {
       this.errorMessage =
         'Session expired. Please login again.';
-
       return;
     }
 
     this.loadDashboard();
   }
+
+  loadTeamLeads(): void {
+  this.leadService.getTeamLeadsPage(0, 100).subscribe({
+    next: (response) => {
+      this.teamLeads = response.content || [];
+    },
+    error: (error) => {
+      console.error('Team Leader leads loading failed:', error);
+    }
+  });
+}
 
   // ==========================================
   // AUTH HEADERS
@@ -169,59 +176,54 @@ export class TeamLeadDashboardComponent implements OnInit {
   // LOAD DASHBOARD
   // ==========================================
 
-  loadDashboard(): void {
+loadDashboard(): void {
 
-    if (!this.currentUserId) {
-      return;
-    }
-
-    this.isLoading = true;
-
-    this.errorMessage = '';
-    this.successMessage = '';
-
-    this.http.get<any>(
-      `${this.usersUrl}/reports-to/${this.currentUserId}`,
-      {
-        headers: this.getHeaders()
-      }
-    ).subscribe({
-
-      next: (response) => {
-
-        const users = this.extractUsers(response);
-
-        // फक्त या Team Lead च्या Sales Users
-        this.mySalesTeam = users.filter(
-          user =>
-            user.role?.toUpperCase() === 'SALES'
-        );
-
-        
-       this.isLoading = false;
-
-this.loadLeads();
-      },
-
-      error: (error) => {
-
-        console.error(
-          'Team loading error:',
-          error
-        );
-
-        this.isLoading = false;
-
-        this.errorMessage =
-          error?.error?.message ||
-          'Failed to load team members.';
-      }
-
-    });
+  if (!this.currentUserId) {
+    return;
   }
 
+  this.isLoading = true;
+  this.errorMessage = '';
+  this.successMessage = '';
+
+  this.http.get<any>(
+    `${this.usersUrl}/reports-to/${this.currentUserId}`,
+    {
+      headers: this.getHeaders()
+    }
+  ).pipe(
+    map(response => this.extractUsers(response)),
+    catchError(error => {
+      console.error('Team loading error:', error);
+
+      this.mySalesTeam = [];
+      this.teamLeads = [];
+
+      this.errorMessage =
+        error?.error?.message ||
+        'Failed to load team members.';
+
+      return EMPTY;
+    }),
+    finalize(() => {
+      this.isLoading = false;
+    })
+  ).subscribe(users => {
+
+    // Fakt logged-in Team Leader chya direct SALES users
+    this.mySalesTeam = users.filter(user =>
+      user.role?.toUpperCase() === 'SALES' &&
+      Number(user.reportsToId) === this.currentUserId
+    );
+
+    // Team members load zalyanantar leads load kara
+    this.loadLeads();
+  });
+}
+
+
   // ==========================================
-  // EXTRACT USERS FROM API RESPONSE
+  // EXTRACT USERS
   // ==========================================
 
   private extractUsers(response: any): UserDto[] {
@@ -246,168 +248,204 @@ this.loadLeads();
   }
 
   // ==========================================
-  // LOAD ALL TEAM LEADS WITH PAGINATION
+  // LOAD ALL TEAM ENQUIRIES
   // ==========================================
+
+
 
 loadLeads(): void {
 
   if (!this.currentUserId) {
-    this.isLoading = false;
+    this.leadsLoading = false;
     return;
   }
 
- 
+  this.leadsLoading = true;
   this.errorMessage = '';
 
-  const pageSize = 100;
-  const maxPages = 1000;
+  // Team Leader + direct Sales users
+  const allowedUserIds = new Set<number>([
+    Number(this.currentUserId),
+    ...this.mySalesTeam.map(user => Number(user.id))
+  ]);
 
-  console.log('Loading Team Leads API...');
+  this.leadService.getTeamLeadsPage(0, 100).pipe(
 
-  this.leadService.getTeamLeadsPage(0, pageSize).pipe(
+    map(response => {
 
-    expand((page, index) => {
+      const leads = response?.content || [];
 
-      // स्वतःच्या request क्रमांकावरून पुढील page ठरवा
-      const nextPage = index + 1;
+      // Only Team Leader and their direct Sales users
+      return leads.filter(lead =>
+        lead.assignedToId != null &&
+        allowedUserIds.has(Number(lead.assignedToId))
+      );
 
-      console.log('Received page:', index);
-      console.log('Backend page number:', page.number);
-      console.log('Total pages:', page.totalPages);
+    }),
 
-      if (
-        nextPage < page.totalPages &&
-        nextPage < maxPages
-      ) {
+    catchError(error => {
 
-        console.log('Requesting page:', nextPage);
+      console.error('Team enquiries loading error:', error);
 
-        return this.leadService.getTeamLeadsPage(
-          nextPage,
-          pageSize
-        );
-      }
+      this.errorMessage =
+        error?.error?.message ||
+        'Failed to load team enquiries.';
+
+      this.teamLeads = [];
 
       return EMPTY;
     }),
 
-    toArray(),
+    finalize(() => {
+      this.leadsLoading = false;
+    })
 
-  finalize(() => {
-  console.log('Team Leads loading completed.');
-})
+  ).subscribe(leads => {
 
-  ).subscribe({
+    this.teamLeads = leads;
 
-    next: (pages) => {
-
-      const uniqueLeads = new Map<number, Lead>();
-
-      pages.forEach(page => {
-
-        if (Array.isArray(page.content)) {
-
-          page.content.forEach(lead => {
-            uniqueLeads.set(lead.id, lead);
-          });
-
-        }
-
-      });
-
-      this.teamLeads = Array.from(
-        uniqueLeads.values()
-      );
-
-      this.calculateStats();
-
-      console.log(
-        'Total Team Leads Loaded:',
-        this.teamLeads.length
-      );
-
-      console.log(
-        'Total Pages Loaded:',
-        pages.length
-      );
-    },
-
-    error: (error) => {
-
-      console.error(
-        'Team leads loading error:',
-        error
-      );
-
-      this.errorMessage =
-        error?.error?.message ||
-        'Failed to load team leads.';
-
-      this.teamLeads = [];
-
-      this.calculateStats();
-    }
+    console.log('Team Leader ID:', this.currentUserId);
+    console.log('Allowed User IDs:', [...allowedUserIds]);
+    console.log('Team Sales Users:', this.mySalesTeam);
+    console.log('Visible Enquiries:', this.teamLeads.length);
 
   });
 }
 
 
+  
+
   // ==========================================
-  // CALCULATE DASHBOARD STATISTICS
+  // PERIOD DATE FILTER
   // ==========================================
 
-  private calculateStats(): void {
+  private getPeriodLeads(): Lead[] {
 
-    // Total Leads
-    this.stats.totalLeads =
-      this.teamLeads.length;
+    const now = new Date();
+    const startDate = new Date(now);
 
-    // New Leads
-    this.stats.newLeads =
-      this.teamLeads.filter(
-        lead =>
-          this.normalizeStatus(lead.status) === 'NEW'
-      ).length;
+    startDate.setHours(0, 0, 0, 0);
 
-    // Won Leads
-    this.stats.wonLeads =
-      this.teamLeads.filter(
-        lead =>
-          this.normalizeStatus(lead.status) === 'WON'
-      ).length;
+    switch (this.selectedPeriod) {
 
-    // Lost Leads
-    this.stats.lostLeads =
-      this.teamLeads.filter(
-        lead =>
-          this.normalizeStatus(lead.status) === 'LOST'
-      ).length;
+      case 'TODAY':
+        break;
 
-    // Active Leads
-    this.stats.activeLeads =
-      this.teamLeads.filter(
-        lead =>
-          this.isActiveStatus(lead.status)
-      ).length;
+      case 'THIS_WEEK': {
 
-    // Conversion Rate
-    this.stats.conversionRate =
-      this.stats.totalLeads > 0
-        ? Number(
-            (
-              this.stats.wonLeads /
-              this.stats.totalLeads *
-              100
-            ).toFixed(1)
-          )
-        : 0;
+        const day = startDate.getDay();
+
+        const difference = day === 0 ? 6 : day - 1;
+
+        startDate.setDate(
+          startDate.getDate() - difference
+        );
+
+        break;
+      }
+
+      case 'THIS_MONTH':
+        startDate.setDate(1);
+        break;
+
+      case 'THIS_YEAR':
+        startDate.setMonth(0, 1);
+        break;
+
+      default:
+        startDate.setDate(1);
+    }
+
+    return this.teamLeads.filter(lead => {
+
+      if (!lead.createdAt) {
+        return false;
+      }
+
+      const createdDate = new Date(lead.createdAt);
+
+      if (Number.isNaN(createdDate.getTime())) {
+        return false;
+      }
+
+      return (
+        createdDate >= startDate &&
+        createdDate <= now
+      );
+
+    });
   }
+
+  // ==========================================
+  // DASHBOARD STATISTICS
+  // ==========================================
+
+ get stats() {
+
+  const allLeads = this.teamLeads;
+  const periodLeads = this.getPeriodLeads();
+
+  // Team Leader la directly assigned enquiries
+  const myEnquiries = allLeads.filter(lead =>
+    Number(lead.assignedToId) === this.currentUserId
+  ).length;
+
+  // Sales Team la assigned enquiries
+  const assignedEnquiries = allLeads.filter(lead =>
+    lead.assignedToId != null &&
+    Number(lead.assignedToId) !== this.currentUserId
+  ).length;
+
+  // Unassigned enquiries
+  const unassignedEnquiries = allLeads.filter(lead =>
+    lead.assignedToId == null
+  ).length;
+
+  const totalLeads = allLeads.length;
+
+  const newLeads = periodLeads.filter(
+    lead => this.normalizeStatus(lead.status) === 'NEW'
+  ).length;
+
+  const wonLeads = periodLeads.filter(
+    lead => this.normalizeStatus(lead.status) === 'WON'
+  ).length;
+
+  const lostLeads = periodLeads.filter(
+    lead => this.normalizeStatus(lead.status) === 'LOST'
+  ).length;
+
+  const activeLeads = periodLeads.filter(
+    lead => this.isActiveStatus(lead.status)
+  ).length;
+
+  const conversionRate = periodLeads.length > 0
+    ? Number(
+        (wonLeads / periodLeads.length * 100).toFixed(1)
+      )
+    : 0;
+
+  return {
+    totalSales: this.mySalesTeam.length,
+    totalLeads,
+    myEnquiries,
+    assignedEnquiries,
+    unassignedEnquiries,
+    newLeads,
+    wonLeads,
+    activeLeads,
+    lostLeads,
+    conversionRate
+  };
+}
 
   // ==========================================
   // NORMALIZE STATUS
   // ==========================================
 
-  private normalizeStatus(status: string | null | undefined): string {
+  private normalizeStatus(
+    status: string | null | undefined
+  ): string {
 
     return (status || '')
       .trim()
@@ -419,7 +457,9 @@ loadLeads(): void {
   // CHECK ACTIVE STATUS
   // ==========================================
 
-  private isActiveStatus(status: string): boolean {
+  private isActiveStatus(
+    status: string | null | undefined
+  ): boolean {
 
     const activeStatuses = [
       'CONTACTED',
@@ -448,11 +488,18 @@ loadLeads(): void {
 
     const today = new Date();
 
+    const dailyData: {
+      date: Date;
+      leads: number;
+      won: number;
+    }[] = [];
+
     for (let i = 6; i >= 0; i--) {
 
       const date = new Date(today);
 
       date.setDate(today.getDate() - i);
+      date.setHours(0, 0, 0, 0);
 
       const dayLeads = this.teamLeads.filter(lead => {
 
@@ -468,35 +515,50 @@ loadLeads(): void {
         );
       });
 
-      const leadsCount = dayLeads.length;
+      dailyData.push({
 
-      const wonCount = dayLeads.filter(
-        lead =>
-          this.normalizeStatus(lead.status) === 'WON'
-      ).length;
+        date,
 
-      result.push({
+        leads: dayLeads.length,
 
-        day: date.toLocaleDateString('en-IN', {
-          weekday: 'short'
-        }),
-
-        leads: leadsCount,
-
-        won: wonCount,
-
-        leadsPercent: Math.min(
-          (leadsCount / 150) * 100,
-          100
-        ),
-
-        wonPercent: Math.min(
-          (wonCount / 150) * 100,
-          100
-        )
+        won: dayLeads.filter(
+          lead =>
+            this.normalizeStatus(lead.status) === 'WON'
+        ).length
 
       });
     }
+
+    const maxLeads = Math.max(
+      1,
+      ...dailyData.map(day => day.leads)
+    );
+
+    const maxWon = Math.max(
+      1,
+      ...dailyData.map(day => day.won)
+    );
+
+    dailyData.forEach(day => {
+
+      result.push({
+
+        day: day.date.toLocaleDateString('en-IN', {
+          weekday: 'short'
+        }),
+
+        leads: day.leads,
+        won: day.won,
+
+        leadsPercent:
+          (day.leads / maxLeads) * 100,
+
+        wonPercent:
+          (day.won / maxWon) * 100
+
+      });
+
+    });
 
     return result;
   }
@@ -509,7 +571,6 @@ loadLeads(): void {
 
     let result = [...this.teamLeads];
 
-    // Status filter
     if (this.selectedFilter === 'ACTIVE') {
 
       result = result.filter(
@@ -523,9 +584,9 @@ loadLeads(): void {
           this.normalizeStatus(lead.status) ===
           this.selectedFilter
       );
+
     }
 
-    // Search filter
     const search =
       this.searchText.trim().toLowerCase();
 
@@ -545,17 +606,57 @@ loadLeads(): void {
         const product =
           (lead.product || '').toString().toLowerCase();
 
+        const assignedName =
+          this.getAssignedName(lead).toLowerCase();
+
         return (
           fullName.includes(search) ||
           email.includes(search) ||
           company.includes(search) ||
           product.includes(search) ||
+          assignedName.includes(search) ||
           String(lead.id).includes(search)
         );
+
       });
+
     }
 
     return result;
+  }
+
+  // ==========================================
+  // FILTERED TEAM MEMBERS
+  // ==========================================
+
+  get filteredTeamMembers(): UserDto[] {
+
+    const search =
+      this.searchText.trim().toLowerCase();
+
+    if (!search) {
+      return this.mySalesTeam;
+    }
+
+    return this.mySalesTeam.filter(user => {
+
+      const fullName =
+        this.getUserFullName(user).toLowerCase();
+
+      const email =
+        (user.email || '').toLowerCase();
+
+      const mobile =
+        (user.mobile || '').toLowerCase();
+
+      return (
+        fullName.includes(search) ||
+        email.includes(search) ||
+        mobile.includes(search) ||
+        String(user.id).includes(search)
+      );
+
+    });
   }
 
   // ==========================================
@@ -565,26 +666,23 @@ loadLeads(): void {
   openTeamList(): void {
 
     this.selectedView = 'TEAM';
+    this.searchText = '';
   }
 
   openLeadsList(filter: LeadFilter): void {
 
     this.selectedFilter = filter;
-
     this.selectedView = 'LEADS';
   }
 
   backToDashboard(): void {
 
     this.selectedView = 'DASHBOARD';
-
     this.selectedFilter = 'ALL';
-
     this.searchText = '';
   }
 
   selectFilter(filter: LeadFilter): void {
-
     this.selectedFilter = filter;
   }
 
@@ -661,39 +759,31 @@ loadLeads(): void {
       {
         headers: this.getHeaders()
       }
+    ).pipe(
+
+      finalize(() => {
+        this.assignLoading = false;
+      })
+
     ).subscribe({
 
       next: () => {
 
-        this.assignLoading = false;
-
         this.successMessage =
-          'Lead assigned to Sales User successfully!';
+          'Enquiry assigned to Sales User successfully!';
 
-        // Assignment नंतर नवीन data load करा
-        this.loadDashboard();
+        this.loadLeads();
 
-        setTimeout(() => {
-          this.successMessage = '';
-        }, 4000);
       },
 
       error: (error) => {
 
-        this.assignLoading = false;
-
-        console.error(
-          'Lead assignment error:',
-          error
-        );
+        console.error('Lead assignment error:', error);
 
         this.errorMessage =
           error?.error?.message ||
-          'Failed to assign lead.';
+          'Failed to assign enquiry.';
 
-        setTimeout(() => {
-          this.errorMessage = '';
-        }, 4000);
       }
 
     });
@@ -768,9 +858,9 @@ loadLeads(): void {
   // REFRESH DASHBOARD
   // ==========================================
 
-  refreshDashboard(): void {
+refreshDashboard(): void {
+  this.loadDashboard();
+}
 
-    this.loadDashboard();
-  }
 
 }
