@@ -959,7 +959,6 @@ unassignLead(leadId: number): Observable<Lead> {
 // ==========================================
 
 bulkUnassignLeads(leadIds: number[]): Observable<any> {
-
   return this.http.put(
     `${this.apiUrl}/bulk-unassign`,
     { leadIds },
