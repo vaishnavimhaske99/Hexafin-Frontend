@@ -1,174 +1,572 @@
+
 <div class="org-container">
 
-  <!-- Alerts -->
-  <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
-  <div *ngIf="errorMessage" class="alert alert-error">{{ errorMessage }}</div>
+  <!-- ================= ALERTS ================= -->
 
-  <!-- Loading -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <!-- ================= LOADING ================= -->
+
   <div *ngIf="loading" class="loading-box">
     <div class="spinner"></div>
-    <p>Loading...</p>
+    <p>Loading organization hierarchy...</p>
   </div>
 
-  <!-- TREE VIEW -->
-  <div *ngIf="!loading" class="tree-wrapper">
-    
-    <!-- ROOT NODE -->
-    <div class="tree-root-branch">
-      <div class="org-card root-card">
-        <div class="card-title">My Organization</div>
-        <button class="btn-add" (click)="adminRoots.length > 0 ? openAddUnder(adminRoots[0]) : null">
-          <span class="plus">+</span> Add User
-        </button>
+  <!-- ================================================= -->
+  <!-- TEAM LEADER ORGANIZATION VIEW                     -->
+  <!-- ================================================= -->
+
+  <div *ngIf="!loading && isTeamLeadView" class="teamlead-org-view">
+
+    <div class="organization-heading">
+      <div>
+        <h2>My Organization</h2>
+        <p>Your reporting hierarchy and sales team</p>
       </div>
 
-      <!-- CHILDREN (Recursive) -->
-      <div class="tree-children" *ngIf="adminRoots.length > 0 && childrenOf(adminRoots[0].id).length > 0">
-        <ng-container *ngTemplateOutlet="treeTemplate; context: { $implicit: childrenOf(adminRoots[0].id) }"></ng-container>
+      <div class="organization-count">
+        {{ users.length }} Members
       </div>
     </div>
 
-  </div>
+    <!-- NO DATA -->
 
-  <!-- 🌟 Unassigned Users Section -->
-  <div *ngIf="!loading && unassignedUsers.length > 0" class="unassigned-section">
-    <div class="unassigned-header">
-      <h3>Unassigned Users ({{ unassignedUsers.length }})</h3>
-      <p>Attach these users to a supervisor using the "+ Add User" button.</p>
+    <div *ngIf="!teamLeadRoot" class="empty-org">
+      <h3>Organization Not Found</h3>
+      <p>Your organization hierarchy could not be loaded.</p>
     </div>
-    
-    <div class="unassigned-grid">
-      <div *ngFor="let u of unassignedUsers" 
-           class="unassigned-card"
-           [class.inactive-card]="u.status === 'INACTIVE'"
-           (click)="openProfile(u.id)"
-           style="cursor: pointer;"
-           title="Click to view profile">
-        
-        <div class="uc-avatar">{{ u.firstName[0] }}{{ u.lastName ? u.lastName[0] : '' }}</div>
-        
-        <div class="uc-info">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <strong>{{ displayName(u) }}</strong>
-            <!-- ✅ Unassigned युजर्ससाठी Inactive बॅज -->
-            <span *ngIf="u.status === 'INACTIVE'" class="status-badge status-inactive">INACTIVE</span>
+
+    <ng-container *ngIf="teamLeadRoot">
+
+      <!-- ANCESTORS: ADMIN -> MANAGER -->
+
+      <div class="teamlead-ancestors">
+
+        <div
+          *ngFor="let ancestor of teamLeadAncestors"
+          class="teamlead-tree-node">
+
+          <div
+            class="org-card user-card ancestor-card"
+            [class.inactive-card]="ancestor.status === 'INACTIVE'"
+            (click)="openProfile(ancestor.id)"
+            title="Click to view profile">
+
+            <div class="card-role-badge" [ngClass]="ancestor.role.toLowerCase()">
+              {{ roleLabel(ancestor.role) }}
+            </div>
+
+            <div class="card-title">
+              {{ displayName(ancestor) }}
+            </div>
+
+            <div class="card-subtitle">
+              {{ ancestor.email }}
+            </div>
+
+            <div class="card-manager" *ngIf="ancestor.reportsToName">
+              <i class="fa fa-user"></i>
+              {{ ancestor.reportsToName }}
+            </div>
+
+            <span
+              *ngIf="ancestor.status === 'INACTIVE'"
+              class="status-badge status-inactive">
+              INACTIVE
+            </span>
+
           </div>
-          
-          <span class="uc-role" [ngClass]="u.role.toLowerCase()">{{ roleLabel(u.role) }}</span>
-          <span class="uc-email">{{ u.email }}</span>
-          
-          <span class="uc-manager unassigned">
-            ⚠ No Supervisor
+
+          <div class="org-connector">
+            <i class="fa fa-arrow-down"></i>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- CURRENT TEAM LEADER -->
+
+      <div class="teamlead-current-section">
+
+        <div
+          class="org-card user-card current-user-card"
+          (click)="openProfile(teamLeadRoot.id)"
+          title="Your profile">
+
+          <div class="you-badge">
+            <i class="fa fa-check-circle"></i>
+            YOU
+          </div>
+
+          <div class="card-role-badge team_lead">
+            TEAM LEADER
+          </div>
+
+          <div class="card-title">
+            {{ displayName(teamLeadRoot) }}
+          </div>
+
+          <div class="card-subtitle">
+            {{ teamLeadRoot.email }}
+          </div>
+
+          <div class="card-manager" *ngIf="teamLeadRoot.reportsToName">
+            <i class="fa fa-user"></i>
+            Reports to {{ teamLeadRoot.reportsToName }}
+          </div>
+
+          <span
+            *ngIf="teamLeadRoot.status === 'INACTIVE'"
+            class="status-badge status-inactive">
+            INACTIVE
+          </span>
+
+        </div>
+
+        <!-- CONNECTOR TO SALES TEAM -->
+
+        <div class="org-connector">
+          <i class="fa fa-arrow-down"></i>
+        </div>
+
+        <!-- SALES TEAM HEADING -->
+
+        <div class="team-section-heading">
+          <div class="team-section-icon">
+            <i class="fa fa-users"></i>
+          </div>
+
+          <div>
+            <h3>My Sales Team</h3>
+            <p>
+              {{ teamLeadRoot.firstName }}'s direct reporting members
+            </p>
+          </div>
+
+          <span class="team-count">
+            {{ teamLeadRoot ? childrenOf(teamLeadRoot.id).length : 0 }}
           </span>
         </div>
+
+        <!-- SALES USERS -->
+
+        <div
+          *ngIf="childrenOf(teamLeadRoot.id).length > 0"
+          class="teamlead-sales-grid">
+
+          <div
+            *ngFor="let sales of childrenOf(teamLeadRoot.id)"
+            class="org-card user-card sales-card"
+            [class.inactive-card]="sales.status === 'INACTIVE'"
+            (click)="openProfile(sales.id)"
+            title="Click to view profile">
+
+            <div class="sales-card-top">
+
+              <div class="sales-avatar">
+                {{ sales.firstName ? sales.firstName.charAt(0).toUpperCase() : 'S' }}
+              </div>
+
+              <span
+                class="status-dot"
+                [class.active-dot]="sales.status === 'ACTIVE'"
+                [class.inactive-dot]="sales.status !== 'ACTIVE'">
+              </span>
+
+            </div>
+
+            <div class="card-role-badge sales">
+              SALES
+            </div>
+
+            <div class="card-title">
+              {{ displayName(sales) }}
+            </div>
+
+            <div class="card-subtitle">
+              {{ sales.email }}
+            </div>
+
+            <div class="sales-mobile" *ngIf="sales.mobile">
+              <i class="fa fa-phone"></i>
+              {{ sales.mobile }}
+            </div>
+
+            <div class="card-manager">
+              <i class="fa fa-user"></i>
+              {{ sales.reportsToName || displayName(teamLeadRoot) }}
+            </div>
+
+            <span
+              *ngIf="sales.status === 'INACTIVE'"
+              class="status-badge status-inactive">
+              INACTIVE
+            </span>
+
+          </div>
+
+        </div>
+
+        <!-- EMPTY SALES TEAM -->
+
+        <div
+          *ngIf="childrenOf(teamLeadRoot.id).length === 0"
+          class="empty-team">
+
+          <div class="empty-team-icon">
+            <i class="fa fa-users"></i>
+          </div>
+
+          <h3>No Sales Users Assigned</h3>
+
+          <p>
+            No Sales Users are currently reporting to you.
+          </p>
+
+        </div>
+
       </div>
+
+    </ng-container>
+
+  </div>
+
+  <!-- ================================================= -->
+  <!-- ADMIN / MANAGER ORGANIZATION VIEW                 -->
+  <!-- ================================================= -->
+
+  <div *ngIf="!loading && !isTeamLeadView" class="tree-wrapper">
+
+    <div class="tree-root-branch">
+
+      <div class="org-card root-card">
+
+        <div class="card-title">
+          My Organization
+        </div>
+
+        <button
+          class="btn-add"
+          (click)="adminRoots.length > 0 ? openAddUnder(adminRoots[0]) : null">
+
+          <span class="plus">+</span>
+          Add User
+
+        </button>
+
+      </div>
+
+      <!-- RECURSIVE CHILDREN -->
+
+      <div
+        class="tree-children"
+        *ngIf="adminRoots.length > 0 && childrenOf(adminRoots[0].id).length > 0">
+
+        <ng-container
+          *ngTemplateOutlet="
+            treeTemplate;
+            context: { $implicit: childrenOf(adminRoots[0].id) }
+          ">
+        </ng-container>
+
+      </div>
+
     </div>
+
+  </div>
+
+  <!-- ================================================= -->
+  <!-- UNASSIGNED USERS - ADMIN / MANAGER ONLY           -->
+  <!-- ================================================= -->
+
+  <div
+    *ngIf="!loading && !isTeamLeadView && unassignedUsers.length > 0"
+    class="unassigned-section">
+
+    <div class="unassigned-header">
+
+      <h3>
+        Unassigned Users ({{ unassignedUsers.length }})
+      </h3>
+
+      <p>
+        Attach these users to a supervisor using the Add User button.
+      </p>
+
+    </div>
+
+    <div class="unassigned-grid">
+
+      <div
+        *ngFor="let u of unassignedUsers"
+        class="unassigned-card"
+        [class.inactive-card]="u.status === 'INACTIVE'"
+        (click)="openProfile(u.id)"
+        title="Click to view profile">
+
+        <div class="uc-avatar">
+          {{ u.firstName ? u.firstName[0] : '' }}
+          {{ u.lastName ? u.lastName[0] : '' }}
+        </div>
+
+        <div class="uc-info">
+
+          <div class="unassigned-name">
+            <strong>{{ displayName(u) }}</strong>
+
+            <span
+              *ngIf="u.status === 'INACTIVE'"
+              class="status-badge status-inactive">
+              INACTIVE
+            </span>
+          </div>
+
+          <span
+            class="uc-role"
+            [ngClass]="u.role.toLowerCase()">
+            {{ roleLabel(u.role) }}
+          </span>
+
+          <span class="uc-email">
+            {{ u.email }}
+          </span>
+
+          <span class="uc-manager unassigned">
+            No Supervisor
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
   </div>
 
 </div>
 
 <!-- ============================================================ -->
-<!-- RECURSIVE TEMPLATE FOR CARDS & LINES                         -->
+<!-- RECURSIVE TREE TEMPLATE - ADMIN / MANAGER                    -->
 <!-- ============================================================ -->
+
 <ng-template #treeTemplate let-nodes>
+
   <div class="tree-row">
-    <!-- ✅ जर Inactive असेल तर कार्डला class देऊन फिकट करा -->
-    <div *ngFor="let node of nodes" 
-         class="tree-branch" 
-         [class.has-children]="node.children.length > 0">
-      
-      <div class="org-card user-card" 
-           [class.inactive-card]="node.status === 'INACTIVE'"
-           (click)="openProfile(node.id)"
-           style="cursor: pointer;"
-           title="Click to view profile">
-        
-        <!-- Top Row: फक्त Role Badge -->
-        <div style="display: flex; justify-content: flex-start; align-items: center; margin-bottom: 8px;">
-          <div class="card-role-badge" [ngClass]="node.role.toLowerCase()">
+
+    <div
+      *ngFor="let node of nodes"
+      class="tree-branch"
+      [class.has-children]="node.children.length > 0">
+
+      <div
+        class="org-card user-card"
+        [class.inactive-card]="node.status === 'INACTIVE'"
+        (click)="openProfile(node.id)"
+        title="Click to view profile">
+
+        <div class="card-top-row">
+
+          <div
+            class="card-role-badge"
+            [ngClass]="node.role.toLowerCase()">
+
             {{ roleLabel(node.role) }}
+
           </div>
+
         </div>
-        
-        <div class="card-title">{{ displayName(node) }}</div>
-        <div class="card-subtitle">{{ node.email }}</div>
+
+        <div class="card-title">
+          {{ displayName(node) }}
+        </div>
+
+        <div class="card-subtitle">
+          {{ node.email }}
+        </div>
 
         <div class="card-manager" *ngIf="node.reportsToName">
-          👤 {{ node.reportsToName }}
+          <i class="fa fa-user"></i>
+          {{ node.reportsToName }}
         </div>
-        
-        <div class="card-footer" style="display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 12px;">
-          
-          <!-- Add Button (फक्त Active असेल तर दिसेल) -->
-          <button class="btn-add" 
-                  (click)="openAddUnder(node); $event.stopPropagation()" 
-                  *ngIf="canHaveChildren(node) && node.status === 'ACTIVE'">
-            <span class="plus">+</span> Add
-          </button>
-          
-          <!-- Unlink (Trash) Button -->
-          <button class="btn-trash" 
-                  (click)="unlinkUser(node); $event.stopPropagation()" 
-                  title="Remove from supervisor" 
-                  *ngIf="node.role !== 'ADMIN' && node.reportsToId !== null">
-            🗑
+
+        <div class="card-footer">
+
+          <!-- ADD USER -->
+
+          <button
+            class="btn-add"
+            *ngIf="canHaveChildren(node) && node.status === 'ACTIVE'"
+            (click)="openAddUnder(node); $event.stopPropagation()">
+
+            <span class="plus">+</span>
+            Add
+
           </button>
 
-          <!-- ✅ एकच Toggle Button (Active असल्यास Deactivate, Inactive असल्यास Activate) -->
-          <button *ngIf="node.role !== 'ADMIN'" 
-                  (click)="toggleUserStatus(node); $event.stopPropagation()" 
-                  [ngClass]="node.status === 'ACTIVE' ? 'btn-deactivate' : 'btn-activate'"
-                  title="{{ node.status === 'ACTIVE' ? 'Deactivate User' : 'Activate User' }}">
-            {{ node.status === 'ACTIVE' ? '🚫 Deactivate' : '✅ Activate' }}
+          <!-- UNLINK USER -->
+
+          <button
+            class="btn-trash"
+            *ngIf="node.role !== 'ADMIN' && node.reportsToId !== null"
+            (click)="unlinkUser(node); $event.stopPropagation()"
+            title="Remove from supervisor">
+
+            <i class="fa fa-unlink"></i>
+
           </button>
-          
+
+          <!-- ACTIVATE / DEACTIVATE -->
+
+          <button
+            *ngIf="node.role !== 'ADMIN'"
+            (click)="toggleUserStatus(node); $event.stopPropagation()"
+            [ngClass]="node.status === 'ACTIVE' ? 'btn-deactivate' : 'btn-activate'"
+            title="{{ node.status === 'ACTIVE' ? 'Deactivate User' : 'Activate User' }}">
+
+            {{ node.status === 'ACTIVE' ? 'Deactivate' : 'Activate' }}
+
+          </button>
+
         </div>
+
       </div>
 
       <!-- CHILDREN -->
-      <div class="tree-children" *ngIf="node.children.length > 0">
-        <ng-container *ngTemplateOutlet="treeTemplate; context: { $implicit: node.children }"></ng-container>
+
+      <div
+        class="tree-children"
+        *ngIf="node.children.length > 0">
+
+        <ng-container
+          *ngTemplateOutlet="
+            treeTemplate;
+            context: { $implicit: node.children }
+          ">
+        </ng-container>
+
       </div>
-      
+
     </div>
+
   </div>
+
 </ng-template>
 
 <!-- ============================================================ -->
-<!-- ADD USER / TRANSFER MODAL                                    -->
+<!-- ADD USER / TRANSFER MODAL - ADMIN / MANAGER                  -->
 <!-- ============================================================ -->
-<div *ngIf="showModal" class="modal-backdrop" (click)="closeModal()">
-  <div class="modal-box" (click)="$event.stopPropagation()">
+
+<div
+  *ngIf="showModal && !isTeamLeadView"
+  class="modal-backdrop"
+  (click)="closeModal()">
+
+  <div
+    class="modal-box"
+    (click)="$event.stopPropagation()">
+
     <div class="modal-header">
-      <h2>Assign User Under {{ modalParentLabel }}</h2>
-      <button class="btn-close" (click)="closeModal()">✕</button>
+
+      <h2>
+        Assign User Under {{ modalParentLabel }}
+      </h2>
+
+      <button
+        class="btn-close"
+        (click)="closeModal()">
+        ✕
+      </button>
+
     </div>
 
     <div class="modal-body">
-      <label class="field-label">Select User (Unassigned Users Only)</label>
-      <select class="field-input" [(ngModel)]="modalSelectedUserId" (ngModelChange)="onUserSelected()">
-        <option [ngValue]="null">-- Select --</option>
-        <option *ngFor="let u of eligibleUsersForModal" [ngValue]="u.id">
-          {{ displayName(u) }} ({{ u.role }}) {{ u.status === 'INACTIVE' ? '- [INACTIVE]' : '' }}
+
+      <label class="field-label">
+        Select User (Unassigned Users Only)
+      </label>
+
+      <select
+        class="field-input"
+        [(ngModel)]="modalSelectedUserId"
+        (ngModelChange)="onUserSelected()">
+
+        <option [ngValue]="null">
+          -- Select --
         </option>
+
+        <option
+          *ngFor="let u of eligibleUsersForModal"
+          [ngValue]="u.id">
+
+          {{ displayName(u) }} ({{ u.role }})
+          {{ u.status === 'INACTIVE' ? '- [INACTIVE]' : '' }}
+
+        </option>
+
       </select>
 
-      <label class="field-label" style="margin-top: 15px;">Role</label>
-      <select class="field-input" [(ngModel)]="modalSelectedRole" [disabled]="!modalSelectedUserId">
-        <option *ngFor="let r of availableRolesForParent()" [ngValue]="r">
+      <label class="field-label modal-role-label">
+        Role
+      </label>
+
+      <select
+        class="field-input"
+        [(ngModel)]="modalSelectedRole"
+        [disabled]="!modalSelectedUserId">
+
+        <option
+          *ngFor="let r of availableRolesForParent()"
+          [ngValue]="r">
+
           {{ roleLabel(r) }}
+
         </option>
+
       </select>
 
-      <p *ngIf="modalWarning" class="warn-box">⚠ {{ modalWarning }}</p>
-      <div *ngIf="modalError" class="alert alert-error" style="margin-top: 15px;">{{ modalError }}</div>
+      <p *ngIf="modalWarning" class="warn-box">
+        {{ modalWarning }}
+      </p>
+
+      <div
+        *ngIf="modalError"
+        class="alert alert-error modal-error">
+
+        {{ modalError }}
+
+      </div>
+
     </div>
 
     <div class="modal-footer">
-      <button class="btn-cancel" (click)="closeModal()" [disabled]="saving">Cancel</button>
-      <button class="btn-save" (click)="saveModal()" [disabled]="saving">
-        {{ saving ? 'Saving...' : 'Save' }}
+
+      <button
+        class="btn-cancel"
+        (click)="closeModal()"
+        [disabled]="saving">
+
+        Cancel
+
       </button>
+
+      <button
+        class="btn-save"
+        (click)="saveModal()"
+        [disabled]="saving">
+
+        {{ saving ? 'Saving...' : 'Save' }}
+
+      </button>
+
     </div>
+
   </div>
+
 </div>

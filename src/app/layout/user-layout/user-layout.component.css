@@ -1,135 +1,395 @@
+/* =========================================
+   HEXAFIN CRM - USER MAIN LAYOUT
+========================================= */
 
 :host {
   display: block;
   min-height: 100vh;
+  min-height: 100dvh;
+
+  --crm-bg: #f3f6fc;
+  --crm-primary: #2563eb;
+  --crm-text: #17243a;
 }
+
+/* =========================================
+   MAIN LAYOUT
+========================================= */
 
 .user-layout {
   display: flex;
+  width: 100%;
   min-height: 100vh;
-  background: #f8fafc;
+  min-height: 100dvh;
+
+  background: var(--crm-bg);
+  overflow-x: hidden;
 }
 
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
 .user-main-content {
-  display: flex;
   flex: 1;
-  flex-direction: column;
   min-width: 0;
+
+  margin-left: 260px;
+
+  display: flex;
+  flex-direction: column;
+
   min-height: 100vh;
+  min-height: 100dvh;
+
+  transition: margin-left 0.3s ease;
 }
+
+/* =========================================
+   PAGE CONTENT
+========================================= */
 
 .user-page-content {
   flex: 1;
-  padding: 28px;
-  overflow-x: auto;
+  min-width: 0;
+
+  padding: 25px;
+
+  background: var(--crm-bg);
+
+  overflow-x: hidden;
 }
 
-@media (max-width: 768px) {
-  .user-page-content {
-    padding: 16px;
-  }
-}
-
-/* SCHEDULED CALL REMINDER POPUP */
+/* =========================================
+   REMINDER OVERLAY
+========================================= */
 
 .reminder-overlay {
   position: fixed;
   inset: 0;
-  z-index: 99999;
-  background: rgba(15, 23, 42, 0.55);
+
+  z-index: 9999;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   padding: 20px;
+
+  background: rgba(9, 22, 45, 0.62);
+  backdrop-filter: blur(5px);
+
+  animation: reminderFadeIn 0.25s ease;
 }
+
+/* =========================================
+   REMINDER POPUP
+========================================= */
 
 .reminder-popup {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
+
   background: #ffffff;
+
+  border: 1px solid #e5eaf3;
   border-radius: 18px;
-  padding: 30px;
-  text-align: center;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-  animation: reminderPopupIn 0.25s ease;
+
+  overflow: hidden;
+
+  box-shadow: 0 25px 70px rgba(15, 35, 75, 0.25);
+
+  animation: reminderSlideUp 0.3s ease;
+}
+
+/* =========================================
+   POPUP HEADER
+========================================= */
+
+.reminder-popup-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  padding: 23px 24px;
+
+  background: linear-gradient(
+    120deg,
+    #101f3c,
+    #1e40af
+  );
+
+  border-bottom: 1px solid #e8edf7;
 }
 
 .reminder-icon {
-  font-size: 42px;
-  margin-bottom: 12px;
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 14px;
+
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.2);
+
+  font-size: 23px;
 }
 
-.reminder-popup h2 {
-  margin: 0 0 8px;
-  color: #0f172a;
-  font-size: 22px;
+.reminder-header-text h2 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: 17px;
+  font-weight: 800;
 }
 
-.reminder-subtitle {
+.reminder-header-text p {
+  margin: 5px 0 0;
+
+  color: #bfdbfe;
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* =========================================
+   REMINDER MESSAGE
+========================================= */
+
+.reminder-message {
+  padding: 23px 24px 12px;
+}
+
+.reminder-message h3 {
+  margin: 0;
+
+  color: #17243a;
+
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.reminder-message p {
+  margin: 8px 0 0;
+
   color: #64748b;
-  font-size: 14px;
-  margin-bottom: 24px;
+
+  font-size: 13px;
+  line-height: 1.6;
 }
+
+/* =========================================
+   REMINDER DETAILS
+========================================= */
 
 .reminder-details {
-  text-align: left;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  margin: 10px 24px 22px;
+
+  padding: 5px 15px;
+
+  background: #f5f8ff;
+
+  border: 1px solid #e3eaf7;
   border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 22px;
 }
 
 .reminder-detail-row {
   display: flex;
+  align-items: flex-start;
+  gap: 13px;
+
+  padding: 14px 0;
+}
+
+.reminder-detail-row + .reminder-detail-row {
+  border-top: 1px solid #e2e8f0;
+}
+
+.reminder-detail-icon {
+  width: 35px;
+  height: 35px;
+  min-width: 35px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 9px;
+
+  background: #e8f0ff;
+
+  font-size: 16px;
+}
+
+.reminder-detail-content {
+  display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-bottom: 14px;
-  font-size: 13px;
+  gap: 5px;
+
+  min-width: 0;
 }
 
-.reminder-detail-row:last-child {
-  margin-bottom: 0;
-}
-
-.reminder-detail-row span {
+.reminder-detail-content span {
   color: #64748b;
+
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-.reminder-detail-row strong {
-  color: #1e293b;
+.reminder-detail-content strong {
+  color: #17243a;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+/* =========================================
+   POPUP FOOTER
+========================================= */
+
+.reminder-popup-footer {
+  padding: 0 24px 23px;
 }
 
 .reminder-dismiss-btn {
   width: 100%;
-  padding: 13px;
+  min-height: 45px;
+
   border: none;
   border-radius: 10px;
-  background: #2563eb;
-  color: white;
-  font-size: 14px;
-  font-weight: 600;
+
+  background: linear-gradient(
+    100deg,
+    #2563eb,
+    #1d4ed8
+  );
+
+  color: #ffffff;
+
+  font-size: 13px;
+  font-weight: 750;
+
   cursor: pointer;
+
+  box-shadow: 0 5px 14px rgba(37,99,235,0.2);
+
+  transition: all 0.2s ease;
 }
 
 .reminder-dismiss-btn:hover {
-  background: #1d4ed8;
+  background: #1e40af;
+  transform: translateY(-1px);
+
+  box-shadow: 0 7px 18px rgba(37,99,235,0.28);
 }
 
-@keyframes reminderPopupIn {
+.reminder-dismiss-btn:active {
+  transform: translateY(0);
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes reminderFadeIn {
   from {
     opacity: 0;
-    transform: translateY(15px) scale(0.97);
   }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes reminderSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
 }
 
-@media (max-width: 480px) {
-  .reminder-popup {
-    padding: 22px;
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1024px) {
+
+  .user-main-content {
+    margin-left: 245px;
   }
+
+  .user-page-content {
+    padding: 20px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 768px) {
+
+  .user-main-content {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .user-page-content {
+    width: 100%;
+    padding: 75px 14px 20px;
+  }
+
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+
+  .user-page-content {
+    padding: 70px 11px 16px;
+  }
+
+  .reminder-overlay {
+    padding: 14px;
+  }
+
+  .reminder-popup {
+    max-width: 100%;
+    border-radius: 15px;
+  }
+
+  .reminder-popup-header {
+    padding: 19px;
+  }
+
+  .reminder-message {
+    padding: 20px 19px 10px;
+  }
+
+  .reminder-details {
+    margin: 10px 19px 20px;
+    padding: 5px 12px;
+  }
+
+  .reminder-popup-footer {
+    padding: 0 19px 20px;
+  }
+
 }

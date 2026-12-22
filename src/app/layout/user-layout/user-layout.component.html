@@ -1,57 +1,104 @@
-
 <div class="user-layout">
 
+  <!-- SIDEBAR -->
   <app-user-sidebar></app-user-sidebar>
 
+  <!-- MAIN CONTENT -->
   <div class="user-main-content">
+
+    <!-- HEADER -->
     <app-header></app-header>
 
+    <!-- PAGE CONTENT -->
     <main class="user-page-content">
       <router-outlet></router-outlet>
     </main>
+
   </div>
 
 </div>
 
-<!-- SCHEDULED CALL REMINDER POPUP -->
+<!-- =====================================
+     SCHEDULED CALL REMINDER POPUP
+===================================== -->
+
 <div
   class="reminder-overlay"
   *ngIf="reminderPopupVisible && currentReminder">
 
   <div class="reminder-popup">
 
-    <div class="reminder-icon">📞</div>
+    <!-- REMINDER HEADER -->
+    <div class="reminder-popup-header">
 
-    <h2>Scheduled Call Reminder</h2>
-
-    <p class="reminder-subtitle">
-      It's time for your scheduled call!
-    </p>
-
-    <div class="reminder-details">
-
-      <div class="reminder-detail-row">
-        <span>📅 Date & Time</span>
-        <strong>
-          {{ currentReminder.scheduledAt | date:'dd MMM yyyy, hh:mm a' }}
-        </strong>
+      <div class="reminder-icon">
+        <span>📞</span>
       </div>
 
-      <div class="reminder-detail-row">
-        <span>📝 Notes</span>
-        <strong>
-          {{ currentReminder.notes || 'No additional notes' }}
-        </strong>
+      <div class="reminder-header-text">
+        <h2>Scheduled Call Reminder</h2>
+        <p>Follow-up notification</p>
       </div>
 
     </div>
 
-    <button
-      type="button"
-      class="reminder-dismiss-btn"
-      (click)="closeReminderPopup()">
-      OK, Got it
-    </button>
+    <!-- REMINDER MESSAGE -->
+    <div class="reminder-message">
+      <h3>It's time for your scheduled call!</h3>
+      <p>Make sure you connect with your enquiry on time.</p>
+    </div>
+
+    <!-- REMINDER DETAILS -->
+    <div class="reminder-details">
+
+      <div class="reminder-detail-row">
+
+        <div class="reminder-detail-icon">
+          📅
+        </div>
+
+        <div class="reminder-detail-content">
+          <span>Date & Time</span>
+
+          <strong>
+            {{ currentReminder.scheduledAt | date:'dd MMM yyyy, hh:mm a' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <div class="reminder-detail-row">
+
+        <div class="reminder-detail-icon">
+          📝
+        </div>
+
+        <div class="reminder-detail-content">
+          <span>Notes</span>
+
+          <strong>
+            {{ currentReminder.notes || 'No additional notes' }}
+          </strong>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="reminder-popup-footer">
+
+      <button
+        type="button"
+        class="reminder-dismiss-btn"
+        (click)="closeReminderPopup()">
+
+        OK, Got it
+
+      </button>
+
+    </div>
 
   </div>
+
 </div>

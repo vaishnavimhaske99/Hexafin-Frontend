@@ -20,6 +20,12 @@ export interface UpdateHierarchyRequest {
   reportsToId: number | null;
 }
 
+export interface OrganizationHierarchyResponse {
+  ancestors: UserResponseDTO[];
+  currentUser: UserResponseDTO;
+  teamMembers: UserResponseDTO[];
+}
+
 // ✅ NEW: Lead DTO (for team member profile page)
 export interface LeadResponseDTO {
   id: number;
@@ -106,7 +112,15 @@ private getHeaders(): HttpHeaders {
   });
 }
  
- // UserService मध्ये ऍड करा:
+
+getMyOrganization(): Observable<OrganizationHierarchyResponse> {
+  return this.http.get<OrganizationHierarchyResponse>(
+    `${this.apiUrl}/my-organization`,
+    {
+      headers: this.getHeaders()
+    }
+  );
+}
 
   deactivateUser(id: number, reason: string): Observable<UserResponseDTO> {
     return this.http.put<UserResponseDTO>(

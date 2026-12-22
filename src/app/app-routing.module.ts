@@ -40,7 +40,8 @@ import { ActivitiesComponent } from './pages/activities/activities.component';
 import { FollowUpComponent } from './pages/follow-up/follow-up.component';
 import { TaskComponent } from './pages/task/task.component';
 import { LeadImportComponent } from './pages/lead-import/lead-import.component';
-
+import { MySalesTeamComponent } from './team-lead/my-sales-team/my-sales-team.component';
+import { TeamEnquiriesComponent } from './pages/team-lead/team-enquiries/team-enquiries.component';
 const routes: Routes = [
 
   // Default Route
@@ -157,7 +158,8 @@ const routes: Routes = [
     children: [
 
       { path: 'team-lead-dashboard', component: TeamLeadDashboardComponent },
-
+      { path: 'my-sales-team', component: MySalesTeamComponent },
+{ path: 'team-enquiries', component: TeamEnquiriesComponent },
       {
         path: 'dashboard',
         redirectTo: 'team-lead-dashboard',

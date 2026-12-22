@@ -421,3 +421,313 @@
   border: 1px solid #fde68a; color: #92400e; border-radius: 6px;
   font-size: 12px; line-height: 1.4;
 }
+/* =========================================
+   TEAM LEADER ORGANIZATION VIEW
+========================================= */
+
+.teamlead-org-view {
+  width: 100%;
+  padding: 10px 0 35px;
+  overflow-x: auto;
+}
+
+.organization-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 28px;
+}
+
+.organization-heading h2 {
+  margin: 0 0 5px;
+  color: #17243a;
+  font-size: 23px;
+  font-weight: 750;
+}
+
+.organization-heading p {
+  margin: 0;
+  color: #778399;
+  font-size: 13px;
+}
+
+.organization-count,
+.team-count {
+  padding: 7px 13px;
+  border-radius: 20px;
+  background: #edf4ff;
+  color: #1765e9;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ANCESTOR TREE */
+
+.teamlead-ancestors,
+.teamlead-current-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.teamlead-tree-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ancestor-card {
+  width: 280px;
+  max-width: 100%;
+  text-align: center;
+  cursor: pointer;
+}
+
+.org-connector {
+  height: 43px;
+  width: 2px;
+  background: #cbd5e1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  position: relative;
+}
+
+.org-connector i {
+  position: absolute;
+  bottom: -5px;
+  color: #8292a9;
+  background: #f5f7fb;
+  font-size: 13px;
+  padding: 2px;
+}
+
+/* CURRENT TEAM LEADER */
+
+.current-user-card {
+  width: 320px;
+  max-width: 100%;
+  text-align: center;
+  border: 2px solid #16a34a !important;
+  background: #f0fdf4 !important;
+  box-shadow: 0 8px 25px rgba(22, 163, 74, 0.12);
+  cursor: pointer;
+  padding: 22px;
+}
+
+.you-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #16a34a;
+  color: #fff;
+  padding: 5px 13px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  margin-bottom: 13px;
+}
+
+.current-user-card .card-title {
+  font-size: 18px;
+  font-weight: 750;
+  color: #14532d;
+  margin: 12px 0 6px;
+}
+
+/* SALES TEAM HEADING */
+
+.team-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto 22px;
+  padding: 15px 18px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  border-radius: 12px;
+}
+
+.team-section-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #edf4ff;
+  color: #1765e9;
+  font-size: 17px;
+}
+
+.team-section-heading h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: #17243a;
+  font-weight: 750;
+}
+
+.team-section-heading p {
+  margin: 0;
+  color: #8490a3;
+  font-size: 12px;
+}
+
+.team-section-heading .team-count {
+  margin-left: auto;
+}
+
+/* SALES USERS GRID */
+
+.teamlead-sales-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 280px));
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 950px;
+  margin: 0 auto;
+}
+
+.sales-card {
+  min-width: 0;
+  padding: 20px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sales-card:hover,
+.ancestor-card:hover,
+.current-user-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(15, 35, 70, 0.1);
+}
+
+.sales-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 13px;
+}
+
+.sales-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eaf1ff;
+  color: #1765e9;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.active-dot {
+  background: #16a34a;
+  box-shadow: 0 0 0 4px #dcfce7;
+}
+
+.inactive-dot {
+  background: #dc2626;
+  box-shadow: 0 0 0 4px #fee2e2;
+}
+
+.sales-mobile {
+  margin-top: 9px;
+  color: #66758c;
+  font-size: 12px;
+}
+
+.sales-mobile i {
+  margin-right: 6px;
+}
+
+/* EMPTY STATES */
+
+.empty-org,
+.empty-team {
+  padding: 35px 20px;
+  text-align: center;
+  background: #fff;
+  border: 1px dashed #d5deea;
+  border-radius: 14px;
+  color: #64748b;
+}
+
+.empty-team-icon {
+  font-size: 30px;
+  color: #94a3b8;
+  margin-bottom: 12px;
+}
+
+.empty-team h3 {
+  margin: 0 0 8px;
+  color: #334155;
+  font-size: 16px;
+}
+
+.empty-team p {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* COMMON CARD */
+
+.ancestor-card .card-role-badge,
+.current-user-card .card-role-badge,
+.sales-card .card-role-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+}
+
+.teamlead-org-view .card-subtitle {
+  overflow-wrap: anywhere;
+}
+
+.teamlead-org-view .inactive-card {
+  opacity: 0.65;
+  filter: grayscale(0.3);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+
+  .organization-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .organization-heading h2 {
+    font-size: 20px;
+  }
+
+  .ancestor-card,
+  .current-user-card {
+    width: min(100%, 320px);
+  }
+
+  .teamlead-sales-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .team-section-heading {
+    padding: 12px;
+  }
+
+  .sales-card {
+    width: 100%;
+  }
+
+}

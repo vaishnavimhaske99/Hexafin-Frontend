@@ -56,6 +56,8 @@ import { ActivitiesComponent } from './pages/activities/activities.component';
 import { FollowUpComponent } from './pages/follow-up/follow-up.component';
 import { TaskComponent } from './pages/task/task.component';
 import { LeadImportComponent } from './pages/lead-import/lead-import.component';
+import { MySalesTeamComponent } from './team-lead/my-sales-team/my-sales-team.component';
+import { TeamEnquiriesComponent } from './pages/team-lead/team-enquiries/team-enquiries.component';
 
 
 
@@ -88,6 +90,8 @@ import { LeadImportComponent } from './pages/lead-import/lead-import.component';
     ActivitiesComponent,
     TaskComponent,
     LeadImportComponent,
+    MySalesTeamComponent,
+    TeamEnquiriesComponent,
 
    
     

@@ -40,6 +40,7 @@ export class LeadProfileComponent implements OnInit, OnDestroy {
   isSavingLead = false;
   editSuccessMessage = '';
   editErrorMessage = '';
+showTeamLeadBackButton = false;
 
   editForm: CreateLeadRequest = {
     firstName: '',
@@ -364,7 +365,17 @@ tabs = [
   // INIT
   // ==========================================
 ngOnInit(): void {
+const role =
+  localStorage.getItem('crm_role') ||
+  localStorage.getItem('userRole') ||
+  localStorage.getItem('role') ||
+  '';
 
+const returnTo = this.route.snapshot.queryParamMap.get('returnTo');
+
+this.showTeamLeadBackButton =
+  role.toUpperCase() === 'TEAM_LEAD' &&
+  returnTo === 'team-enquiries';
   this.route.paramMap.subscribe(params => {
 
     const id = Number(params.get('id'));
@@ -591,7 +602,9 @@ nextLead(): void {
       }
     });
   }
-
+backToTeamEnquiries(): void {
+  this.router.navigate(['/team-enquiries']);
+}
   // ==========================================
   // STATUS CHANGE
   // ==========================================

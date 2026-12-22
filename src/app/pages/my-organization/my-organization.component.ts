@@ -1,9 +1,12 @@
+
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router'; 
+import { Router } from '@angular/router';
+
 import {
   UserService,
   UserResponseDTO,
-  UserRole
+  UserRole,
+  OrganizationHierarchyResponse
 } from '../../services/user.service';
 
 interface TreeNode extends UserResponseDTO {
@@ -18,21 +21,39 @@ interface TreeNode extends UserResponseDTO {
 export class MyOrganizationComponent implements OnInit {
 
   users: UserResponseDTO[] = [];
+
   loading = false;
   saving = false;
+
   errorMessage = '';
   successMessage = '';
 
-  // Modal State
+  // =====================================
+  // TEAM LEADER VIEW
+  // =====================================
+
+  isTeamLeadView = false;
+  currentUserId: number | null = null;
+
+  // =====================================
+  // MODAL STATE
+  // =====================================
+
   showModal = false;
+
   modalParent: UserResponseDTO | null = null;
   modalParentLabel = '';
+
   modalSelectedUserId: number | null = null;
   modalSelectedRole: UserRole | null = null;
+
   modalError = '';
   modalWarning = '';
 
-  // Hierarchy Rules
+  // =====================================
+  // HIERARCHY RULES
+  // =====================================
+
   private readonly allowedChildren: Record<UserRole, UserRole[]> = {
     ADMIN: ['MANAGER'],
     MANAGER: ['TEAM_LEAD', 'SALES'],
@@ -52,37 +73,117 @@ export class MyOrganizationComponent implements OnInit {
     private router: Router
   ) {}
 
+  // =====================================
+  // INITIALIZATION
+  // =====================================
+
   ngOnInit(): void {
-    this.loadUsers();
+
+    const role =
+      localStorage.getItem('crm_role') ||
+      localStorage.getItem('userRole') ||
+      localStorage.getItem('role') ||
+      '';
+
+    this.isTeamLeadView =
+      role.trim().toUpperCase() === 'TEAM_LEAD';
+
+    if (this.isTeamLeadView) {
+      this.loadTeamLeadOrganization();
+    } else {
+      this.loadUsers();
+    }
   }
 
-  // ===========================
-  // DATA LOADING
-  // ===========================
+  // =====================================
+  // TEAM LEADER ORGANIZATION API
+  // =====================================
+
+  loadTeamLeadOrganization(): void {
+
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.userService.getMyOrganization().subscribe({
+
+      next: (response: OrganizationHierarchyResponse) => {
+
+        if (!response || !response.currentUser) {
+          this.users = [];
+          this.loading = false;
+          this.errorMessage = 'Organization information not found.';
+          return;
+        }
+
+        this.currentUserId = response.currentUser.id;
+
+        const ancestors = response.ancestors || [];
+        const teamMembers = response.teamMembers || [];
+
+        this.users = [
+          ...ancestors,
+          response.currentUser,
+          ...teamMembers
+        ];
+
+        this.loading = false;
+      },
+
+      error: (err) => {
+
+        this.loading = false;
+
+        this.errorMessage =
+          err?.error?.message ||
+          'Failed to load your organization hierarchy.';
+      }
+
+    });
+  }
+
+  // =====================================
+  // ADMIN / MANAGER ORGANIZATION API
+  // =====================================
+
   loadUsers(): void {
+
     this.loading = true;
     this.errorMessage = '';
 
     this.userService.getAllUsers().subscribe({
+
       next: (data) => {
-        this.users = data;
+
+        this.users = data || [];
+
         this.loading = false;
       },
+
       error: (err) => {
+
         this.loading = false;
-        this.errorMessage = err?.error?.message || 'Failed to load users.';
+
+        this.errorMessage =
+          err?.error?.message ||
+          'Failed to load users.';
       }
+
     });
   }
 
-  // ===========================
+  // =====================================
   // TREE BUILDING
-  // ===========================
+  // =====================================
+
   get adminRoots(): UserResponseDTO[] {
-    return this.users.filter(u => u.role === 'ADMIN');
+
+    return this.users.filter(
+      u => u.role === 'ADMIN'
+    );
   }
 
   childrenOf(parentId: number): TreeNode[] {
+
     return this.users
       .filter(u => u.reportsToId === parentId)
       .map(u => ({
@@ -92,188 +193,375 @@ export class MyOrganizationComponent implements OnInit {
   }
 
   get unassignedUsers(): UserResponseDTO[] {
+
     return this.users.filter(
       u => u.role !== 'ADMIN' && u.reportsToId === null
     );
   }
 
-  // ===========================
+  // =====================================
+  // TEAM LEADER TREE ROOT
+  // =====================================
+
+  get teamLeadRoot(): UserResponseDTO | null {
+
+    if (!this.isTeamLeadView || this.currentUserId === null) {
+      return null;
+    }
+
+    return this.users.find(
+      u => u.id === this.currentUserId
+    ) || null;
+  }
+
+  get teamLeadAncestors(): UserResponseDTO[] {
+
+    if (!this.isTeamLeadView || this.currentUserId === null) {
+      return [];
+    }
+
+    return this.users.filter(
+      u => u.id !== this.currentUserId &&
+           u.role !== 'SALES'
+    );
+  }
+
+  // =====================================
   // HELPERS
-  // ===========================
+  // =====================================
+
   displayName(user: UserResponseDTO): string {
+
     const first = user.firstName || '';
     const last = user.lastName || '';
+
     return `${first} ${last}`.trim() || user.email;
   }
 
   roleLabel(role: UserRole): string {
+
     return role.replace('_', ' ');
   }
 
   canHaveChildren(user: UserResponseDTO): boolean {
+
     return this.allowedChildren[user.role].length > 0;
   }
 
   availableRolesForParent(): UserRole[] {
-    if (!this.modalParent) return [];
+
+    if (!this.modalParent) {
+      return [];
+    }
+
     return this.allowedChildren[this.modalParent.role];
   }
 
-  openProfile(userId: number): void {
-    this.router.navigate(['/users', userId, 'profile']);
+  isCurrentUser(user: UserResponseDTO): boolean {
+
+    return this.currentUserId !== null &&
+           user.id === this.currentUserId;
   }
 
-  // ===========================
-  // ✅ NEW: TOGGLE STATUS (DEACTIVATE / ACTIVATE)
-  // ===========================
+  openProfile(userId: number): void {
+
+    this.router.navigate([
+      '/users',
+      userId,
+      'profile'
+    ]);
+  }
+
+  // =====================================
+  // ACTIVATE / DEACTIVATE
+  // =====================================
+
   toggleUserStatus(user: UserResponseDTO): void {
+
+    if (this.isTeamLeadView) {
+      return;
+    }
+
     if (user.status === 'ACTIVE') {
-      // Deactivate Logic
-      const reason = prompt(`Are you sure you want to deactivate ${this.displayName(user)}?\n\nPlease enter a reason:`);
-      
-      if (reason === null) return; // Cancel दाबलं तर थांबा
+
+      const reason = prompt(
+        `Are you sure you want to deactivate ${this.displayName(user)}?\n\nPlease enter a reason:`
+      );
+
+      if (reason === null) {
+        return;
+      }
+
       if (reason.trim() === '') {
         alert('Reason is required to deactivate a user!');
         return;
       }
 
       this.loading = true;
-      this.userService.deactivateUser(user.id, reason).subscribe({
+
+      this.userService.deactivateUser(
+        user.id,
+        reason
+      ).subscribe({
+
         next: () => {
+
           this.loading = false;
-          this.successMessage = `${this.displayName(user)} has been deactivated.`;
+
+          this.successMessage =
+            `${this.displayName(user)} has been deactivated.`;
+
           this.loadUsers();
           this.clearSuccessLater();
         },
+
         error: (err) => {
+
           this.loading = false;
-          // जर युजरच्या खाली लोक असतील तर बॅकएंड एरर देईल
-          this.errorMessage = err?.error?.message || 'Failed to deactivate user.';
+
+          this.errorMessage =
+            err?.error?.message ||
+            'Failed to deactivate user.';
+
           this.clearSuccessLater();
         }
+
       });
-      
+
     } else {
-      // Reactivate Logic
-      if (!confirm(`Reactivate ${this.displayName(user)}? They will be able to login again.`)) return;
+
+      if (!confirm(
+        `Reactivate ${this.displayName(user)}? They will be able to login again.`
+      )) {
+        return;
+      }
 
       this.loading = true;
+
       this.userService.reactivateUser(user.id).subscribe({
+
         next: () => {
+
           this.loading = false;
-          this.successMessage = `${this.displayName(user)} is now ACTIVE.`;
+
+          this.successMessage =
+            `${this.displayName(user)} is now ACTIVE.`;
+
           this.loadUsers();
           this.clearSuccessLater();
         },
+
         error: (err) => {
+
           this.loading = false;
-          this.errorMessage = err?.error?.message || 'Failed to reactivate user.';
+
+          this.errorMessage =
+            err?.error?.message ||
+            'Failed to reactivate user.';
+
           this.clearSuccessLater();
         }
+
       });
     }
   }
 
-  // ===========================
+  // =====================================
   // MODAL ACTIONS
-  // ===========================
+  // =====================================
+
   openAddUnder(parent: UserResponseDTO): void {
-    if (!this.canHaveChildren(parent)) return;
+
+    if (this.isTeamLeadView || !this.canHaveChildren(parent)) {
+      return;
+    }
+
     this.modalParent = parent;
-    this.modalParentLabel = this.displayName(parent);
+
+    this.modalParentLabel =
+      this.displayName(parent);
+
     this.modalSelectedUserId = null;
-    this.modalSelectedRole = this.defaultChildRole[parent.role];
+
+    this.modalSelectedRole =
+      this.defaultChildRole[parent.role];
+
     this.modalError = '';
     this.modalWarning = '';
+
     this.showModal = true;
   }
 
   closeModal(): void {
+
     this.showModal = false;
+
     this.modalParent = null;
     this.modalParentLabel = '';
+
     this.modalSelectedUserId = null;
     this.modalSelectedRole = null;
+
     this.modalError = '';
     this.modalWarning = '';
   }
 
   get eligibleUsersForModal(): UserResponseDTO[] {
-    if (!this.modalParent) return [];
+
+    if (!this.modalParent || this.isTeamLeadView) {
+      return [];
+    }
+
     const parentId = this.modalParent.id;
 
     return this.users.filter(u => {
-      if (u.id === parentId) return false;
-      if (u.role === 'ADMIN') return false;
-      if (u.reportsToId !== null) return false;
-      if (this.isAncestorOf(u.id, parentId)) return false;
+
+      if (u.id === parentId) {
+        return false;
+      }
+
+      if (u.role === 'ADMIN') {
+        return false;
+      }
+
+      if (u.reportsToId !== null) {
+        return false;
+      }
+
+      if (this.isAncestorOf(u.id, parentId)) {
+        return false;
+      }
+
       return true;
     });
   }
 
-  private isAncestorOf(candidateId: number, nodeId: number): boolean {
-    let current = this.users.find(u => u.id === nodeId);
+  private isAncestorOf(
+    candidateId: number,
+    nodeId: number
+  ): boolean {
+
+    let current = this.users.find(
+      u => u.id === nodeId
+    );
+
     while (current && current.reportsToId !== null) {
-      if (current.reportsToId === candidateId) return true;
-      current = this.users.find(u => u.id === current!.reportsToId);
+
+      if (current.reportsToId === candidateId) {
+        return true;
+      }
+
+      const parentId = current.reportsToId;
+
+      current = this.users.find(
+        u => u.id === parentId
+      );
     }
+
     return false;
   }
 
   onUserSelected(): void {
+
     this.modalWarning = '';
     this.modalError = '';
-    if (!this.modalSelectedUserId) return;
 
-    const selected = this.users.find(u => u.id === this.modalSelectedUserId);
-    if (!selected) return;
+    if (!this.modalSelectedUserId) {
+      return;
+    }
+
+    const selected = this.users.find(
+      u => u.id === this.modalSelectedUserId
+    );
+
+    if (!selected) {
+      return;
+    }
 
     const validRoles = this.availableRolesForParent();
+
     if (!validRoles.includes(selected.role)) {
+
       this.modalWarning =
         `Selected user is currently ${this.roleLabel(selected.role)}. ` +
         `Role will be updated to ${validRoles[0]} on save.`;
+
       this.modalSelectedRole = validRoles[0];
+
     } else {
+
       this.modalSelectedRole = selected.role;
     }
   }
 
   saveModal(): void {
-    if (!this.modalParent) return;
+
+    if (this.isTeamLeadView) {
+      return;
+    }
+
+    if (!this.modalParent) {
+      return;
+    }
 
     if (!this.modalSelectedUserId || !this.modalSelectedRole) {
-      this.modalError = 'Please select a user and role.';
+
+      this.modalError =
+        'Please select a user and role.';
+
       return;
     }
 
     this.saving = true;
     this.modalError = '';
 
-    this.userService.updateHierarchy(this.modalSelectedUserId, {
-      role: this.modalSelectedRole,
-      reportsToId: this.modalParent.id
-    }).subscribe({
+    this.userService.updateHierarchy(
+      this.modalSelectedUserId,
+      {
+        role: this.modalSelectedRole,
+        reportsToId: this.modalParent.id
+      }
+    ).subscribe({
+
       next: () => {
+
         this.saving = false;
-        this.successMessage = 'Hierarchy updated successfully.';
+
+        this.successMessage =
+          'Hierarchy updated successfully.';
+
         this.closeModal();
         this.loadUsers();
         this.clearSuccessLater();
       },
+
       error: (err) => {
+
         this.saving = false;
-        this.modalError = err?.error?.message || 'Failed to update hierarchy.';
+
+        this.modalError =
+          err?.error?.message ||
+          'Failed to update hierarchy.';
       }
+
     });
   }
 
-  // ===========================
+  // =====================================
   // UNASSIGN USER
-  // ===========================
+  // =====================================
+
   unlinkUser(user: UserResponseDTO): void {
+
+    if (this.isTeamLeadView) {
+      return;
+    }
+
     if (user.role === 'ADMIN') {
-      this.errorMessage = 'ADMIN is a top-level role and cannot be unassigned.';
+
+      this.errorMessage =
+        'ADMIN is a top-level role and cannot be unassigned.';
+
       this.clearSuccessLater();
       return;
     }
@@ -281,28 +569,52 @@ export class MyOrganizationComponent implements OnInit {
     const confirmed = confirm(
       `Remove ${this.displayName(user)} from their current supervisor?`
     );
-    if (!confirmed) return;
 
-    this.userService.updateHierarchy(user.id, {
-      role: user.role,
-      reportsToId: null
-    }).subscribe({
+    if (!confirmed) {
+      return;
+    }
+
+    this.userService.updateHierarchy(
+      user.id,
+      {
+        role: user.role,
+        reportsToId: null
+      }
+    ).subscribe({
+
       next: () => {
-        this.successMessage = `${this.displayName(user)} is now unassigned.`;
+
+        this.successMessage =
+          `${this.displayName(user)} is now unassigned.`;
+
         this.loadUsers();
         this.clearSuccessLater();
       },
+
       error: (err) => {
-        this.errorMessage = err?.error?.message || 'Failed to unassign user.';
+
+        this.errorMessage =
+          err?.error?.message ||
+          'Failed to unassign user.';
+
         this.clearSuccessLater();
       }
+
     });
   }
 
+  // =====================================
+  // ALERT CLEANUP
+  // =====================================
+
   private clearSuccessLater(): void {
+
     setTimeout(() => {
+
       this.successMessage = '';
       this.errorMessage = '';
+
     }, 4000);
   }
+
 }

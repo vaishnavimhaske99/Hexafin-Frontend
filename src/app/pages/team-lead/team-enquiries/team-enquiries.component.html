@@ -1,0 +1,404 @@
+
+<div class="enquiries-page">
+    
+
+  <!-- Page heading -->
+  <div class="page-heading">
+    <div class="heading-copy">
+      <div class="breadcrumb">
+        <span>Team Management</span>
+        <span class="breadcrumb-separator">›</span>
+        <strong>My Team Enquiries</strong>
+      </div>
+
+      <h1>My Team Enquiries</h1>
+      <p>View and manage enquiries assigned to you and your Sales Team.</p>
+    </div>
+
+    <div class="total-enquiries-card">
+      <div class="total-icon">
+        <i class="fa fa-users"></i>
+      </div>
+      <div>
+        <span>Total Team Enquiries</span>
+        <strong>{{ totalElements | number }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary cards -->
+  <div class="summary-grid">
+
+    <div class="summary-card blue-card">
+      <div class="summary-icon">
+        <i class="fa fa-user"></i>
+      </div>
+      <div class="summary-content">
+        <span>Team Enquiries</span>
+        <strong>{{ totalElements | number }}</strong>
+        <small>Total enquiries in your team view</small>
+      </div>
+    </div>
+
+    <div class="summary-card green-card">
+      <div class="summary-icon">
+        <i class="fa fa-user-check"></i>
+      </div>
+      <div class="summary-content">
+        <span>Assigned on This Page</span>
+        <strong>{{ assignedTeamCount }}</strong>
+        <small>Assigned to Sales Users</small>
+      </div>
+    </div>
+
+    <div class="summary-card orange-card">
+      <div class="summary-icon">
+        <i class="fa fa-clock"></i>
+      </div>
+      <div class="summary-content">
+        <span>Follow-up on This Page</span>
+        <strong>{{ followUpCount }}</strong>
+        <small>Follow-up enquiries</small>
+      </div>
+    </div>
+
+    <div class="summary-card purple-card">
+      <div class="summary-icon">
+        <i class="fa fa-chart-line"></i>
+      </div>
+      <div class="summary-content">
+        <span>Won on This Page</span>
+        <strong>{{ wonCount }}</strong>
+        <small>Conversion: {{ conversionRate }}</small>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Alerts -->
+  <div class="crm-alert success-alert" *ngIf="successMessage">
+    <i class="fa fa-check-circle"></i>
+    <span>{{ successMessage }}</span>
+    <button type="button" (click)="successMessage = ''">×</button>
+  </div>
+
+  <div class="crm-alert error-alert" *ngIf="errorMessage">
+    <i class="fa fa-exclamation-circle"></i>
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="errorMessage = ''">×</button>
+  </div>
+
+  <!-- Filters -->
+  <section class="crm-panel filter-panel">
+    <div class="panel-heading">
+      <div class="panel-title">
+        <i class="fa fa-filter"></i>
+        <h2>Filters</h2>
+      </div>
+    </div>
+
+    <div class="filter-controls">
+
+      <div class="search-field">
+        <i class="fa fa-search"></i>
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          (keyup.enter)="applyFilters()"
+          placeholder="Search name, mobile or enquiry ID...">
+      </div>
+
+      <select [(ngModel)]="selectedStatus">
+        <option value="">All Statuses</option>
+        <option *ngFor="let status of statuses" [value]="status">
+          {{ formatStatus(status) }}
+        </option>
+      </select>
+
+      <select [(ngModel)]="selectedProduct">
+        <option value="">All Products</option>
+        <option *ngFor="let product of products" [value]="product">
+          {{ formatProduct(product) }}
+        </option>
+      </select>
+
+      <button class="btn-crm btn-primary" type="button" (click)="applyFilters()">
+        <i class="fa fa-filter"></i>
+        Apply Filters
+      </button>
+
+      <button class="btn-crm btn-light" type="button" (click)="clearFilters()">
+        <i class="fa fa-refresh"></i>
+        Clear Filters
+      </button>
+
+    </div>
+  </section>
+
+  <!-- Enquiry table -->
+  <section class="crm-panel table-panel">
+
+    <div class="table-heading">
+      <div>
+        <div class="table-title">
+          <i class="fa fa-list-alt"></i>
+          <h2>Team Assigned Enquiries</h2>
+        </div>
+        <p>Showing {{ startRecord }}–{{ endRecord }} of {{ totalElements }} enquiries</p>
+      </div>
+
+      <div class="page-size-control">
+        <label for="pageSize">Show</label>
+        <select
+          id="pageSize"
+          [ngModel]="pageSize"
+          (ngModelChange)="changePageSize($event)">
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+          <option [ngValue]="100">100</option>
+        </select>
+        <span>entries</span>
+      </div>
+    </div>
+
+    <!-- Selection toolbar -->
+    <div class="selection-toolbar" *ngIf="selectionMode">
+      <div class="selection-left">
+        <span class="selection-count">
+          <i class="fa fa-check-circle"></i>
+          {{ selectedLeadIds.length }} selected
+        </span>
+      </div>
+
+      <div class="selection-right">
+        <select
+          [(ngModel)]="selectedSalesUserId"
+          [disabled]="loadingUsers || assigning">
+          <option [ngValue]="null">
+            {{ loadingUsers ? 'Loading Sales Users...' : 'Select Sales User' }}
+          </option>
+          <option *ngFor="let user of salesUsers" [ngValue]="user.id">
+            {{ user.firstName }} {{ user.lastName }}
+          </option>
+        </select>
+
+        <button
+          type="button"
+          class="btn-crm btn-primary"
+          (click)="bulkAssign()"
+          [disabled]="assigning || !selectedLeadIds.length || !selectedSalesUserId">
+          <i class="fa fa-user-plus"></i>
+          {{ assigning ? 'Assigning...' : 'Assign Selected' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-crm btn-light"
+          (click)="clearSelection()"
+          [disabled]="assigning">
+          <i class="fa fa-times"></i>
+          Clear
+        </button>
+
+        <button
+          type="button"
+          class="btn-crm btn-cancel"
+          (click)="cancelSelection()"
+          [disabled]="assigning">
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    <div class="table-action-row" *ngIf="!selectionMode">
+      <div class="table-hint">
+        Select enquiries to assign them to your Sales Team.
+      </div>
+
+      <button
+        type="button"
+        class="btn-crm btn-primary"
+        (click)="enableSelectionMode()">
+        <i class="fa fa-check-square"></i>
+        Select Enquiries
+      </button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive">
+      <table class="crm-table">
+        <thead>
+          <tr>
+            <th class="checkbox-column" *ngIf="selectionMode">
+             <input
+  type="checkbox"
+  [checked]="isAllSelected()"
+  (click)="$event.stopPropagation()"
+  (change)="toggleSelectAll($any($event.target).checked)">
+            </th>
+            <th>Enquiry ID</th>
+            <th>Customer Details</th>
+            <th>Mobile Number</th>
+            <th>Product</th>
+            <th>Status</th>
+            <th>Assigned To</th>
+            <th>Created Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngIf="loading">
+            <td [attr.colspan]="selectionMode ? 9 : 8" class="state-cell">
+              <div class="loading-state">
+                <span class="loader"></span>
+                Loading team enquiries...
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && enquiries.length === 0">
+            <td [attr.colspan]="selectionMode ? 9 : 8" class="state-cell">
+              <div class="empty-state">
+                <i class="fa fa-folder-open"></i>
+                <strong>No enquiries found</strong>
+                <span>Try changing your search or filters.</span>
+              </div>
+            </td>
+          </tr>
+
+         <tr
+  *ngFor="let lead of enquiries"
+  class="clickable-row"
+  (click)="openEnquiry(lead)"
+  (keydown.enter)="openEnquiry(lead)"
+  tabindex="0">
+
+            <td class="checkbox-column" *ngIf="selectionMode">
+              <input
+  type="checkbox"
+  [checked]="isSelected(lead.id)"
+  (click)="$event.stopPropagation()"
+  (change)="toggleSelection(lead.id, $any($event.target).checked)">
+            </td>
+
+            <td>
+              <span class="enquiry-id">#{{ lead.id }}</span>
+            </td>
+
+            <td>
+              <div class="customer-cell">
+                <div class="customer-avatar">
+                  {{ getInitials(lead) }}
+                </div>
+                <div class="customer-info">
+                  <strong>{{ getFullName(lead) }}</strong>
+                  <small>{{ lead.email || 'Email not available' }}</small>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <span class="mobile-number">{{ lead.phone || '—' }}</span>
+            </td>
+
+            <td>
+              <span class="product-tag">
+                {{ formatProduct(lead.product) }}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="getStatusClass(lead.status)">
+                <span class="status-dot"></span>
+                {{ formatStatus(lead.status) }}
+              </span>
+            </td>
+
+            <td>
+              <div class="assigned-user">
+                <i class="fa fa-user-circle"></i>
+                {{ getSalesUserName(lead) }}
+              </div>
+            </td>
+
+            <td>
+              <span class="created-date">
+                {{ lead.createdAt ? (lead.createdAt | date:'dd MMM yyyy') : '—' }}
+              </span>
+            </td>
+
+            <td>
+           <button
+  type="button"
+  class="view-btn"
+  title="View Enquiry"
+  (click)="$event.stopPropagation(); openEnquiry(lead)">
+  <i class="fa fa-eye"></i>
+  View
+</button>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-bar" *ngIf="!loading && totalElements > 0">
+      <div class="pagination-info">
+        Showing <strong>{{ startRecord }}</strong> to
+        <strong>{{ endRecord }}</strong> of
+        <strong>{{ totalElements }}</strong> entries
+      </div>
+
+      <div class="pagination-controls">
+        <button
+          type="button"
+          class="page-button"
+          (click)="goToPage(0)"
+          [disabled]="currentPage === 0">
+          «
+        </button>
+
+        <button
+          type="button"
+          class="page-button"
+          (click)="goToPage(currentPage - 1)"
+          [disabled]="currentPage === 0">
+          ‹
+        </button>
+
+        <button
+          type="button"
+          class="page-button"
+          *ngFor="let page of pageNumbers"
+          [class.active]="page === currentPage"
+          (click)="goToPage(page)">
+          {{ page + 1 }}
+        </button>
+
+        <button
+          type="button"
+          class="page-button"
+          (click)="goToPage(currentPage + 1)"
+          [disabled]="currentPage >= totalPages - 1">
+          ›
+        </button>
+
+        <button
+          type="button"
+          class="page-button"
+          (click)="goToPage(totalPages - 1)"
+          [disabled]="currentPage >= totalPages - 1">
+          »
+        </button>
+      </div>
+    </div>
+
+  </section>
+</div>

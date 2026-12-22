@@ -60,29 +60,39 @@
       <span class="nav-icon">📊</span>
       <span class="nav-label">My Dashboard</span>
     </a>
+<a
+  routerLink="/my-organization"
+  routerLinkActive="active"
+  [routerLinkActiveOptions]="{ exact: true }"
+  class="nav-item"
+  (click)="closeMobileMenu()">
 
+  <span class="nav-icon">🏢</span>
+  <span class="nav-label">My Organization</span>
+
+</a>
     <!-- MY SALES TEAM -->
-    <a
-      routerLink="/team-lead-dashboard"
-      [queryParams]="{ view: 'TEAM' }"
-      routerLinkActive="active"
-      class="nav-item"
-      (click)="closeMobileMenu()">
-      <span class="nav-icon">👥</span>
-      <span class="nav-label">My Sales Team</span>
-    </a>
+   <a
+  routerLink="/my-sales-team"
+  routerLinkActive="active"
+  class="nav-item"
+  (click)="closeMobileMenu()">
 
+  <span class="nav-icon">👥</span>
+  <span class="nav-label">My Sales Team</span>
+
+</a>
     <!-- TEAM LEADS -->
-    <a
-      routerLink="/team-lead-dashboard"
-      [queryParams]="{ view: 'LEADS' }"
-      routerLinkActive="active"
-      class="nav-item"
-      (click)="closeMobileMenu()">
-      <span class="nav-icon">📋</span>
-      <span class="nav-label">Team Leads</span>
-    </a>
+<a
+  routerLink="/team-enquiries"
+  routerLinkActive="active"
+  [routerLinkActiveOptions]="{ exact: true }"
+  class="nav-item"
+  (click)="closeMobileMenu()">
 
+  <span class="nav-icon">📋</span>
+  <span class="nav-label">My Team Enquiries</span>
+</a>
     <!-- MY LEADS -->
  <a
   routerLink="/my-leads"

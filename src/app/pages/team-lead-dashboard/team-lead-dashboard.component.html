@@ -2,59 +2,7 @@
 <div class="dashboard-container">
 
   <!-- TOP HEADER -->
-  <header class="top-header">
-
-    <div class="header-brand">
-      <div class="brand-icon">
-        <i class="bi bi-grid-1x2-fill"></i>
-      </div>
-
-      <div>
-        <strong>Hexafin CRM</strong>
-        <small>Team Lead Workspace</small>
-      </div>
-    </div>
-
-    <div class="search-box">
-      <i class="bi bi-search"></i>
-
-      <input
-        type="text"
-        placeholder="Search enquiries, users..."
-        [(ngModel)]="searchText">
-
-      <span class="search-shortcut">Search</span>
-    </div>
-
-    <div class="header-right">
-
-      <button
-        class="refresh-btn"
-        type="button"
-        title="Refresh Dashboard"
-        [disabled]="isLoading || leadsLoading"
-        (click)="refreshDashboard()">
-
-        <i
-          class="bi bi-arrow-clockwise"
-          [class.spin]="isLoading || leadsLoading">
-        </i>
-      </button>
-
-      <div class="header-user">
-        <div class="header-avatar">
-          <i class="bi bi-person-fill"></i>
-        </div>
-
-        <div class="header-user-info">
-          <strong>{{ currentUserName }}</strong>
-          <small>Team Leader</small>
-        </div>
-      </div>
-
-    </div>
-
-  </header>
+  
 
 
   <!-- ALERTS -->

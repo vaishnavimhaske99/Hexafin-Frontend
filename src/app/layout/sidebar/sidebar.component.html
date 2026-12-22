@@ -39,7 +39,7 @@
   <div class="menu-label">WORKSPACE</div>
 
   <!-- SIDEBAR MENU -->
- <nav class="sidebar-menu" (click)="closeMobileMenu()">
+<nav class="sidebar-menu" (click)="closeMobileMenu()">
 
     <a routerLink="/dashboard"
        routerLinkActive="active"
@@ -49,12 +49,14 @@
       Dashboard
     </a>
 
-    <a routerLink="/my-organization"
-       routerLinkActive="active"
-       class="menu-item">
-      <span class="menu-icon">🏢</span>
-      My Organization
-    </a>
+    <a
+  routerLink="/my-organization"
+  routerLinkActive="active"
+  [routerLinkActiveOptions]="{ exact: true }"
+  class="menu-item">
+  <span class="menu-icon">🏢</span>
+  My Organization
+</a>
    <a routerLink="/location-tracking"
    routerLinkActive="active"
    class="menu-item">

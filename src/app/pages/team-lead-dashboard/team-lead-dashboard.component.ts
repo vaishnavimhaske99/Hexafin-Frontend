@@ -2,7 +2,7 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
-
+import { Location } from '@angular/common';
 import { EMPTY } from 'rxjs';
 import {
   catchError,
@@ -115,7 +115,8 @@ export class TeamLeadDashboardComponent implements OnInit {
   constructor(
     private http: HttpClient,
     private router: Router,
-    private leadService: LeadService
+    private leadService: LeadService,
+      private location: Location
   ) {}
 
   // ==========================================
@@ -662,12 +663,9 @@ loadLeads(): void {
   // ==========================================
   // VIEW NAVIGATION
   // ==========================================
-
-  openTeamList(): void {
-
-    this.selectedView = 'TEAM';
-    this.searchText = '';
-  }
+openTeamList(): void {
+  this.router.navigate(['/my-sales-team']);
+}
 
   openLeadsList(filter: LeadFilter): void {
 
@@ -705,7 +703,9 @@ loadLeads(): void {
       'profile'
     ]);
   }
-
+goBack(): void {
+  this.location.back();
+}
   openLeadProfile(leadId: number): void {
 
     this.router.navigate([

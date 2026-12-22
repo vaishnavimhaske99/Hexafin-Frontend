@@ -1810,3 +1810,24 @@
   color: #16834a;
   font-weight: 600;
 }
+.back-team-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 17px;
+  color: #1765e9;
+  background: #edf4ff;
+  border: 1px solid #d7e6ff;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 12px;
+}
+
+.back-team-btn:hover {
+  color: #fff;
+  background: #1765e9;
+  border-color: #1765e9;
+}

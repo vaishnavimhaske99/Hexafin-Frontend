@@ -30,12 +30,23 @@
 
   <div class="header-left">
 
+    <!-- ADMIN BACK BUTTON -->
     <button
       *ngIf="userRole === 'ADMIN'"
       type="button"
       class="back-button"
       (click)="goBack()">
       ← Back to Leads
+    </button>
+
+    <!-- TEAM LEADER BACK BUTTON -->
+    <button
+      *ngIf="showTeamLeadBackButton"
+      type="button"
+      class="back-team-btn"
+      (click)="backToTeamEnquiries()">
+      <i class="fa fa-arrow-left"></i>
+      Back to Team Enquiries
     </button>
 
     <h1>{{ fullName }}</h1>

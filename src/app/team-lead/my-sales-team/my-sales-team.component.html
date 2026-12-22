@@ -1,0 +1,182 @@
+
+<div class="team-page">
+
+  <header class="team-header">
+    <div class="header-left">
+      <div class="brand-icon">
+        <i class="bi bi-people-fill"></i>
+      </div>
+
+      <div>
+        <h2>Hexafin CRM</h2>
+        <p>Team Lead Workspace</p>
+      </div>
+    </div>
+
+    <div class="header-user">
+      <div class="header-avatar">
+        <i class="bi bi-person-fill"></i>
+      </div>
+      <div>
+        <strong>{{ currentUserName }}</strong>
+        <small>Team Leader</small>
+      </div>
+    </div>
+  </header>
+
+  <main class="team-content">
+
+    <section class="page-heading">
+      <div>
+        <button class="back-btn" type="button" (click)="goBack()">
+          <i class="bi bi-arrow-left"></i>
+          Back to Dashboard
+        </button>
+
+        <span class="eyebrow">TEAM MANAGEMENT</span>
+        <h1>My Sales Team</h1>
+        <p>View and access the Sales Users reporting directly to you.</p>
+      </div>
+
+      <button
+        class="refresh-btn"
+        type="button"
+        [disabled]="isLoading"
+        (click)="refreshTeam()">
+        <i class="bi bi-arrow-clockwise" [class.spin]="isLoading"></i>
+        Refresh
+      </button>
+    </section>
+
+    <section class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-icon blue">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div>
+          <span>Total Team Members</span>
+          <h2>{{ teamMembers.length }}</h2>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon green">
+          <i class="bi bi-person-check-fill"></i>
+        </div>
+        <div>
+          <span>Active Members</span>
+          <h2>{{ activeMembers }}</h2>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon orange">
+          <i class="bi bi-person-x-fill"></i>
+        </div>
+        <div>
+          <span>Inactive Members</span>
+          <h2>{{ inactiveMembers }}</h2>
+        </div>
+      </div>
+    </section>
+
+    <section class="members-panel">
+
+      <div class="panel-heading">
+        <div>
+          <h2>Sales Users</h2>
+          <p>Your directly reporting team members</p>
+        </div>
+
+        <div class="member-count">
+          {{ filteredTeamMembers.length }} Members
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+          <input
+            type="text"
+            [(ngModel)]="searchText"
+            placeholder="Search by name, email or mobile...">
+        </div>
+      </div>
+
+      <div class="loading-state" *ngIf="isLoading">
+        <span class="spinner-border text-primary"></span>
+        <p>Loading your Sales Team...</p>
+      </div>
+
+      <div class="error-state" *ngIf="errorMessage && !isLoading">
+        <i class="bi bi-exclamation-circle"></i>
+        <p>{{ errorMessage }}</p>
+        <button type="button" (click)="refreshTeam()">Try Again</button>
+      </div>
+
+      <div
+        class="members-grid"
+        *ngIf="!isLoading && !errorMessage && filteredTeamMembers.length">
+
+        <article
+          class="member-card"
+          *ngFor="let member of filteredTeamMembers"
+          (click)="openUserProfile(member.id)">
+
+          <div class="member-top">
+            <div class="member-avatar">
+              {{ getInitials(member) }}
+            </div>
+
+            <span
+              class="status-pill"
+              [ngClass]="getStatusClass(member.status)">
+              <span class="status-dot"></span>
+              {{ member.status || 'Unknown' }}
+            </span>
+          </div>
+
+          <h3>{{ getFullName(member) }}</h3>
+          <span class="member-role">
+            <i class="bi bi-person-badge"></i>
+            Sales User
+          </span>
+
+          <div class="member-info">
+            <div>
+              <i class="bi bi-envelope"></i>
+              <span>{{ member.email || 'Email not available' }}</span>
+            </div>
+
+            <div>
+              <i class="bi bi-telephone"></i>
+              <span>{{ member.mobile || 'Mobile not available' }}</span>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <span>View User Profile</span>
+            <i class="bi bi-arrow-up-right"></i>
+          </div>
+
+        </article>
+
+      </div>
+
+      <div
+        class="empty-state"
+        *ngIf="!isLoading && !errorMessage && filteredTeamMembers.length === 0">
+
+        <i class="bi bi-people"></i>
+        <h3>{{ searchText ? 'No Matching Users' : 'No Team Members Yet' }}</h3>
+        <p>
+          {{ searchText
+            ? 'Try another name, email or mobile number.'
+            : 'No Sales Users are currently assigned to your team.' }}
+        </p>
+      </div>
+
+    </section>
+
+  </main>
+</div>

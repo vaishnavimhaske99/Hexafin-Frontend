@@ -256,6 +256,17 @@ export interface LeadFilter {
   product?: LoanProductType | null;
   search?: string | null;
 }
+export interface TeamSalesUser {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  mobile: string;
+  status: string;
+  role: string;
+  reportsToId: number | null;
+  reportsToName: string | null;
+}
 
 // ==========================================
 // IMPORT BATCH HISTORY
@@ -390,6 +401,19 @@ export class LeadService {
       { headers: this.getAuthHeaders() }
     );
   }
+
+  // ==========================================
+// TEAM LEADER - ASSIGNABLE SALES USERS
+// GET /api/users/team/assignable-sales
+// ==========================================
+
+getAssignableSalesUsers(): Observable<TeamSalesUser[]> {
+
+  return this.http.get<TeamSalesUser[]>(
+    'https://api.hexafin.cloud/api/users/team/assignable-sales',
+    { headers: this.getAuthHeaders() }
+  );
+}
 
   // ==========================================
   // ASSIGNED LEADS
