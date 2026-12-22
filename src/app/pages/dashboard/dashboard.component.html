@@ -52,9 +52,9 @@
 
         <div class="stat-card-top">
           <div class="stat-info">
-           <p>Total Enquiries</p>
+           <p>Total DATA</p>
 <h2>{{ stats.totalLeads | number }}</h2>
-<span>Total enquiries in database</span>
+<span>Total DATA in database</span>
           </div>
 
           <div class="stat-icon icon-blue">
@@ -70,15 +70,15 @@
       </div>
 
       <!-- WON LEADS -->
-    <!-- UNASSIGNED ENQUIRIES -->
+    <!-- UNASSIGNED DATA -->
 <div class="stat-card clickable-stat"
      (click)="openUnassignedLeads()">
 
   <div class="stat-card-top">
     <div class="stat-info">
-      <p>Unassigned Enquiries</p>
+      <p>Unassigned DATA</p>
       <h2>{{ stats.unassignedLeads | number }}</h2>
-      <span>Enquiries awaiting allocation</span>
+      <span>DATA awaiting allocation</span>
     </div>
 
     <div class="stat-icon icon-orange">
@@ -88,7 +88,7 @@
 
   <div class="stat-footer">
     <i class="fas fa-inbox"></i>
-    <span>View unassigned enquiries</span>
+    <span>View unassigned DATA</span>
     <i class="fas fa-arrow-right"></i>
   </div>
 </div>
@@ -99,9 +99,9 @@
 
         <div class="stat-card-top">
           <div class="stat-info">
-           <p>Follow-up Enquiries</p>
+           <p>Follow-up DATA</p>
 <h2>{{ stats.followUpLeads | number }}</h2>
-<span>Enquiries requiring follow-up</span>
+<span>DATA requiring follow-up</span>
           </div>
 
           <div class="stat-icon icon-purple">
@@ -123,9 +123,9 @@
 
   <div class="stat-card-top">
     <div class="stat-info">
-     <p>Assigned Enquiries</p>
+     <p>Assigned DATA</p>
 <h2>{{ stats.assignedLeads | number }}</h2>
-<span>View allocated enquiries</span>
+<span>View allocated DATA</span>
     </div>
 
     <div class="stat-icon icon-orange">
@@ -270,19 +270,17 @@
       </div>
 
       <div class="sales-user-details">
+<div class="sales-user-name">
+  <strong
+    class="clickable-user"
+    (click)="openSalesUser(user.userId)">
+    {{ user.name }}
+  </strong>
 
-        <!-- USER NAME: ONLY CLICKABLE ITEM -->
-        <div class="sales-user-name">
-          <strong
-            class="clickable-user"
-            (click)="openSalesUser(user.userId)">
-            {{ user.name }}
-          </strong>
-
-          <span>
-            {{ user.leadCount | number }} Enquiries
-          </span>
-        </div>
+<span>
+  {{ getUserNewLeadCount(user.userId) | number }} New DATA
+</span>
+</div>
 
         <!-- ROLE AND STATUS -->
         <div class="sales-user-name">
@@ -296,10 +294,11 @@
         </div>
 
         <!-- PROGRESS -->
-        <div class="sales-progress">
-          <div [style.width.%]="getUserPercentage(user.leadCount)">
-          </div>
-        </div>
+  <div class="sales-progress">
+  <div
+    [style.width.%]="getUserPercentage(user.newLeadCount || 0)">
+  </div>
+</div>
 
       </div>
 
@@ -340,7 +339,7 @@
               <i class="fas fa-user-plus"></i>
               <div>
                 <strong>New Lead</strong>
-                <span>Fresh enquiries</span>
+                <span>Fresh DATA</span>
               </div>
             </div>
             <b>{{ stats.newLeads }}</b>
@@ -559,30 +558,30 @@
     <i class="fas fa-user-group heading-icon icon-purple"></i>
   </div>
 
-  <!-- ASSIGNED ENQUIRIES -->
+  <!-- ASSIGNED DATA -->
   <div class="assignment-stat">
 
     <i class="fas fa-user-check assignment-icon icon-green"></i>
 
     <div class="assignment-stat-info clickable-text"
          (click)="openAssignedLeads()">
-      <span>Assigned Enquiries</span>
+      <span>Assigned DATA</span>
       <h2>{{ stats.assignedLeads | number }}</h2>
-      <small>View allocated enquiries</small>
+      <small>View allocated DATA</small>
     </div>
 
   </div>
 
-  <!-- UNASSIGNED ENQUIRIES -->
+  <!-- UNASSIGNED DATA -->
   <div class="assignment-stat">
 
     <i class="fas fa-user-clock assignment-icon icon-orange"></i>
 
     <div class="assignment-stat-info clickable-text"
          (click)="openUnassignedLeads()">
-      <span>Unassigned Enquiries</span>
+      <span>Unassigned DATA</span>
       <h2>{{ stats.unassignedLeads | number }}</h2>
-      <small>View enquiries awaiting allocation</small>
+      <small>View DATA awaiting allocation</small>
     </div>
 
   </div>

@@ -9,6 +9,7 @@ interface UserPerformance {
   role: string;
   status: string;
   leadCount: number;
+  newLeadCount: number;
 }
 
 interface DashboardResponse {
@@ -111,16 +112,32 @@ export class DashboardComponent implements OnInit {
 
     this.http.get<DashboardResponse>(url).subscribe({
 
-      next: (response) => {
+     next: (response) => {
 
-        this.stats = {
-          ...response,
-          allUsers: response.allUsers || []
-        };
+  console.log('ADMIN DASHBOARD RESPONSE:', response);
+  console.log('USER PERFORMANCE:', response.allUsers);
 
-        this.isLoading = false;
-      },
+  this.stats = {
+    ...response,
+    allUsers: (response.allUsers || []).map(user => ({
+      ...user,
+      leadCount: Number(user.leadCount) || 0,
+      newLeadCount: Number(user.newLeadCount) || 0
+    }))
+  };
 
+  console.table(
+    this.stats.allUsers.map(user => ({
+      userId: user.userId,
+      name: user.name,
+      role: user.role,
+      totalAssigned: user.leadCount,
+      newEnquiries: user.newLeadCount
+    }))
+  );
+
+  this.isLoading = false;
+},
       error: (error) => {
 
         console.error('Dashboard API Error:', error);
@@ -148,39 +165,37 @@ export class DashboardComponent implements OnInit {
 
   // USER-WISE ENQUIRY COUNT
 
-  getUserLeadCount(userId: number): number {
+getUserNewLeadCount(userId: number): number {
 
-    const user = this.teamUsers.find(
-      item => Number(item.userId) === Number(userId)
-    );
+  const user = this.teamUsers.find(
+    item => Number(item.userId) === Number(userId)
+  );
 
-    return user ? Number(user.leadCount) || 0 : 0;
-  }
+  return user ? Number(user.newLeadCount) || 0 : 0;
+}
 
   // USER PROGRESS
+getUserPercentage(count: number): number {
 
-  getUserPercentage(count: number): number {
-
-    if (!this.teamUsers.length) {
-      return 0;
-    }
-
-    const counts = this.teamUsers.map(
-      user => Number(user.leadCount) || 0
-    );
-
-    const maxCount = Math.max(0, ...counts);
-
-    if (maxCount === 0) {
-      return 0;
-    }
-
-    return Math.min(
-      100,
-      Math.round((count / maxCount) * 100)
-    );
+  if (!this.teamUsers.length) {
+    return 0;
   }
 
+  const counts = this.teamUsers.map(
+    user => Number(user.newLeadCount) || 0
+  );
+
+  const maxCount = Math.max(0, ...counts);
+
+  if (maxCount === 0) {
+    return 0;
+  }
+
+  return Math.min(
+    100,
+    Math.round((count / maxCount) * 100)
+  );
+}
   // OPEN USER PROFILE
 
  openSalesUser(userId: number): void {

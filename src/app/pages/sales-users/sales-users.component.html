@@ -14,10 +14,7 @@
         <strong>{{ salesUsers.length }}</strong>
       </div>
 
-      <button
-        type="button"
-        class="add-user-btn"
-        (click)="openAddUserModal()">
+      <button type="button" class="add-user-btn" (click)="openAddUserModal()">
         <i class="bi bi-person-plus-fill"></i>
         Add User
       </button>
@@ -34,7 +31,7 @@
   </div>
 
   <!-- ERROR MESSAGE -->
-  <div class="alert-message danger" *ngIf="errorMessage">
+  <div class="alert-message danger" *ngIf="errorMessage && !showUserModal">
     <i class="bi bi-exclamation-circle-fill"></i>
     {{ errorMessage }}
     <button type="button" (click)="errorMessage = ''">
@@ -44,7 +41,6 @@
 
   <!-- SEARCH AND FILTER -->
   <section class="filter-card">
-
     <div class="search-box">
       <i class="bi bi-search"></i>
       <input
@@ -57,27 +53,17 @@
 
     <div class="status-filter">
       <label for="userStatus">Account Status</label>
-
-      <select
-        id="userStatus"
-        name="userStatus"
-        [(ngModel)]="selectedStatus">
-
+      <select id="userStatus" name="userStatus" [(ngModel)]="selectedStatus">
         <option value="ALL">All Statuses</option>
         <option value="ACTIVE">Active</option>
         <option value="INACTIVE">Inactive</option>
-
       </select>
     </div>
 
-    <button
-      type="button"
-      class="reset-button"
-      (click)="resetFilters()">
+    <button type="button" class="reset-button" (click)="resetFilters()">
       <i class="bi bi-arrow-counterclockwise"></i>
       Reset
     </button>
-
   </section>
 
   <!-- LOADING -->
@@ -87,11 +73,10 @@
   </div>
 
   <!-- ERROR -->
-  <div class="error-state" *ngIf="!isLoading && errorMessage">
+  <div class="error-state" *ngIf="!isLoading && errorMessage && !showUserModal">
     <i class="bi bi-exclamation-triangle"></i>
     <h3>Unable to load users</h3>
     <p>Please check your connection and try again.</p>
-
     <button type="button" (click)="loadSalesUsers()">
       <i class="bi bi-arrow-clockwise"></i>
       Retry
@@ -117,7 +102,6 @@
     </div>
 
     <div class="table-wrapper">
-
       <table>
         <thead>
           <tr>
@@ -132,39 +116,32 @@
         </thead>
 
         <tbody>
+          <tr *ngFor="let user of filteredSalesUsers; let i = index" class="user-row">
 
-          <tr
-            *ngFor="let user of filteredSalesUsers; let i = index"
-            class="user-row">
+            <td class="serial-number">{{ i + 1 }}</td>
 
-            <td class="serial-number">
-              {{ i + 1 }}
-            </td>
-
+            <!-- CLICK USER NAME TO OPEN PROFILE -->
             <td>
-              <div class="user-name">
+             <button
+  type="button"
+  class="user-name user-profile-link"
+  (click)="openSalesUserDashboard(user.id)">
 
-                <span class="user-avatar">
-                  {{ (user.firstName || '?').charAt(0).toUpperCase() }}
-                </span>
+  <span class="user-avatar">
+    {{ (user.firstName || '?').charAt(0).toUpperCase() }}
+  </span>
 
-                <div class="user-info">
-                  <strong>
-                    {{ user.firstName }} {{ user.lastName }}
-                  </strong>
-                  <small>User ID: #{{ user.id }}</small>
-                </div>
+  <span class="user-info">
+    <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+    <small>User ID: #{{ user.id }}</small>
+    <small class="profile-hint">View Profile →</small>
+  </span>
 
-              </div>
+</button>
             </td>
 
-            <td class="email-cell">
-              {{ user.email || '—' }}
-            </td>
-
-            <td>
-              {{ user.mobile || '—' }}
-            </td>
+            <td class="email-cell">{{ user.email || '—' }}</td>
+            <td>{{ user.mobile || '—' }}</td>
 
             <td>
               <span
@@ -178,10 +155,8 @@
               <span
                 class="status-badge"
                 [ngClass]="(user.status || 'unknown').toLowerCase()">
-
                 <span class="status-dot"></span>
                 {{ user.status || 'Unknown' }}
-
               </span>
             </td>
 
@@ -189,13 +164,12 @@
             <td>
               <div class="action-buttons">
 
-                <!-- VIEW -->
+                <!-- VIEW PROFILE -->
                 <button
                   type="button"
                   class="action-btn view-btn"
                   title="View Profile"
-                  (click)="openSalesUserDashboard(user.id); $event.stopPropagation()">
-
+                  (click)="openSalesUserDashboard(user.id)">
                   <i class="bi bi-eye-fill"></i>
                 </button>
 
@@ -205,7 +179,6 @@
                   class="action-btn edit-btn"
                   title="Edit User"
                   (click)="openEditUserModal(user, $event)">
-
                   <i class="bi bi-pencil-square"></i>
                 </button>
 
@@ -216,7 +189,6 @@
                   title="Change Role"
                   [disabled]="actionLoadingId === user.id"
                   (click)="changeUserRole(user, $event)">
-
                   <i class="bi bi-person-gear"></i>
                 </button>
 
@@ -224,14 +196,13 @@
                 <button
                   type="button"
                   class="action-btn"
-                  [ngClass]="user.status.toUpperCase() === 'ACTIVE' ? 'deactivate-btn' : 'activate-btn'"
-                  [title]="user.status.toUpperCase() === 'ACTIVE' ? 'Deactivate User' : 'Activate User'"
+                  [ngClass]="(user.status || '').toUpperCase() === 'ACTIVE' ? 'deactivate-btn' : 'activate-btn'"
+                  [title]="(user.status || '').toUpperCase() === 'ACTIVE' ? 'Deactivate User' : 'Activate User'"
                   [disabled]="actionLoadingId === user.id"
                   (click)="toggleUserStatus(user, $event)">
-
                   <i
                     class="bi"
-                    [ngClass]="user.status.toUpperCase() === 'ACTIVE' ? 'bi-person-x-fill' : 'bi-person-check-fill'">
+                    [ngClass]="(user.status || '').toUpperCase() === 'ACTIVE' ? 'bi-person-x-fill' : 'bi-person-check-fill'">
                   </i>
                 </button>
 
@@ -241,58 +212,36 @@
                   class="action-btn delete-btn"
                   title="Permanent Delete"
                   (click)="openDeleteModal(user, $event)">
-
                   <i class="bi bi-trash3-fill"></i>
                 </button>
 
               </div>
             </td>
-
           </tr>
 
           <!-- EMPTY STATE -->
           <tr *ngIf="filteredSalesUsers.length === 0">
-
             <td colspan="7" class="empty-state">
-
               <i class="bi bi-people"></i>
-
               <strong>No Users Found</strong>
-
-              <p>
-                Try changing your search or status filter.
-              </p>
-
+              <p>Try changing your search or status filter.</p>
             </td>
-
           </tr>
-
         </tbody>
       </table>
-
     </div>
-
   </section>
-
 </div>
 
-
-<!-- ===================================== -->
 <!-- ADD / EDIT USER MODAL -->
-<!-- ===================================== -->
-
 <div
   class="modal-backdrop-custom"
   *ngIf="showUserModal"
   (click)="closeUserModal()">
 
-  <div
-    class="user-modal"
-    (click)="$event.stopPropagation()">
+  <div class="user-modal" (click)="$event.stopPropagation()">
 
-    <!-- MODAL HEADER -->
     <div class="modal-header-custom">
-
       <div class="modal-title-icon">
         <i
           class="bi"
@@ -302,7 +251,6 @@
 
       <div class="modal-heading-text">
         <h2>{{ isEditMode ? 'Edit User' : 'Add New User' }}</h2>
-
         <p>
           {{ isEditMode
             ? 'Update user account information'
@@ -315,13 +263,10 @@
         class="modal-close-btn"
         [disabled]="isSaving"
         (click)="closeUserModal()">
-
         <i class="bi bi-x-lg"></i>
       </button>
-
     </div>
 
-    <!-- MODAL BODY -->
     <div class="modal-body-custom">
 
       <div class="form-section-title">
@@ -333,7 +278,6 @@
 
         <div class="form-group">
           <label>First Name <span>*</span></label>
-
           <input
             type="text"
             name="firstName"
@@ -344,7 +288,6 @@
 
         <div class="form-group">
           <label>Last Name</label>
-
           <input
             type="text"
             name="lastName"
@@ -355,7 +298,6 @@
 
         <div class="form-group">
           <label>Email Address <span>*</span></label>
-
           <input
             type="email"
             name="email"
@@ -366,7 +308,6 @@
 
         <div class="form-group">
           <label>Mobile Number</label>
-
           <input
             type="tel"
             name="mobile"
@@ -374,7 +315,6 @@
             placeholder="Enter mobile number"
             autocomplete="tel">
         </div>
-
       </div>
 
       <div class="form-section-title account-title">
@@ -386,52 +326,38 @@
 
         <div class="form-group full-width">
           <label>User Role <span>*</span></label>
-
-          <select
-            name="role"
-            [(ngModel)]="userForm.role">
-
+          <select name="role" [(ngModel)]="userForm.role">
             <option value="ADMIN">ADMIN</option>
             <option value="MANAGER">MANAGER</option>
             <option value="TEAM_LEAD">TEAM LEAD</option>
             <option value="SALES">SALES</option>
-
           </select>
         </div>
 
         <div class="form-group full-width" *ngIf="!isEditMode">
-
           <label>Password <span>*</span></label>
-
           <input
             type="password"
             name="password"
             [(ngModel)]="userForm.password"
             placeholder="Minimum 8 characters"
             autocomplete="new-password">
-
           <small>Password must contain at least 8 characters.</small>
-
         </div>
-
       </div>
 
       <div class="modal-error" *ngIf="errorMessage">
         <i class="bi bi-exclamation-circle-fill"></i>
         {{ errorMessage }}
       </div>
-
     </div>
 
-    <!-- MODAL FOOTER -->
     <div class="modal-footer-custom">
-
       <button
         type="button"
         class="cancel-btn"
         [disabled]="isSaving"
         (click)="closeUserModal()">
-
         Cancel
       </button>
 
@@ -441,10 +367,7 @@
         [disabled]="isSaving"
         (click)="saveUser()">
 
-        <span
-          *ngIf="isSaving"
-          class="spinner-border spinner-border-sm">
-        </span>
+        <span *ngIf="isSaving" class="spinner-border spinner-border-sm"></span>
 
         <i
           *ngIf="!isSaving"
@@ -452,31 +375,19 @@
           [ngClass]="isEditMode ? 'bi-check-lg' : 'bi-person-plus-fill'">
         </i>
 
-        {{ isSaving
-          ? 'Saving...'
-          : (isEditMode ? 'Update User' : 'Create User') }}
-
+        {{ isSaving ? 'Saving...' : (isEditMode ? 'Update User' : 'Create User') }}
       </button>
-
     </div>
-
   </div>
-
 </div>
 
-
-<!-- ===================================== -->
 <!-- PERMANENT DELETE CONFIRMATION MODAL -->
-<!-- ===================================== -->
-
 <div
   class="modal-backdrop-custom delete-backdrop"
   *ngIf="showDeleteModal"
   (click)="closeDeleteModal()">
 
-  <div
-    class="delete-modal"
-    (click)="$event.stopPropagation()">
+  <div class="delete-modal" (click)="$event.stopPropagation()">
 
     <div class="delete-icon">
       <i class="bi bi-trash3-fill"></i>
@@ -499,13 +410,11 @@
     </p>
 
     <div class="delete-modal-actions">
-
       <button
         type="button"
         class="cancel-btn"
         [disabled]="isDeleting"
         (click)="closeDeleteModal()">
-
         Cancel
       </button>
 
@@ -515,22 +424,12 @@
         [disabled]="isDeleting"
         (click)="confirmDeleteUser()">
 
-        <span
-          *ngIf="isDeleting"
-          class="spinner-border spinner-border-sm">
-        </span>
+        <span *ngIf="isDeleting" class="spinner-border spinner-border-sm"></span>
 
-        <i
-          *ngIf="!isDeleting"
-          class="bi bi-trash3-fill">
-        </i>
+        <i *ngIf="!isDeleting" class="bi bi-trash3-fill"></i>
 
         {{ isDeleting ? 'Deleting...' : 'Delete Permanently' }}
-
       </button>
-
     </div>
-
   </div>
-
 </div>

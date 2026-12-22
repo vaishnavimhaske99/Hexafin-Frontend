@@ -46,6 +46,7 @@ export class SalesUsersComponent implements OnInit {
   isEditMode = false;
   isSaving = false;
   isDeleting = false;
+
   actionLoadingId: number | null = null;
 
   selectedUser: SalesUser | null = null;
@@ -85,11 +86,14 @@ export class SalesUsersComponent implements OnInit {
     this.http.get<SalesUser[]>(this.usersUrl).subscribe({
 
       next: (users) => {
+
         this.salesUsers = users || [];
         this.isLoading = false;
+
       },
 
       error: (error) => {
+
         console.error('Users API error:', error);
 
         this.salesUsers = [];
@@ -98,6 +102,7 @@ export class SalesUsersComponent implements OnInit {
           'Users load झाले नाहीत. कृपया पुन्हा प्रयत्न करा.';
 
         this.isLoading = false;
+
       }
     });
   }
@@ -121,10 +126,10 @@ export class SalesUsersComponent implements OnInit {
   }
 
   // =====================================
-  // OPEN USER PROFILE
-  // =====================================
- openSalesUserDashboard(userId: number): void {
-  this.router.navigate(['/sales-user-dashboard', userId]);
+  // OPEN EXISTING USER PROFILE
+openSalesUserDashboard(userId: number): void {
+  if (!userId) return;
+  this.router.navigate(['/users', userId, 'profile']);
 }
 
   // =====================================
@@ -177,10 +182,12 @@ export class SalesUsersComponent implements OnInit {
   // CLOSE USER MODAL
   // =====================================
   closeUserModal(): void {
+
     if (this.isSaving) return;
 
     this.showUserModal = false;
     this.selectedUser = null;
+    this.errorMessage = '';
   }
 
   // =====================================
@@ -195,14 +202,18 @@ export class SalesUsersComponent implements OnInit {
       !this.userForm.email.trim() ||
       !this.userForm.role
     ) {
+
       this.errorMessage =
         'First Name, Email आणि Role आवश्यक आहेत.';
+
       return;
     }
 
     if (!this.isEditMode && this.userForm.password.length < 8) {
+
       this.errorMessage =
         'Password कमीत कमी 8 characters चा असावा.';
+
       return;
     }
 
@@ -210,11 +221,13 @@ export class SalesUsersComponent implements OnInit {
     this.errorMessage = '';
 
     const payload: any = {
+
       firstName: this.userForm.firstName.trim(),
       lastName: this.userForm.lastName.trim(),
       email: this.userForm.email.trim(),
       mobile: this.userForm.mobile.trim(),
       role: this.userForm.role
+
     };
 
     let request;
@@ -234,6 +247,7 @@ export class SalesUsersComponent implements OnInit {
         this.usersUrl,
         payload
       );
+
     }
 
     request.subscribe({
@@ -248,6 +262,7 @@ export class SalesUsersComponent implements OnInit {
           : 'New user created successfully.';
 
         this.loadSalesUsers();
+
       },
 
       error: (error) => {
@@ -260,6 +275,7 @@ export class SalesUsersComponent implements OnInit {
           error.error?.message ||
           error.error?.error ||
           'User save करताना error आला.';
+
       }
     });
   }
@@ -271,8 +287,7 @@ export class SalesUsersComponent implements OnInit {
 
     event.stopPropagation();
 
-    const newRole =
-      this.getRoleName(user);
+    const newRole = this.getRoleName(user);
 
     const role = window.prompt(
       'Enter new role: ADMIN, MANAGER, TEAM_LEAD or SALES',
@@ -291,8 +306,10 @@ export class SalesUsersComponent implements OnInit {
     const selectedRole = role.trim().toUpperCase();
 
     if (!allowedRoles.includes(selectedRole)) {
+
       window.alert('Invalid role selected.');
       return;
+
     }
 
     if (selectedRole === newRole) return;
@@ -309,12 +326,18 @@ export class SalesUsersComponent implements OnInit {
     ).subscribe({
 
       next: () => {
+
         this.actionLoadingId = null;
-        this.successMessage = 'User role updated successfully.';
+
+        this.successMessage =
+          'User role updated successfully.';
+
         this.loadSalesUsers();
+
       },
 
       error: (error) => {
+
         this.actionLoadingId = null;
 
         window.alert(
@@ -322,6 +345,7 @@ export class SalesUsersComponent implements OnInit {
           error.error?.error ||
           'Role update failed.'
         );
+
       }
     });
   }
@@ -358,8 +382,10 @@ export class SalesUsersComponent implements OnInit {
       );
 
       if (reason === null) {
+
         this.actionLoadingId = null;
         return;
+
       }
 
       const params = new HttpParams()
@@ -377,11 +403,13 @@ export class SalesUsersComponent implements OnInit {
         `${this.usersUrl}/${user.id}/reactivate`,
         {}
       );
+
     }
 
     request.subscribe({
 
       next: () => {
+
         this.actionLoadingId = null;
 
         this.successMessage = isActive
@@ -389,9 +417,11 @@ export class SalesUsersComponent implements OnInit {
           : 'User activated successfully.';
 
         this.loadSalesUsers();
+
       },
 
       error: (error) => {
+
         this.actionLoadingId = null;
 
         window.alert(
@@ -399,6 +429,7 @@ export class SalesUsersComponent implements OnInit {
           error.error?.error ||
           `Unable to ${action} user.`
         );
+
       }
     });
   }
@@ -413,6 +444,7 @@ export class SalesUsersComponent implements OnInit {
     this.selectedUser = user;
     this.deleteUserId = user.id;
     this.showDeleteModal = true;
+
   }
 
   // =====================================
@@ -425,6 +457,7 @@ export class SalesUsersComponent implements OnInit {
     this.showDeleteModal = false;
     this.deleteUserId = null;
     this.selectedUser = null;
+
   }
 
   // =====================================
@@ -451,6 +484,7 @@ export class SalesUsersComponent implements OnInit {
           'User permanently deleted successfully.';
 
         this.loadSalesUsers();
+
       },
 
       error: (error) => {
@@ -464,6 +498,7 @@ export class SalesUsersComponent implements OnInit {
           error.error?.error ||
           'User delete करता आला नाही. संबंधित records तपासा.'
         );
+
       }
     });
   }
@@ -492,14 +527,18 @@ export class SalesUsersComponent implements OnInit {
           this.selectedStatus;
 
       return matchesSearch && matchesStatus;
+
     });
   }
+  
 
   // =====================================
   // RESET FILTERS
   // =====================================
   resetFilters(): void {
+
     this.searchText = '';
     this.selectedStatus = 'ALL';
+
   }
 }

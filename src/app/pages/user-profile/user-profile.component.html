@@ -1,408 +1,547 @@
 
 <div class="profile-page">
 
-  <!-- BACK BUTTON -->
-  <div class="top-back-bar">
-    <button type="button" class="btn-back" (click)="goBack()">
-      <span class="back-arrow">←</span>
-      Back to Dashboard
-    </button>
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-left">
+      <button class="btn-back" type="button" (click)="goBack()">
+        <span>←</span> Back to Dashboard
+      </button>
+
+      <div class="breadcrumb">
+        <span>Team</span>
+        <span>/</span>
+        <strong>{{ fullName }}</strong>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <a *ngIf="profile.mobile"
+         [href]="'tel:' + profile.mobile"
+         class="quick-btn">
+        <span>☎</span> Call
+      </a>
+
+      <a *ngIf="profile.email"
+         [href]="'mailto:' + profile.email"
+         class="quick-btn">
+        <span>✉</span> Email
+      </a>
+    </div>
   </div>
 
-  <!-- BREADCRUMB -->
-  <nav class="breadcrumb">
-    <span>Team</span>
-    <span class="breadcrumb-separator">/</span>
-    <strong>{{ fullName }}</strong>
-  </nav>
-
   <!-- LOADING -->
-  <div *ngIf="loading" class="empty-state">
+  <div *ngIf="loading" class="state-card">
     <div class="loader"></div>
-    <p>Loading employee profile...</p>
+    Loading employee profile...
   </div>
 
   <!-- ERROR -->
-  <div *ngIf="!loading && errorMessage" class="empty-state">
+  <div *ngIf="!loading && errorMessage" class="state-card error-state">
+    <h3>Unable to load profile</h3>
     <p>{{ errorMessage }}</p>
-    <button type="button" class="btn btn-secondary" (click)="goBack()">
-      ← Back
-    </button>
+    <button class="primary-btn" (click)="goBack()">Go Back</button>
   </div>
 
-  <!-- MAIN CONTENT -->
   <ng-container *ngIf="!loading && !errorMessage && profile.id">
 
-    <!-- =====================================
-         PROFILE HEADER
-    ====================================== -->
-    <section class="profile-header">
+    <!-- PROFILE HERO -->
+    <section class="profile-hero">
 
-      <div class="profile-identity">
+      <div class="hero-identity">
 
-        <div class="avatar">
+        <div class="profile-avatar">
           {{ initials }}
+          <span class="online-indicator"></span>
         </div>
 
-        <div class="identity-details">
+        <div class="hero-details">
 
-          <div class="name-line">
+          <div class="hero-name-row">
             <h1>{{ fullName }}</h1>
 
-            <span class="status-badge"
+            <span class="status-pill"
                   [ngClass]="'status-' + (profile.status || '').toLowerCase()">
-              <span class="status-dot"></span>
               {{ profile.status || 'Unknown' }}
             </span>
           </div>
 
-          <p class="profile-subtitle">
+          <div class="hero-meta">
+            <span class="role-pill">{{ profile.role }}</span>
 
-            <span class="role-badge"
-                  [ngClass]="'role-' + (profile.role || '').toLowerCase()">
-              {{ profile.role || 'Employee' }}
+            <span>Employee ID: #{{ profile.id }}</span>
+
+            <span *ngIf="profile.reportsToName">
+              Reports to: {{ profile.reportsToName }}
             </span>
+          </div>
 
-            <span class="meta-divider">·</span>
-
-            Employee ID: #{{ profile.id }}
-
-            <ng-container *ngIf="profile.reportsToName">
-              <span class="meta-divider">·</span>
-              Reports to:
-              <strong>{{ profile.reportsToName }}</strong>
-            </ng-container>
-
-          </p>
-
-          <div class="identity-meta">
-
-            <span *ngIf="profile.email">
-              📧 {{ profile.email }}
-            </span>
-
-            <span *ngIf="profile.mobile">
-              📱 {{ profile.mobile }}
-            </span>
-
+          <div class="hero-contact">
+            <span *ngIf="profile.email">✉ {{ profile.email }}</span>
+            <span *ngIf="profile.mobile">☎ {{ profile.mobile }}</span>
           </div>
 
         </div>
       </div>
 
-      <!-- QUICK ACTIONS -->
-      <div class="header-actions">
+      <div class="hero-divider"></div>
 
-        <a *ngIf="profile.mobile"
-           [href]="'tel:' + profile.mobile"
-           class="btn-action">
-          📞 Call
-        </a>
+      <!-- CLICKABLE PERFORMANCE STATS -->
+      <div class="hero-stats">
 
-        <a *ngIf="profile.email"
-           [href]="'mailto:' + profile.email"
-           class="btn-action">
-          ✉ Email
-        </a>
+        <button type="button"
+                class="hero-stat clickable-stat"
+                [class.stat-selected]="showFilteredLeads && selectedLeadFilter === 'ALL'"
+                (click)="openStat('Assigned Leads')">
+
+          <div class="hero-stat-icon blue">♟</div>
+          <strong>{{ stats[0].value }}</strong>
+          <span>Assigned Leads</span>
+          <small>View all enquiries →</small>
+
+        </button>
+
+        <button type="button"
+                class="hero-stat clickable-stat"
+                [class.stat-selected]="showFilteredLeads && selectedLeadFilter === 'WON'"
+                (click)="openStat('Converted Customers')">
+
+          <div class="hero-stat-icon green">✓</div>
+          <strong>{{ stats[1].value }}</strong>
+          <span>Converted Customers</span>
+          <small>View converted →</small>
+
+        </button>
+
+        <button type="button"
+                class="hero-stat clickable-stat"
+                [class.stat-selected]="showFilteredLeads && selectedLeadFilter === 'FOLLOW_UP'"
+                (click)="openStat('Pending Follow-ups')">
+
+          <div class="hero-stat-icon orange">◷</div>
+          <strong>{{ stats[2].value }}</strong>
+          <span>Pending Follow-ups</span>
+          <small>View follow-ups →</small>
+
+        </button>
+
+        <button type="button"
+                class="hero-stat clickable-stat"
+                [class.stat-selected]="showFilteredLeads && selectedLeadFilter === 'OPEN'"
+                (click)="openStat('Open Leads')">
+
+          <div class="hero-stat-icon purple">↗</div>
+          <strong>{{ stats[3].value }}</strong>
+          <span>Open Leads</span>
+          <small>View open leads →</small>
+
+        </button>
 
       </div>
 
     </section>
 
-    <!-- =====================================
-         WORK PERFORMANCE
-    ====================================== -->
-    <section class="stats-grid">
-
-      <div class="stat-card" *ngFor="let stat of stats">
-
-        <div class="stat-top">
-          <span class="stat-label">{{ stat.label }}</span>
-         
-<span class="stat-icon">
-  <ng-container [ngSwitch]="stat.icon">
-    <span *ngSwitchCase="'users'">👥</span>
-    <span *ngSwitchCase="'user-check'">✓</span>
-    <span *ngSwitchCase="'clock'">◷</span>
-    <span *ngSwitchCase="'activity'">↗</span>
-    <span *ngSwitchDefault>●</span>
-  </ng-container>
-</span>
-
-        </div>
-
-        <div class="stat-value">
-          {{ stat.value }}
-        </div>
-
-        <div class="stat-note">
-          {{ stat.note }}
-        </div>
-
-      </div>
-
-    </section>
-
-    <!-- =====================================
-         PROFILE TABS
-    ====================================== -->
+    <!-- TABS -->
     <div class="profile-tabs">
 
-      <button type="button"
-              [class.active]="activeTab === 'overview'"
+      <button [class.active]="activeTab === 'overview'"
               (click)="setTab('overview')">
-        📋 Overview
+        ☷ Overview
       </button>
 
-      <button type="button"
-              [class.active]="activeTab === 'leads'"
+      <button [class.active]="activeTab === 'leads'"
               (click)="setTab('leads')">
-        📊 Leads
+        ♟ Leads
         <span class="tab-count">{{ leads.length }}</span>
       </button>
 
-      <button type="button"
-              [class.active]="activeTab === 'location'"
+      <button [class.active]="activeTab === 'location'"
               (click)="setTab('location')">
         📍 Location
       </button>
 
     </div>
 
-    <!-- =====================================
-         OVERVIEW TAB
-    ====================================== -->
+    <!-- OVERVIEW -->
     <ng-container *ngIf="activeTab === 'overview'">
 
-      <!-- EMPLOYEE INFORMATION -->
-      <section class="panel">
+      <!-- CLICKED STAT ENQUIRIES TABLE -->
+      <section class="panel filtered-enquiries-section"
+               *ngIf="showFilteredLeads">
 
-        <div class="panel-heading">
-          <div>
-            <h2>Employee Information</h2>
-            <p>Personal and professional details</p>
-          </div>
-        </div>
+        <div class="panel-heading filtered-heading">
 
-        <div class="info-grid">
-
-          <div class="info-item">
-            <span class="info-label">First Name</span>
-            <strong class="info-value">
-              {{ profile.firstName || '—' }}
-            </strong>
-          </div>
-
-          <div class="info-item">
-            <span class="info-label">Last Name</span>
-            <strong class="info-value">
-              {{ profile.lastName || '—' }}
-            </strong>
-          </div>
-
-          <div class="info-item">
-            <span class="info-label">Email Address</span>
-            <strong class="info-value">
-              {{ profile.email || '—' }}
-            </strong>
-          </div>
-
-          <div class="info-item">
-            <span class="info-label">Mobile Number</span>
-            <strong class="info-value">
-              {{ profile.mobile || '—' }}
-            </strong>
-          </div>
-
-          <div class="info-item">
-            <span class="info-label">Designation / Role</span>
-            <strong class="info-value">
-              <span class="role-badge"
-                    [ngClass]="'role-' + (profile.role || '').toLowerCase()">
-                {{ profile.role || '—' }}
-              </span>
-            </strong>
-          </div>
-
-          <div class="info-item">
-            <span class="info-label">Account Status</span>
-            <strong class="info-value">
-              {{ profile.status || '—' }}
-            </strong>
-          </div>
-
-          <div class="info-item">
-            <span class="info-label">Employee ID</span>
-            <strong class="info-value">
-              #{{ profile.id }}
-            </strong>
-          </div>
-
-          <div class="info-item">
-            <span class="info-label">Reporting Manager</span>
-            <strong class="info-value">
-              {{ profile.reportsToName || 'None (Top Level)' }}
-            </strong>
-          </div>
-
-        </div>
-
-      </section>
-
-      <!-- REPORTING HIERARCHY -->
-      <section class="panel">
-
-        <div class="panel-heading">
-          <div>
-            <h2>Reporting Hierarchy</h2>
-            <p>Who this employee reports to</p>
-          </div>
-        </div>
-
-        <div class="hierarchy-card">
-
-          <div class="hierarchy-item">
-
-            <div class="hierarchy-avatar">
-              {{ initials }}
-            </div>
-
-            <div class="hierarchy-details">
-              <strong>{{ fullName }}</strong>
-
-              <span>
-                {{ profile.role }}
-              </span>
-
-              <small>
-                Current Employee
-              </small>
-            </div>
-
-            <span class="hierarchy-current">
-              Current User
-            </span>
-
-          </div>
-
-          <div class="hierarchy-manager"
-               *ngIf="profile.reportsToName">
-
-            <span class="hierarchy-line"></span>
-
-            <div class="hierarchy-manager-info">
-              <span class="info-label">Reports To</span>
-              <strong>{{ profile.reportsToName }}</strong>
-            </div>
-
-          </div>
-
-          <div class="hierarchy-manager"
-               *ngIf="!profile.reportsToName">
-
-            <span class="info-label">
-              This employee has no reporting manager assigned.
-            </span>
-
-          </div>
-
-        </div>
-
-      </section>
-
-      <!-- TEAM MEMBERS -->
-      <section class="panel"
-               *ngIf="profile.role === 'MANAGER' || profile.role === 'TEAM_LEAD'">
-
-        <div class="panel-heading">
+          <div class="heading-icon">▥</div>
 
           <div>
-            <h2>Team Members</h2>
-            <p>Employees reporting directly to {{ fullName }}</p>
+            <h2>{{ filteredLeadsTitle }}</h2>
+            <p>
+              {{ filteredLeads.length }} enquiries found
+            </p>
           </div>
 
-          <span class="section-total">
-            {{ teamMembers.length }} Members
-          </span>
+          <button type="button"
+                  class="view-all-btn"
+                  (click)="closeFilteredLeads()">
+            ✕ Close
+          </button>
 
         </div>
 
-        <div *ngIf="teamMembers.length === 0"
-             class="empty-state">
-
-          <span class="empty-icon">👥</span>
-          <h3>No team members found</h3>
-          <p>No employees are currently reporting to this user.</p>
-
+        <div *ngIf="leadsLoading" class="empty-inline">
+          Loading enquiries...
         </div>
 
-        <div class="team-members-grid"
-             *ngIf="teamMembers.length > 0">
-
-          <div class="team-member-card"
-               *ngFor="let member of teamMembers">
-
-            <div class="team-member-avatar">
-              {{ (member.firstName || '').charAt(0) }}{{ (member.lastName || '').charAt(0) }}
-            </div>
-
-            <div class="team-member-details">
-
-              <strong>
-                {{ member.firstName }} {{ member.lastName }}
-              </strong>
-
-              <span>{{ member.role }}</span>
-
-              <small>{{ member.email || '—' }}</small>
-
-              <small>{{ member.mobile || '—' }}</small>
-
-            </div>
-
-            <span class="status-badge"
-                  [ngClass]="'status-' + (member.status || '').toLowerCase()">
-              {{ member.status || 'Unknown' }}
-            </span>
-
-          </div>
-
+        <div *ngIf="!leadsLoading && leadsErrorMessage"
+             class="empty-inline error-state">
+          {{ leadsErrorMessage }}
+          <button class="primary-btn" (click)="loadAssignedLeads()">
+            Retry
+          </button>
         </div>
 
-      </section>
-
-      <!-- ASSIGNED CUSTOMERS -->
-      <section class="panel">
-
-        <div class="panel-heading">
-
-          <div>
-            <h2>Converted Customers</h2>
-            <p>Customers from successfully converted WON leads</p>
-          </div>
-
-          <span class="section-total">
-            {{ customers.length }} Customers
-          </span>
-
-        </div>
-
-        <!-- EMPTY CUSTOMERS -->
-        <div *ngIf="customers.length === 0"
-             class="empty-state">
-
-          <span class="empty-icon">👤</span>
-          <h3>No converted customers</h3>
-          <p>Customers will appear here when assigned leads are converted to WON.</p>
-
-        </div>
-
-        <!-- CUSTOMER TABLE -->
         <div class="table-wrap"
-             *ngIf="customers.length > 0">
+             *ngIf="!leadsLoading && !leadsErrorMessage && filteredLeads.length > 0">
 
           <table>
+            <thead>
+              <tr>
+                <th>ENQUIRY ID</th>
+                <th>CUSTOMER</th>
+                <th>COMPANY</th>
+                <th>STATUS</th>
+                <th>LAST UPDATED</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
 
+            <tbody>
+              <tr *ngFor="let lead of filteredLeads">
+
+                <td>#{{ lead.id }}</td>
+
+                <td>
+                  <strong>{{ lead.name }}</strong>
+                </td>
+
+                <td>{{ lead.company }}</td>
+
+                <td>
+                  <span class="lead-status"
+                        [ngClass]="'status-' + lead.statusClass">
+                    {{ lead.status || '—' }}
+                  </span>
+                </td>
+
+                <td>{{ lead.updated }}</td>
+
+                <td>
+                  <button type="button"
+                          class="table-action"
+                          (click)="openLead(lead.id)">
+                    View →
+                  </button>
+                </td>
+
+              </tr>
+            </tbody>
+          </table>
+
+        </div>
+
+        <div *ngIf="!leadsLoading && !leadsErrorMessage && filteredLeads.length === 0"
+             class="empty-inline">
+          No {{ filteredLeadsTitle.toLowerCase() }} found.
+        </div>
+
+      </section>
+
+      <div class="overview-grid">
+
+        <!-- EMPLOYEE INFORMATION -->
+        <section class="panel employee-panel">
+
+          <div class="panel-heading">
+            <div class="heading-icon">♟</div>
+            <div>
+              <h2>Employee Information</h2>
+              <p>Personal and professional details</p>
+            </div>
+          </div>
+
+          <div class="employee-info-list">
+
+            <div class="info-row">
+              <span>First Name</span>
+              <strong>{{ profile.firstName || '—' }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Last Name</span>
+              <strong>{{ profile.lastName || '—' }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Email Address</span>
+              <strong>{{ profile.email || '—' }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Mobile Number</span>
+              <strong>{{ profile.mobile || '—' }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Designation / Role</span>
+              <strong>
+                <span class="role-pill light">{{ profile.role }}</span>
+              </strong>
+            </div>
+
+            <div class="info-row">
+              <span>Account Status</span>
+              <strong>{{ profile.status || '—' }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Employee ID</span>
+              <strong>#{{ profile.id }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Reporting Manager</span>
+              <strong>{{ profile.reportsToName || 'None' }}</strong>
+            </div>
+
+          </div>
+
+        </section>
+
+        <div class="right-column">
+
+          <!-- REPORTING HIERARCHY -->
+          <section class="panel">
+
+            <div class="panel-heading">
+              <div class="heading-icon">♧</div>
+              <div>
+                <h2>Reporting Hierarchy</h2>
+                <p>Who this employee reports to</p>
+              </div>
+            </div>
+
+            <div class="hierarchy-card">
+
+              <div class="hierarchy-user">
+                <div class="mini-avatar manager-avatar">
+                  {{ (profile.reportsToName || '?').charAt(0) }}
+                </div>
+
+                <div class="hierarchy-user-info">
+                  <strong>{{ profile.reportsToName || 'No Reporting Manager' }}</strong>
+                  <span>Reporting Manager</span>
+                </div>
+              </div>
+
+              <div class="hierarchy-connector"></div>
+
+              <div class="hierarchy-user current-hierarchy-user">
+                <div class="mini-avatar current-avatar">{{ initials }}</div>
+
+                <div class="hierarchy-user-info">
+                  <strong>{{ fullName }}</strong>
+                  <span>{{ profile.role }} · Current Employee</span>
+                </div>
+
+                <span class="current-label">YOU</span>
+              </div>
+
+            </div>
+
+          </section>
+
+          <!-- TEAM MEMBERS -->
+          <section class="panel"
+                   *ngIf="isTeamMemberSectionVisible">
+
+            <div class="panel-heading team-heading">
+              <div class="heading-icon">♧</div>
+
+              <div>
+                <h2>Team Members</h2>
+                <p>Employees reporting directly to {{ fullName }}</p>
+              </div>
+
+              <span class="member-count">
+                {{ teamMembers.length }} Members
+              </span>
+            </div>
+
+            <div *ngIf="teamMembers.length === 0" class="empty-inline">
+              No team members found.
+            </div>
+
+            <div class="team-grid" *ngIf="teamMembers.length > 0">
+
+              <button type="button"
+                      class="team-member"
+                      *ngFor="let member of teamMembers"
+                      (click)="openTeamMemberProfile(member.id)">
+
+                <span class="team-avatar">
+                  {{ (member.firstName || '').charAt(0) }}{{ (member.lastName || '').charAt(0) }}
+                </span>
+
+                <strong>{{ member.firstName }} {{ member.lastName }}</strong>
+                <span>{{ member.role }}</span>
+                <small>{{ member.status || 'Unknown' }}</small>
+
+                <span class="member-open">View Profile →</span>
+
+              </button>
+
+            </div>
+
+          </section>
+
+        </div>
+
+      </div>
+
+      <!-- RECENT LEADS + QUICK ACTIONS -->
+      <div class="bottom-grid">
+
+        <section class="panel recent-leads-panel">
+
+          <div class="panel-heading">
+            <div class="heading-icon">▥</div>
+
+            <div>
+              <h2>Recent Leads</h2>
+              <p>Latest assigned enquiries</p>
+            </div>
+
+            <button class="view-all-btn" (click)="setTab('leads')">
+              View All →
+            </button>
+          </div>
+
+          <div *ngIf="leadsLoading" class="empty-inline">
+            Loading leads...
+          </div>
+
+          <div *ngIf="!leadsLoading && leads.length === 0"
+               class="empty-inline">
+            No assigned leads found.
+          </div>
+
+          <div class="table-wrap" *ngIf="leads.length > 0">
+
+            <table>
+              <thead>
+                <tr>
+                  <th>LEAD ID</th>
+                  <th>CUSTOMER</th>
+                  <th>COMPANY</th>
+                  <th>STATUS</th>
+                  <th>ACTION</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let lead of leads.slice(0, 5)">
+                  <td>#{{ lead.id }}</td>
+                  <td><strong>{{ lead.name }}</strong></td>
+                  <td>{{ lead.company }}</td>
+
+                  <td>
+                    <span class="lead-status"
+                          [ngClass]="'status-' + lead.statusClass">
+                      {{ lead.status || '—' }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <button class="table-action"
+                            (click)="openLead(lead.id)">
+                      View →
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+          </div>
+
+        </section>
+
+        <!-- QUICK ACTIONS -->
+        <section class="panel quick-actions-panel">
+
+          <div class="panel-heading">
+            <div class="heading-icon">ϟ</div>
+            <div>
+              <h2>Quick Actions</h2>
+              <p>Common actions</p>
+            </div>
+          </div>
+
+          <div class="quick-action-grid">
+
+            <a *ngIf="profile.mobile"
+               [href]="'tel:' + profile.mobile"
+               class="quick-action-card">
+              <span>☎</span>
+              <strong>Call</strong>
+            </a>
+
+            <a *ngIf="profile.email"
+               [href]="'mailto:' + profile.email"
+               class="quick-action-card">
+              <span>✉</span>
+              <strong>Email</strong>
+            </a>
+
+            <button class="quick-action-card"
+                    (click)="setTab('leads')">
+              <span>▤</span>
+              <strong>View Leads</strong>
+            </button>
+
+            <button class="quick-action-card"
+                    (click)="setTab('location')">
+              <span>📍</span>
+              <strong>Location</strong>
+            </button>
+
+          </div>
+
+        </section>
+
+      </div>
+
+      <!-- CONVERTED CUSTOMERS -->
+      <section class="panel customers-panel">
+
+        <div class="panel-heading">
+          <div class="heading-icon">♙</div>
+          <div>
+            <h2>Converted Customers</h2>
+            <p>Customers from WON leads</p>
+          </div>
+
+          <span class="member-count">
+            {{ customers.length }} Customers
+          </span>
+        </div>
+
+        <div *ngIf="customers.length === 0" class="empty-inline">
+          No converted customers found.
+        </div>
+
+        <div class="table-wrap" *ngIf="customers.length > 0">
+
+          <table>
             <thead>
               <tr>
                 <th>CUSTOMER</th>
@@ -415,20 +554,11 @@
             </thead>
 
             <tbody>
-
               <tr *ngFor="let customer of customers">
 
-                <td>
-                  <strong>{{ customer.name }}</strong>
-                </td>
-
-                <td>
-                  {{ customer.company }}
-                </td>
-
-                <td>
-                  #{{ customer.leadId }}
-                </td>
+                <td><strong>{{ customer.name }}</strong></td>
+                <td>{{ customer.company }}</td>
+                <td>#{{ customer.leadId }}</td>
 
                 <td>
                   <span class="lead-status status-won">
@@ -436,59 +566,18 @@
                   </span>
                 </td>
 
-                <td>
-                  {{ customer.updated }}
-                </td>
+                <td>{{ customer.updated }}</td>
 
                 <td>
-                  <button type="button"
-                          class="btn btn-secondary btn-small"
+                  <button class="table-action"
                           (click)="openLead(customer.leadId)">
                     View Lead →
                   </button>
                 </td>
 
               </tr>
-
             </tbody>
-
           </table>
-
-        </div>
-
-      </section>
-
-      <!-- WORK SUMMARY -->
-      <section class="panel">
-
-        <div class="panel-heading">
-          <div>
-            <h2>Work Summary</h2>
-            <p>Current lead distribution and performance</p>
-          </div>
-        </div>
-
-        <div class="work-summary-grid">
-
-          <div class="work-summary-item">
-            <span class="info-label">Total Assigned Leads</span>
-            <strong>{{ stats[0].value }}</strong>
-          </div>
-
-          <div class="work-summary-item">
-            <span class="info-label">Converted Customers</span>
-            <strong>{{ stats[1].value }}</strong>
-          </div>
-
-          <div class="work-summary-item">
-            <span class="info-label">Pending Follow-ups</span>
-            <strong>{{ stats[2].value }}</strong>
-          </div>
-
-          <div class="work-summary-item">
-            <span class="info-label">Open Leads</span>
-            <strong>{{ stats[3].value }}</strong>
-          </div>
 
         </div>
 
@@ -496,93 +585,62 @@
 
     </ng-container>
 
-    <!-- =====================================
-         LEADS TAB
-    ====================================== -->
-    <section class="panel" *ngIf="activeTab === 'leads'">
+    <!-- LEADS TAB -->
+    <section class="panel tab-panel" *ngIf="activeTab === 'leads'">
 
       <div class="panel-heading">
+        <div class="heading-icon">▥</div>
 
         <div>
-          <h2>Assigned Lead Information</h2>
-          <p>All leads assigned to {{ fullName }}</p>
+          <h2>Assigned Leads</h2>
+          <p>All enquiries assigned to {{ fullName }}</p>
         </div>
 
-        <span class="section-total">
-          {{ leads.length }} Total Leads
-        </span>
-
+        <span class="member-count">{{ leads.length }} Leads</span>
       </div>
 
-      <!-- LOADING -->
-      <div *ngIf="leadsLoading" class="empty-state">
-        <div class="loader"></div>
-        <p>Loading assigned leads...</p>
+      <div *ngIf="leadsLoading" class="empty-inline">
+        Loading assigned leads...
       </div>
 
-      <!-- ERROR -->
       <div *ngIf="!leadsLoading && leadsErrorMessage"
-           class="empty-state">
-
-        <p>{{ leadsErrorMessage }}</p>
-
-        <button type="button"
-                class="btn btn-secondary"
-                (click)="loadAssignedLeads()">
-          Retry
-        </button>
-
+           class="empty-inline error-state">
+        {{ leadsErrorMessage }}
+        <button class="primary-btn" (click)="loadAssignedLeads()">Retry</button>
       </div>
 
-      <!-- EMPTY -->
       <div *ngIf="!leadsLoading && !leadsErrorMessage && leads.length === 0"
-           class="empty-state">
-
-        <span class="empty-icon">📭</span>
-        <h3>No assigned leads</h3>
-        <p>This employee currently has no assigned leads.</p>
-
+           class="empty-inline">
+        No assigned leads found.
       </div>
 
-      <!-- LEADS TABLE -->
-      <div *ngIf="!leadsLoading && !leadsErrorMessage && leads.length > 0"
-           class="table-wrap">
+      <div class="table-wrap"
+           *ngIf="!leadsLoading && !leadsErrorMessage && leads.length > 0">
 
         <table>
-
           <thead>
             <tr>
               <th>LEAD ID</th>
-              <th>CUSTOMER / CONTACT</th>
+              <th>CUSTOMER</th>
               <th>COMPANY</th>
               <th>STATUS</th>
-              <th *ngIf="profile.role === 'TEAM_LEAD'">
-                ASSIGN TO
-              </th>
               <th>LAST UPDATED</th>
               <th>ACTION</th>
             </tr>
           </thead>
 
           <tbody>
-
             <tr *ngFor="let lead of leads">
 
-              <td>
-                <strong>#{{ lead.id }}</strong>
-              </td>
+              <td><strong>#{{ lead.id }}</strong></td>
 
               <td>
-                <button type="button"
-                        class="lead-link"
-                        (click)="openLead(lead.id)">
+                <button class="lead-link" (click)="openLead(lead.id)">
                   {{ lead.name }}
                 </button>
               </td>
 
-              <td>
-                {{ lead.company }}
-              </td>
+              <td>{{ lead.company }}</td>
 
               <td>
                 <span class="lead-status"
@@ -591,182 +649,107 @@
                 </span>
               </td>
 
-              <td *ngIf="profile.role === 'TEAM_LEAD'">
-
-                <select class="assign-dropdown"
-                        [value]="lead.assignedToId || ''"
-                        (change)="onAssignLead(lead.id, $event)">
-
-                  <option value="">-- Select Employee --</option>
-
-                  <option *ngFor="let su of salesUsers"
-                          [value]="su.id">
-
-                    {{ su.firstName }} {{ su.lastName }}
-
-                  </option>
-
-                </select>
-
-              </td>
+              <td>{{ lead.updated }}</td>
 
               <td>
-                {{ lead.updated }}
-              </td>
-
-              <td>
-                <button type="button"
-                        class="btn btn-secondary btn-small"
-                        (click)="openLead(lead.id)">
+                <button class="table-action" (click)="openLead(lead.id)">
                   View →
                 </button>
               </td>
 
             </tr>
-
           </tbody>
-
         </table>
 
       </div>
 
     </section>
 
-    <!-- =====================================
-         LOCATION TAB
-    ====================================== -->
-    <section class="panel" *ngIf="activeTab === 'location'">
+    <!-- LOCATION TAB -->
+    <section class="panel tab-panel" *ngIf="activeTab === 'location'">
 
       <div class="panel-heading">
+        <div class="heading-icon">📍</div>
 
         <div>
-          <h2>📍 Live Location</h2>
+          <h2>Live Location</h2>
           <p>Location tracking details of {{ fullName }}</p>
         </div>
 
-        <button type="button"
-                class="btn btn-secondary"
-                (click)="loadUserLocation()">
+        <button class="primary-btn" (click)="loadUserLocation()">
           ↻ Refresh
         </button>
-
       </div>
 
-      <!-- LOADING -->
-      <div *ngIf="locationLoading" class="empty-state">
-        <div class="loader"></div>
-        <p>Loading location...</p>
+      <div *ngIf="locationLoading" class="empty-inline">
+        Loading location...
       </div>
 
-      <!-- ERROR -->
       <div *ngIf="!locationLoading && locationErrorMessage"
-           class="empty-state">
-
-        <p>{{ locationErrorMessage }}</p>
-
-        <button type="button"
-                class="btn btn-secondary"
-                (click)="loadUserLocation()">
-          Retry
-        </button>
-
+           class="empty-inline error-state">
+        {{ locationErrorMessage }}
       </div>
 
-      <!-- LOCATION AVAILABLE -->
       <ng-container *ngIf="!locationLoading && !locationErrorMessage && location as userLocation">
 
-        <div class="location-status-card">
+        <div class="tracking-card">
+          <span>Tracking Status</span>
 
-          <div>
-            <span class="info-label">Tracking Status</span>
+          <strong [class.tracking-active]="userLocation.tracking"
+                  [class.tracking-stopped]="!userLocation.tracking">
+            ● {{ userLocation.tracking ? 'Live Tracking Active' : 'Tracking Stopped' }}
+          </strong>
+        </div>
 
-            <h3 [class.tracking-active]="userLocation.tracking"
-                [class.tracking-stopped]="!userLocation.tracking">
+        <div class="location-grid">
 
-              <span class="status-dot"></span>
+          <div class="info-box">
+            <span>User Name</span>
+            <strong>{{ userLocation.userName || '—' }}</strong>
+          </div>
 
-              {{ userLocation.tracking
-                  ? 'Live Tracking Active'
-                  : 'Tracking Stopped' }}
+          <div class="info-box">
+            <span>Role</span>
+            <strong>{{ userLocation.role || '—' }}</strong>
+          </div>
 
-            </h3>
+          <div class="info-box">
+            <span>Latitude</span>
+            <strong>{{ userLocation.latitude }}</strong>
+          </div>
+
+          <div class="info-box">
+            <span>Longitude</span>
+            <strong>{{ userLocation.longitude }}</strong>
+          </div>
+
+          <div class="info-box">
+            <span>Accuracy</span>
+            <strong>
+              {{ userLocation.accuracy ?? '—' }}{{ userLocation.accuracy != null ? ' meters' : '' }}
+            </strong>
+          </div>
+
+          <div class="info-box">
+            <span>Last Updated</span>
+            <strong>{{ formatRecordedAt(userLocation.recordedAt) }}</strong>
           </div>
 
         </div>
 
-        <div class="info-grid location-info-grid">
-
-          <div class="info-item">
-            <span class="info-label">User Name</span>
-            <strong class="info-value">
-              {{ userLocation.userName || '—' }}
-            </strong>
-          </div>
-
-          <div class="info-item">
-            <span class="info-label">Role</span>
-            <strong class="info-value">
-              {{ userLocation.role || '—' }}
-            </strong>
-          </div>
-
-          <div class="info-item">
-            <span class="info-label">Latitude</span>
-            <strong class="info-value">
-              {{ userLocation.latitude }}
-            </strong>
-          </div>
-
-          <div class="info-item">
-            <span class="info-label">Longitude</span>
-            <strong class="info-value">
-              {{ userLocation.longitude }}
-            </strong>
-          </div>
-
-          <div class="info-item">
-            <span class="info-label">Accuracy</span>
-            <strong class="info-value">
-              {{ userLocation.accuracy != null
-                  ? userLocation.accuracy + ' meters'
-                  : '—' }}
-            </strong>
-          </div>
-
-          <div class="info-item">
-            <span class="info-label">Last Updated</span>
-            <strong class="info-value">
-              {{ formatRecordedAt(userLocation.recordedAt) }}
-            </strong>
-          </div>
-
-        </div>
-
-        <!-- GOOGLE MAPS -->
-        <div class="location-map-action">
-
-          <a *ngIf="userLocation.latitude != null && userLocation.longitude != null"
-             [href]="'https://www.google.com/maps?q=' + userLocation.latitude + ',' + userLocation.longitude"
-             target="_blank"
-             rel="noopener noreferrer"
-             class="btn-action">
-
-            📍 View on Google Maps →
-
-          </a>
-
-        </div>
+        <a *ngIf="userLocation.latitude != null && userLocation.longitude != null"
+           class="map-link"
+           [href]="'https://www.google.com/maps?q=' + userLocation.latitude + ',' + userLocation.longitude"
+           target="_blank"
+           rel="noopener noreferrer">
+          📍 View on Google Maps →
+        </a>
 
       </ng-container>
 
-      <!-- NO LOCATION -->
       <div *ngIf="!locationLoading && !locationErrorMessage && !location"
-           class="empty-state">
-
-        <span class="empty-icon">📍</span>
-        <h3>Location Not Available</h3>
-        <p>This user has not shared any location yet.</p>
-
+           class="empty-inline">
+        Location is not available for this user.
       </div>
 
     </section>

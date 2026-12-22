@@ -258,39 +258,61 @@ ngOnInit(): void {
   });
 
   this.route.queryParams.subscribe(params => {
-    const filter = params['filter'];
-    const assignedTo = params['assignedToId'];
 
-    const allowedFilters: DashboardFilter[] = [
-      'ALL',
-      'NEW',
-      'WON',
-      'ASSIGNED',
-      'UNASSIGNED'
-    ];
+  const filter = String(params['filter'] || 'ALL').toUpperCase();
+  const assignedTo = params['assignedToId'];
 
-    this.dashboardFilter = allowedFilters.includes(filter)
-      ? filter
-      : 'ALL';
+  const allowedFilters: DashboardFilter[] = [
+    'ALL',
+    'NEW',
+    'CONTACTED',
+    'QUALIFIED',
+    'FOLLOW_UP',
+    'PROPOSAL',
+    'WON',
+    'LOST',
+    'ASSIGNED',
+    'UNASSIGNED'
+  ];
 
-    this.assignedToId = assignedTo
-      ? Number(assignedTo)
-      : null;
+  this.dashboardFilter = allowedFilters.includes(filter as DashboardFilter)
+    ? filter as DashboardFilter
+    : 'ALL';
 
-    if (this.assignedToId !== null) {
-      this.assignmentStatus = 'ASSIGNED';
-    } else if (this.leadView === 'ASSIGNED') {
-      this.assignmentStatus = 'ASSIGNED';
-    } else if (this.leadView === 'UNASSIGNED') {
-      this.assignmentStatus = 'UNASSIGNED';
-    } else {
-      this.assignmentStatus = 'ALL';
-    }
+  // Dashboard status filter
+  this.selectedStatus = [
+    'NEW',
+    'CONTACTED',
+    'QUALIFIED',
+    'FOLLOW_UP',
+    'PROPOSAL',
+    'WON',
+    'LOST'
+  ].includes(this.dashboardFilter)
+    ? this.dashboardFilter
+    : 'ALL';
 
-    this.currentPage = 0;
-    this.clearSelection();
-    this.loadLeads();
-  });
+  this.assignedToId = assignedTo
+    ? Number(assignedTo)
+    : null;
+
+  if (this.assignedToId !== null) {
+    this.assignmentStatus = 'ASSIGNED';
+  } else if (this.leadView === 'ASSIGNED' ||
+             this.dashboardFilter === 'ASSIGNED') {
+    this.assignmentStatus = 'ASSIGNED';
+  } else if (this.leadView === 'UNASSIGNED' ||
+             this.dashboardFilter === 'UNASSIGNED') {
+    this.assignmentStatus = 'UNASSIGNED';
+  } else {
+    this.assignmentStatus = 'ALL';
+  }
+
+  this.currentPage = 0;
+  this.clearSelection();
+
+  this.loadLeads();
+});
 }
 
   // AUTH HEADERS
@@ -332,7 +354,7 @@ loadDateGroups(): void {
   this.selectedDateGroup = null;
   this.selectedDateLeads = [];
 
-  const filter: LeadFilter = {
+ const filter: LeadFilter = {
   enquiryIdFrom: this.enquiryIdFrom,
   enquiryIdTo: this.enquiryIdTo,
   assignmentStatus: this.assignmentStatus,
@@ -395,12 +417,27 @@ private filterLeadsForCurrentView(leads: Lead[]): Lead[] {
       );
 
     const matchesDashboard =
-      this.dashboardFilter === 'ALL' ||
-      (this.dashboardFilter === 'NEW' && lead.status === 'NEW') ||
-      (this.dashboardFilter === 'WON' && lead.status === 'WON') ||
-      (this.dashboardFilter === 'ASSIGNED' && isAssigned) ||
-      (this.dashboardFilter === 'UNASSIGNED' && !isAssigned);
-
+  this.dashboardFilter === 'ALL' ||
+  (
+    [
+      'NEW',
+      'CONTACTED',
+      'QUALIFIED',
+      'FOLLOW_UP',
+      'PROPOSAL',
+      'WON',
+      'LOST'
+    ].includes(this.dashboardFilter) &&
+    lead.status === this.dashboardFilter
+  ) ||
+  (
+    this.dashboardFilter === 'ASSIGNED' &&
+    isAssigned
+  ) ||
+  (
+    this.dashboardFilter === 'UNASSIGNED' &&
+    !isAssigned
+  );
     const matchesTab =
       this.activeTab === 'ALL' ||
       (this.activeTab === 'ASSIGNED' && isAssigned) ||
@@ -505,7 +542,8 @@ setDateGroupMode(mode: DateGroupMode): void {
   this.selectedDateGroup = null;
   this.selectedDateLeads = [];
 
-  this.loadDateGroups();
+ this.loadLeads();
+this.loadDateGroups();
 
 if (['ADMIN', 'MANAGER', 'TEAM_LEAD'].includes(
   (this.userRole || '').replace('ROLE_', '').toUpperCase()
@@ -537,18 +575,19 @@ closeDateGroup(): void {
     this.isLoading = true;
     this.errorMessage = '';
 
-    const filter: LeadFilter = {
-      enquiryIdFrom: this.enquiryIdFrom,
-      enquiryIdTo: this.enquiryIdTo,
-      assignmentStatus: this.assignmentStatus,
-      search: this.searchText,
-      status: this.selectedStatus === 'ALL'
-        ? null
-        : this.selectedStatus,
-      product: this.selectedProduct === 'ALL'
-        ? null
-        : this.selectedProduct
-    };
+   const filter: LeadFilter = {
+  enquiryIdFrom: this.enquiryIdFrom,
+  enquiryIdTo: this.enquiryIdTo,
+  assignmentStatus: this.assignmentStatus,
+  assignedToId: this.assignedToId,
+  search: this.searchText,
+  status: this.selectedStatus === 'ALL'
+    ? null
+    : this.selectedStatus,
+  product: this.selectedProduct === 'ALL'
+    ? null
+    : this.selectedProduct
+};
 
     this.leadService
       .getFilteredLeads(filter, this.currentPage, this.pageSize)
@@ -996,25 +1035,28 @@ get eligibleUsers(): UserDto[] {
           lead.product === this.selectedProduct
         );
 
-      const matchesDashboard =
-        this.dashboardFilter === 'ALL' ||
-        (
-          this.dashboardFilter === 'NEW' &&
-          lead.status === 'NEW'
-        ) ||
-        (
-          this.dashboardFilter === 'WON' &&
-          lead.status === 'WON'
-        ) ||
-        (
-          this.dashboardFilter === 'ASSIGNED' &&
-          isAssigned
-        ) ||
-        (
-          this.dashboardFilter === 'UNASSIGNED' &&
-          !isAssigned
-        );
-
+     const matchesDashboard =
+  this.dashboardFilter === 'ALL' ||
+  (
+    [
+      'NEW',
+      'CONTACTED',
+      'QUALIFIED',
+      'FOLLOW_UP',
+      'PROPOSAL',
+      'WON',
+      'LOST'
+    ].includes(this.dashboardFilter) &&
+    lead.status === this.dashboardFilter
+  ) ||
+  (
+    this.dashboardFilter === 'ASSIGNED' &&
+    isAssigned
+  ) ||
+  (
+    this.dashboardFilter === 'UNASSIGNED' &&
+    !isAssigned
+  );
       const matchesTab =
         this.activeTab === 'ALL' ||
         (
@@ -1089,18 +1131,18 @@ this.loadDateGroups();
 
 
   // CLEAR DASHBOARD FILTER
-  clearDashboardFilter(): void {
+ clearDashboardFilter(): void {
 
-    this.dashboardFilter = 'ALL';
+  this.dashboardFilter = 'ALL';
+  this.selectedStatus = 'ALL';
+  this.currentPage = 0;
 
-    this.currentPage = 0;
-
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { filter: null },
-      queryParamsHandling: 'merge'
-    });
-  }
+  this.router.navigate([], {
+    relativeTo: this.route,
+    queryParams: { filter: null },
+    queryParamsHandling: 'merge'
+  });
+}
 
   // SELECTION MODE
   toggleSelectionMode(): void {
