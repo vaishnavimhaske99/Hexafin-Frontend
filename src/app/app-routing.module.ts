@@ -43,6 +43,7 @@ import { LeadImportComponent } from './pages/lead-import/lead-import.component';
 import { MySalesTeamComponent } from './team-lead/my-sales-team/my-sales-team.component';
 import { TeamEnquiriesComponent } from './pages/team-lead/team-enquiries/team-enquiries.component';
 import { TeamLeadMyEnquiriesComponent } from './pages/team-lead-my-enquiries/team-lead-my-enquiries.component';
+import { CallTrackingComponent } from './pages/call-tracking/call-tracking.component';
 const routes: Routes = [
 
   // Default Route
@@ -216,7 +217,7 @@ const routes: Routes = [
 { path: 'tasks', component: TaskComponent },
   { path: 'activities', component: ActivitiesComponent },
 { path: 'leads/add', component: AddLeadComponent },
-
+{ path: 'call-tracking', component: CallTrackingComponent },
   { path: 'user-profile', component: UserProfileComponent },
 
   { path: 'my-leads', component: MyLeadsComponent },

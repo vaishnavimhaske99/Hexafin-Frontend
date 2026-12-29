@@ -1,0 +1,132 @@
+
+<div class="call-tracking-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Call Tracking</h2>
+      <p>Track enquiry calling activity and follow-up status.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="refresh()" [disabled]="loading">
+      <i class="fa fa-refresh"></i>
+      Refresh
+    </button>
+  </div>
+
+  <!-- Call Status Tabs -->
+  <div class="filter-tabs">
+    <button
+      *ngFor="let filter of callStatusFilters"
+      type="button"
+      class="filter-tab"
+      [class.active]="selectedCallStatus === filter.value"
+      (click)="selectCallStatus(filter.value)">
+
+      {{ filter.label }}
+
+      <span class="tab-count" *ngIf="selectedCallStatus === filter.value">
+        {{ totalElements }}
+      </span>
+    </button>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-row">
+    <div class="summary-card">
+      <span>Total Enquiries</span>
+      <strong>{{ totalElements }}</strong>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-container" *ngIf="loading">
+    <div class="loader"></div>
+    <p>Loading enquiries...</p>
+  </div>
+
+  <!-- Error -->
+  <div class="error-message" *ngIf="!loading && errorMessage">
+    {{ errorMessage }}
+    <button type="button" (click)="refresh()">Retry</button>
+  </div>
+
+  <!-- Enquiries Table -->
+  <div class="table-container" *ngIf="!loading && !errorMessage">
+
+    <table>
+      <thead>
+        <tr>
+          <th>Enquiry ID</th>
+          <th>Customer Name</th>
+          <th>Phone Number</th>
+          <th>Email</th>
+          <th>Product</th>
+          <th>Enquiry Status</th>
+          <th>Assigned To</th>
+          <th>Created Date</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let lead of leads">
+          <td>#{{ lead.id }}</td>
+
+          <td class="customer-name">
+            {{ getLeadName(lead) }}
+          </td>
+
+          <td>{{ lead.phone || 'N/A' }}</td>
+          <td>{{ lead.email || 'N/A' }}</td>
+          <td>{{ lead.product || 'N/A' }}</td>
+
+          <td>
+            <span class="status-badge">
+              {{ lead.status || 'N/A' }}
+            </span>
+          </td>
+
+          <td>{{ lead.assignedToName || 'Unassigned' }}</td>
+
+          <td>
+            {{ lead.createdAt ? (lead.createdAt | date:'dd MMM yyyy') : 'N/A' }}
+          </td>
+        </tr>
+
+        <tr *ngIf="leads.length === 0">
+          <td colspan="8" class="empty-state">
+            No enquiries found for this category.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="!loading && !errorMessage && totalElements > 0">
+
+    <span>
+      Showing {{ getFirstRecordNumber() }}–{{ getLastRecordNumber() }}
+      of {{ totalElements }} enquiries
+    </span>
+
+    <div class="pagination-actions">
+      <button
+        type="button"
+        (click)="previousPage()"
+        [disabled]="currentPage <= 1">
+        Previous
+      </button>
+
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+
+      <button
+        type="button"
+        (click)="nextPage()"
+        [disabled]="currentPage >= totalPages">
+        Next
+      </button>
+    </div>
+
+  </div>
+
+</div>

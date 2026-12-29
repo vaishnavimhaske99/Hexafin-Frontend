@@ -475,6 +475,28 @@ getAssignableSalesUsers(): Observable<TeamSalesUser[]> {
     );
   }
 
+
+getMyEnquiriesByCallStatus(
+  callStatus: string,
+  page: number = 0,
+  size: number = 100
+) {
+  const params = {
+    callStatus,
+    page: page.toString(),
+    size: size.toString()
+  };
+
+  return this.http.get<any>(
+    `${this.apiUrl}/my-enquiries/call-status`,
+    {
+      headers: this.getAuthHeaders(),
+      params
+    }
+  );
+}
+
+
   // ==========================================
   // FILTERED LEADS
   // ==========================================

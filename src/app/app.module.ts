@@ -59,6 +59,7 @@ import { LeadImportComponent } from './pages/lead-import/lead-import.component';
 import { MySalesTeamComponent } from './team-lead/my-sales-team/my-sales-team.component';
 import { TeamEnquiriesComponent } from './pages/team-lead/team-enquiries/team-enquiries.component';
 import { TeamLeadMyEnquiriesComponent } from './pages/team-lead-my-enquiries/team-lead-my-enquiries.component';
+import { CallTrackingComponent } from './pages/call-tracking/call-tracking.component';
 
 
 
@@ -93,6 +94,7 @@ import { TeamLeadMyEnquiriesComponent } from './pages/team-lead-my-enquiries/tea
     LeadImportComponent,
     MySalesTeamComponent,
     TeamEnquiriesComponent,
+    CallTrackingComponent,
     
 
    
