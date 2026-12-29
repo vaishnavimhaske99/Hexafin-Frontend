@@ -40,14 +40,14 @@
     </button>
 
     <!-- TEAM LEADER BACK BUTTON -->
-    <button
-      *ngIf="showTeamLeadBackButton"
-      type="button"
-      class="back-team-btn"
-      (click)="backToTeamEnquiries()">
-      <i class="fa fa-arrow-left"></i>
-      Back to Team Enquiries
-    </button>
+<button
+  *ngIf="showTeamLeadBackButton"
+  type="button"
+  class="back-team-btn"
+  (click)="backToTeamEnquiries()">
+  <i class="fa fa-arrow-left"></i>
+  Back
+</button>
 
     <h1>{{ fullName }}</h1>
 
@@ -950,24 +950,157 @@
           class="form-control">
         </textarea>
 
-        <label class="form-label" style="margin-top: 16px;">Call Outcome *</label>
-        <div class="outcome-grid">
-          <label class="outcome-option" [class.selected]="callOutcome === 'INTERESTED'">
-            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="INTERESTED">
-            <span>✅ Interested</span>
-          </label>
-          <label class="outcome-option" [class.selected]="callOutcome === 'NOT_INTERESTED'">
-            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="NOT_INTERESTED">
-            <span>❌ Not Interested</span>
-          </label>
-          <label class="outcome-option" [class.selected]="callOutcome === 'CALLBACK'">
-            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="CALLBACK">
-            <span>🔄 Callback</span>
-          </label>
-          <label class="outcome-option" [class.selected]="callOutcome === 'WRONG_NUMBER'">
-            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="WRONG_NUMBER">
-            <span>📵 Wrong Number</span>
-          </label>
+      
+<label class="form-label" style="margin-top: 16px;">
+  Call Outcome *
+</label>
+
+<!-- CONNECTED CALLS -->
+<div class="outcome-category">
+  <h4>Connected Call</h4>
+
+  <div class="outcome-grid">
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'INTERESTED'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="INTERESTED">
+      <span>✅ Interested</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'NOT_INTERESTED'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="NOT_INTERESTED">
+      <span>❌ Not Interested</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'MORE_INFORMATION_REQUIRED'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="MORE_INFORMATION_REQUIRED">
+      <span>ℹ️ More Information</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'DISCUSS_WITH_FAMILY'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="DISCUSS_WITH_FAMILY">
+      <span>👨‍👩‍👧 Discuss with Family</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'BRANCH_VISIT_REQUESTED'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="BRANCH_VISIT_REQUESTED">
+      <span>🏢 Branch Visit</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'DOCUMENTS_REQUIRED'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="DOCUMENTS_REQUIRED">
+      <span>📄 Documents Required</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'DOCUMENTS_PROMISED'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="DOCUMENTS_PROMISED">
+      <span>📁 Documents Promised</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'ALREADY_TAKEN_LOAN'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="ALREADY_TAKEN_LOAN">
+      <span>🏦 Already Taken Loan</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'NOT_ELIGIBLE'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="NOT_ELIGIBLE">
+      <span>🚫 Not Eligible</span>
+    </label>
+
+  </div>
+</div>
+
+<!-- FOLLOW-UP -->
+<div class="outcome-category">
+  <h4>Follow-up Required</h4>
+
+  <div class="outcome-grid">
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'CALLBACK_REQUESTED'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="CALLBACK_REQUESTED">
+      <span>📞 Callback Requested</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'CALLBACK_TODAY'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="CALLBACK_TODAY">
+      <span>📅 Callback Today</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'CALLBACK_TOMORROW'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="CALLBACK_TOMORROW">
+      <span>📅 Callback Tomorrow</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'CALLBACK_SCHEDULED'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="CALLBACK_SCHEDULED">
+      <span>🗓 Callback Scheduled</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'FOLLOW_UP_REQUIRED'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="FOLLOW_UP_REQUIRED">
+      <span>🔄 Follow-up Required</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'LOAN_REQUIRED_LATER'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="LOAN_REQUIRED_LATER">
+      <span>⏳ Loan Required Later</span>
+    </label>
+
+  </div>
+</div>
+
+<!-- NOT CONNECTED -->
+<div class="outcome-category">
+  <h4>Not Connected</h4>
+
+  <div class="outcome-grid">
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'NO_ANSWER'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="NO_ANSWER">
+      <span>📵 No Answer</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'BUSY'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="BUSY">
+      <span>📞 Busy</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'SWITCHED_OFF'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="SWITCHED_OFF">
+      <span>🔌 Switched Off</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'NOT_REACHABLE'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="NOT_REACHABLE">
+      <span>📡 Not Reachable</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'CALL_REJECTED'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="CALL_REJECTED">
+      <span>☎️ Call Rejected</span>
+    </label>
+
+  </div>
+</div>
+
+<!-- INVALID CONTACT -->
+<div class="outcome-category">
+  <h4>Invalid Contact</h4>
+
+  <div class="outcome-grid">
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'WRONG_NUMBER'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="WRONG_NUMBER">
+      <span>❌ Wrong Number</span>
+    </label>
+
+    <label class="outcome-option" [class.selected]="callOutcome === 'INVALID_NUMBER'">
+      <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="INVALID_NUMBER">
+      <span>🚫 Invalid Number</span>
+    </label>
+
+
+</div>
+
         </div>
       </div>
 
@@ -1073,93 +1206,199 @@
 <!-- SCHEDULE CALL MODAL -->
 <!-- ========================================== -->
 
+<!-- 2. CALL MODAL -->
 <div
   class="modal-backdrop"
-  *ngIf="showScheduleCallModal"
-  (click)="closeScheduleCallModal()">
+  *ngIf="showCallModal"
+  (click)="closeCallModal()">
 
   <div
-    class="modal-box schedule-call-modal"
+    class="modal-box call-modal"
     (click)="$event.stopPropagation()">
 
     <!-- HEADER -->
     <div class="modal-header">
-
-      <div>
-        <h2>
-          {{ editingScheduledCallId
-            ? '✏ Edit Scheduled Call'
-            : '📅 Schedule Call' }}
-        </h2>
-
-        <p>Set a date, time and reminder for this enquiry.</p>
-      </div>
-
-      <button
-        type="button"
-        class="btn-close"
-        (click)="closeScheduleCallModal()">
-        ✕
-      </button>
-
+      <h2>📞 Call in Progress</h2>
+      <button type="button" class="btn-close" (click)="closeCallModal()">✕</button>
     </div>
 
-    <!-- BODY -->
+    <!-- CALL INFORMATION -->
+    <div class="call-info">
+      <div class="call-target">
+        <strong>{{ fullName }}</strong>
+        <span class="call-phone">{{ lead?.phone }}</span>
+      </div>
+
+      <div class="call-timer">
+        <span class="timer-icon">⏱</span>
+        <span class="timer-value">{{ formattedCallDuration }}</span>
+      </div>
+    </div>
+
+    <!-- MODAL BODY -->
     <div class="modal-body">
 
-      <!-- DATE & TIME -->
-      <div class="form-group">
+      <label class="form-label">Call Notes (type while calling)</label>
 
-        <label class="form-label">
-          Call Date & Time <span class="required">*</span>
-        </label>
+      <textarea
+        [(ngModel)]="callNotes"
+        placeholder="E.g. Client wants 8.5% interest rate"
+        rows="3"
+        class="form-control">
+      </textarea>
 
-        <input
-          type="datetime-local"
-          class="form-control"
-          [(ngModel)]="scheduleCallDateTime"
-          required />
+      <label class="form-label" style="margin-top: 16px;">
+        Call Outcome *
+      </label>
 
+      <!-- CONNECTED CALLS -->
+      <div class="outcome-category">
+        <h4>Connected Call</h4>
+
+        <div class="outcome-grid">
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'INTERESTED'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="INTERESTED">
+            <span>✅ Interested</span>
+          </label>
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'NOT_INTERESTED'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="NOT_INTERESTED">
+            <span>❌ Not Interested</span>
+          </label>
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'MORE_INFORMATION_REQUIRED'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="MORE_INFORMATION_REQUIRED">
+            <span>ℹ️ More Information</span>
+          </label>
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'DISCUSS_WITH_FAMILY'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="DISCUSS_WITH_FAMILY">
+            <span>👨‍👩‍👧 Discuss with Family</span>
+          </label>
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'BRANCH_VISIT_REQUESTED'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="BRANCH_VISIT_REQUESTED">
+            <span>🏢 Branch Visit</span>
+          </label>
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'DOCUMENTS_REQUIRED'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="DOCUMENTS_REQUIRED">
+            <span>📄 Documents Required</span>
+          </label>
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'DOCUMENTS_PROMISED'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="DOCUMENTS_PROMISED">
+            <span>📁 Documents Promised</span>
+          </label>
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'ALREADY_TAKEN_LOAN'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="ALREADY_TAKEN_LOAN">
+            <span>🏦 Already Taken Loan</span>
+          </label>
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'NOT_ELIGIBLE'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="NOT_ELIGIBLE">
+            <span>🚫 Not Eligible</span>
+          </label>
+
+        </div>
       </div>
 
-      <!-- REMINDER -->
-      <div class="form-group">
+      <!-- FOLLOW-UP -->
+      <div class="outcome-category">
+        <h4>Follow-up Required</h4>
 
-        <label class="form-label">
-          Reminder
-        </label>
+        <div class="outcome-grid">
 
-        <select
-          class="form-control"
-          [(ngModel)]="scheduleCallReminderMinutes">
+          <label class="outcome-option" [class.selected]="callOutcome === 'CALLBACK_REQUESTED'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="CALLBACK_REQUESTED">
+            <span>📞 Callback Requested</span>
+          </label>
 
-          <option
-            *ngFor="let option of reminderOptions"
-            [ngValue]="option.value">
-            {{ option.label }}
-          </option>
+          <label class="outcome-option" [class.selected]="callOutcome === 'CALLBACK_TODAY'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="CALLBACK_TODAY">
+            <span>📅 Callback Today</span>
+          </label>
 
-        </select>
+          <label class="outcome-option" [class.selected]="callOutcome === 'CALLBACK_TOMORROW'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="CALLBACK_TOMORROW">
+            <span>📅 Callback Tomorrow</span>
+          </label>
 
+          <label class="outcome-option" [class.selected]="callOutcome === 'CALLBACK_SCHEDULED'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="CALLBACK_SCHEDULED">
+            <span>🗓 Callback Scheduled</span>
+          </label>
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'FOLLOW_UP_REQUIRED'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="FOLLOW_UP_REQUIRED">
+            <span>🔄 Follow-up Required</span>
+          </label>
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'LOAN_REQUIRED_LATER'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="LOAN_REQUIRED_LATER">
+            <span>⏳ Loan Required Later</span>
+          </label>
+
+        </div>
       </div>
 
-      <!-- NOTES -->
-      <div class="form-group">
+      <!-- NOT CONNECTED -->
+      <div class="outcome-category">
+        <h4>Not Connected</h4>
 
-        <label class="form-label">
-          Call Purpose / Notes
-        </label>
+        <div class="outcome-grid">
 
-        <textarea
-          class="form-control"
-          rows="4"
-          [(ngModel)]="scheduleCallNotes"
-          placeholder="Example: Discuss loan eligibility, interest rate and required documents...">
-        </textarea>
+          <label class="outcome-option" [class.selected]="callOutcome === 'NO_ANSWER'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="NO_ANSWER">
+            <span>📵 No Answer</span>
+          </label>
 
+          <label class="outcome-option" [class.selected]="callOutcome === 'BUSY'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="BUSY">
+            <span>📞 Busy</span>
+          </label>
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'SWITCHED_OFF'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="SWITCHED_OFF">
+            <span>🔌 Switched Off</span>
+          </label>
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'NOT_REACHABLE'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="NOT_REACHABLE">
+            <span>📡 Not Reachable</span>
+          </label>
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'CALL_REJECTED'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="CALL_REJECTED">
+            <span>☎️ Call Rejected</span>
+          </label>
+
+        </div>
+      </div>
+
+      <!-- INVALID CONTACT -->
+      <div class="outcome-category">
+        <h4>Invalid Contact</h4>
+
+        <div class="outcome-grid">
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'WRONG_NUMBER'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="WRONG_NUMBER">
+            <span>❌ Wrong Number</span>
+          </label>
+
+          <label class="outcome-option" [class.selected]="callOutcome === 'INVALID_NUMBER'">
+            <input type="radio" name="outcome" [(ngModel)]="callOutcome" value="INVALID_NUMBER">
+            <span>🚫 Invalid Number</span>
+          </label>
+
+        </div>
       </div>
 
     </div>
+    <!-- END MODAL BODY -->
 
     <!-- FOOTER -->
     <div class="modal-actions">
@@ -1167,32 +1406,25 @@
       <button
         type="button"
         class="btn btn-outline"
-        (click)="closeScheduleCallModal()"
-        [disabled]="isSavingScheduledCall">
+        (click)="closeCallModal()">
         Cancel
       </button>
 
       <button
         type="button"
         class="btn btn-primary"
-        (click)="saveScheduledCall()"
-        [disabled]="isSavingScheduledCall || !scheduleCallDateTime">
+        (click)="saveCallLog()"
+        [disabled]="!callOutcome || isLoggingCall">
 
-        {{
-          isSavingScheduledCall
-            ? 'Saving...'
-            : editingScheduledCallId
-              ? 'Update Schedule'
-              : 'Save Schedule'
-        }}
+        {{ isLoggingCall ? 'Saving...' : 'Save Call Log' }}
 
       </button>
 
     </div>
 
   </div>
-
 </div>
+
 
   <!-- ==================== CUSTOMER CONVERSION FORM MODAL ==================== -->
   <!-- ==================== CUSTOMER CONVERSION FORM MODAL ==================== -->
@@ -1783,7 +2015,9 @@
   </div>
 </div>
 <br>
-<div>  <div class="lead-navigation">
+<div>  <div
+  class="lead-navigation"
+  *ngIf="userRole === 'SALES' || userRole === 'ADMIN'">
 
   <button
     type="button"
@@ -1796,12 +2030,37 @@
   <button
     type="button"
     class="navigation-btn"
-    [disabled]="loading"
+    [disabled]="!nextLeadId || loading"
     (click)="nextLead()">
     Next →
   </button>
 
+</div>
+<div
+  class="lead-navigation"
+  *ngIf="userRole === 'MANAGER' || userRole === 'TEAM_LEAD'">
 
+  <button
+    type="button"
+    class="navigation-btn"
+    [disabled]="!hasPreviousLead || loading"
+    (click)="previousManagerLead()">
+    ← Previous
+  </button>
+
+  <span class="lead-counter">
+    {{ currentLeadIndex + 1 }} / {{ leadIds.length }}
+  </span>
+
+  <button
+    type="button"
+    class="navigation-btn"
+    [disabled]="!hasNextLead || loading"
+    (click)="nextManagerLead()">
+    Next →
+  </button>
+
+</div>
   <!-- ==================== SUCCESS POPUP ==================== -->
   <div class="modal-backdrop success-backdrop" *ngIf="showSuccessPopup" (click)="closeSuccessPopup()">
     <div class="success-modal" (click)="$event.stopPropagation()">

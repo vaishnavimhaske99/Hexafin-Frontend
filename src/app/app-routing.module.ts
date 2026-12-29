@@ -42,6 +42,7 @@ import { TaskComponent } from './pages/task/task.component';
 import { LeadImportComponent } from './pages/lead-import/lead-import.component';
 import { MySalesTeamComponent } from './team-lead/my-sales-team/my-sales-team.component';
 import { TeamEnquiriesComponent } from './pages/team-lead/team-enquiries/team-enquiries.component';
+import { TeamLeadMyEnquiriesComponent } from './pages/team-lead-my-enquiries/team-lead-my-enquiries.component';
 const routes: Routes = [
 
   // Default Route
@@ -160,6 +161,8 @@ const routes: Routes = [
       { path: 'team-lead-dashboard', component: TeamLeadDashboardComponent },
       { path: 'my-sales-team', component: MySalesTeamComponent },
 { path: 'team-enquiries', component: TeamEnquiriesComponent },
+ {   path: 'team-lead/my-enquiries',
+    component: TeamLeadMyEnquiriesComponent},
       {
         path: 'dashboard',
         redirectTo: 'team-lead-dashboard',

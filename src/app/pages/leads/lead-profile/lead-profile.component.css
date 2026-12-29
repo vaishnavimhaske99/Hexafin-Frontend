@@ -870,35 +870,95 @@
   gap: 10px;
 }
 
-.outcome-option {
+/* ==========================================
+   CALL OUTCOME - PROFESSIONAL FINTECH UI
+========================================== */
+
+.outcome-category {
+  margin-top: 20px;
+}
+
+.outcome-category-title {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 14px;
-  border: 2px solid #e2e8f0;
-  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 10px;
+}
+
+.outcome-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.outcome-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 11px 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #ffffff;
   cursor: pointer;
-  transition: all 0.15s;
-  font-size: 14px;
-  font-weight: 500;
+  transition: all 0.2s ease;
+  font-size: 13px;
+  font-weight: 600;
   color: #475569;
 }
 
 .outcome-option:hover {
-  border-color: #cbd5e1;
   background: #f8fafc;
+  border-color: #93c5fd;
+  transform: translateY(-1px);
 }
 
 .outcome-option.selected {
-  border-color: #2563eb;
   background: #eff6ff;
-  color: #1e40af;
+  border: 1px solid #2563eb;
+  color: #1d4ed8;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.08);
 }
 
 .outcome-option input[type="radio"] {
+  width: 15px;
+  height: 15px;
   accent-color: #2563eb;
   cursor: pointer;
+  flex-shrink: 0;
 }
+
+/* Category colors */
+.outcome-category.connected .outcome-category-title {
+  color: #15803d;
+}
+
+.outcome-category.followup .outcome-category-title {
+  color: #b45309;
+}
+
+.outcome-category.not-connected .outcome-category-title {
+  color: #64748b;
+}
+
+.outcome-category.invalid .outcome-category-title {
+  color: #dc2626;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+  .outcome-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .outcome-option {
+    min-height: 44px;
+  }
+}
+
 
 /* ========================================== */
 /* RESPONSIVE */
@@ -1830,4 +1890,108 @@
   color: #fff;
   background: #1765e9;
   border-color: #1765e9;
+}
+/* Previous / Next Navigation */
+.lead-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 20px 0;
+  padding: 14px 18px;
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+}
+
+/* Navigation Buttons */
+.navigation-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 125px;
+  padding: 11px 20px;
+  border: 1px solid #d5dfec;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #174ea6;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Hover */
+.navigation-btn:hover:not(:disabled) {
+  background: #174ea6;
+  color: #ffffff;
+  border-color: #174ea6;
+  box-shadow: 0 4px 12px rgba(23, 78, 166, 0.18);
+  transform: translateY(-1px);
+}
+
+/* Active */
+.navigation-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Disabled */
+.navigation-btn:disabled {
+  background: #f1f3f6;
+  color: #a0a8b5;
+  border-color: #e1e5eb;
+  cursor: not-allowed;
+  opacity: 0.75;
+  box-shadow: none;
+}
+
+/* Lead Counter */
+.lead-counter {
+  min-width: 65px;
+  text-align: center;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 700;
+  background: #f0f5ff;
+  padding: 9px 12px;
+  border-radius: 7px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 576px) {
+  .lead-navigation {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .navigation-btn {
+    min-width: 100px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .lead-counter {
+    min-width: 45px;
+    padding: 8px;
+  }
+}.back-team-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 17px;
+  background: #ffffff;
+  color: #2563eb;
+  border: 1px solid #dbe5f3;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.back-team-btn:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  transform: translateX(-2px);
 }

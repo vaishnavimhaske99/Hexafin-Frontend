@@ -58,6 +58,7 @@ import { TaskComponent } from './pages/task/task.component';
 import { LeadImportComponent } from './pages/lead-import/lead-import.component';
 import { MySalesTeamComponent } from './team-lead/my-sales-team/my-sales-team.component';
 import { TeamEnquiriesComponent } from './pages/team-lead/team-enquiries/team-enquiries.component';
+import { TeamLeadMyEnquiriesComponent } from './pages/team-lead-my-enquiries/team-lead-my-enquiries.component';
 
 
 
@@ -92,6 +93,7 @@ import { TeamEnquiriesComponent } from './pages/team-lead/team-enquiries/team-en
     LeadImportComponent,
     MySalesTeamComponent,
     TeamEnquiriesComponent,
+    
 
    
     
@@ -110,6 +112,7 @@ import { TeamEnquiriesComponent } from './pages/team-lead/team-enquiries/team-en
     SalesUserLeadsComponent,
  ReactiveFormsModule,
     UserProfileComponent,
+    TeamLeadMyEnquiriesComponent,
    
   ],
   providers: [

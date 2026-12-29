@@ -42,6 +42,7 @@ export class LeadProfileComponent implements OnInit, OnDestroy {
   editErrorMessage = '';
 showTeamLeadBackButton = false;
 
+previousUrl = '/team-enquiries';
   editForm: CreateLeadRequest = {
     firstName: '',
     lastName: '',
@@ -78,7 +79,7 @@ showTeamLeadBackButton = false;
   editingNoteContent = '';
 
   // Role
-  userRole = localStorage.getItem('role') || '';
+ userRole = '';
 
   // Action Modal
   showActionModal = false;
@@ -101,13 +102,30 @@ isSavingFollowUp = false;
   callTimerInterval: any = null;
   callSeconds = 0;
   callNotes = '';
-  callOutcome:
-    | 'INTERESTED'
-    | 'NOT_INTERESTED'
-    | 'CALLBACK'
-    | 'WRONG_NUMBER'
-    | '' = '';
-
+callOutcome:
+  | 'INTERESTED'
+  | 'NOT_INTERESTED'
+  | 'CALLBACK_REQUESTED'
+  | 'CALLBACK_TODAY'
+  | 'CALLBACK_TOMORROW'
+  | 'CALLBACK_SCHEDULED'
+  | 'FOLLOW_UP_REQUIRED'
+  | 'MORE_INFORMATION_REQUIRED'
+  | 'DISCUSS_WITH_FAMILY'
+  | 'BRANCH_VISIT_REQUESTED'
+  | 'DOCUMENTS_REQUIRED'
+  | 'DOCUMENTS_PROMISED'
+  | 'LOAN_REQUIRED_LATER'
+  | 'ALREADY_TAKEN_LOAN'
+  | 'NOT_ELIGIBLE'
+  | 'NO_ANSWER'
+  | 'BUSY'
+  | 'SWITCHED_OFF'
+  | 'NOT_REACHABLE'
+  | 'CALL_REJECTED'
+  | 'WRONG_NUMBER'
+  | 'INVALID_NUMBER'
+  | '' = '';
   isLoggingCall = false;
 
   // Status Change
@@ -365,46 +383,72 @@ tabs = [
   // INIT
   // ==========================================
 ngOnInit(): void {
-const role =
-  localStorage.getItem('crm_role') ||
-  localStorage.getItem('userRole') ||
-  localStorage.getItem('role') ||
-  '';
 
-const returnTo = this.route.snapshot.queryParamMap.get('returnTo');
+  this.userRole = (
+    this.authService.getRole() ||
+    localStorage.getItem('crm_role') ||
+    localStorage.getItem('userRole') ||
+    localStorage.getItem('role') ||
+    ''
+  ).toUpperCase();
 
-this.showTeamLeadBackButton =
-  role.toUpperCase() === 'TEAM_LEAD' &&
-  returnTo === 'team-enquiries';
+  this.previousUrl =
+    window.history.state?.previousUrl || '/team-enquiries';
+
+  this.showTeamLeadBackButton =
+    this.userRole === 'TEAM_LEAD';
+
+  console.log('ROLE:', this.userRole);
+  console.log('PREVIOUS URL:', this.previousUrl);
+
+  // तुमचा existing route.paramMap subscribe code इथून पुढे तसाच ठेवा.
   this.route.paramMap.subscribe(params => {
 
     const id = Number(params.get('id'));
 
-    if (!id || Number.isNaN(id)) {
+    if (!id || !Number.isSafeInteger(id)) {
       this.errorMessage = 'Invalid lead ID.';
       this.loading = false;
       return;
     }
 
-    // Get Lead IDs passed from My Leads List
+    // Read navigation state
+    const navigationState =
+      this.router.getCurrentNavigation()?.extras.state;
+
     const stateLeadIds =
-      this.router.getCurrentNavigation()?.extras.state?.['leadIds']
-      ?? history.state?.leadIds;
+      navigationState?.['leadIds'] ??
+      window.history.state?.leadIds;
 
     if (Array.isArray(stateLeadIds)) {
-      this.leadIds = stateLeadIds
-        .map((value: any) => Number(value))
-        .filter((value: number) => Number.isFinite(value));
+
+      this.leadIds = [...new Set(
+        stateLeadIds
+          .map((value: any) => Number(value))
+          .filter((value: number) =>
+            Number.isSafeInteger(value) && value > 0
+          )
+      )];
+
     }
 
-    // Find current Lead position
+    // Find current lead position
     this.currentLeadIndex = this.leadIds.indexOf(id);
 
-    // Set Previous and Next IDs
+    // Update navigation IDs
     this.updateLeadNavigation();
 
+    console.log('ROLE:', this.userRole);
+    console.log('LEAD IDS:', this.leadIds);
+    console.log('CURRENT LEAD:', id);
+    console.log('CURRENT INDEX:', this.currentLeadIndex);
+    console.log('PREVIOUS ID:', this.previousLeadId);
+    console.log('NEXT ID:', this.nextLeadId);
+
     this.leadId = id;
+
     this.loadLead(id);
+
   });
 }
   ngOnDestroy(): void {
@@ -489,6 +533,36 @@ this.loadScheduledCalls();
     });
   }
 
+
+previousManagerLead(): void {
+
+  if (!this.previousLeadId || this.loading) {
+    return;
+  }
+
+  const previousId = this.previousLeadId;
+
+  this.router.navigate(['/leads', previousId], {
+    state: {
+      leadIds: this.leadIds
+    }
+  });
+}
+
+nextManagerLead(): void {
+
+  if (!this.nextLeadId || this.loading) {
+    return;
+  }
+
+  const nextId = this.nextLeadId;
+
+  this.router.navigate(['/leads', nextId], {
+    state: {
+      leadIds: this.leadIds
+    }
+  });
+}
   // ==========================================
   // PREVIOUS / NEXT NAVIGATION
   // ==========================================
@@ -522,6 +596,14 @@ nextLead(): void {
   this.router.navigate(route, {
     state: {
       leadIds: this.leadIds
+    }
+  });
+}
+
+openLeadProfile(leadId: number): void {
+  this.router.navigate(['/leads', leadId], {
+    state: {
+      previousUrl: this.router.url
     }
   });
 }
@@ -603,8 +685,10 @@ nextLead(): void {
     });
   }
 backToTeamEnquiries(): void {
-  this.router.navigate(['/team-enquiries']);
+  this.router.navigateByUrl(this.previousUrl);
 }
+
+
   // ==========================================
   // STATUS CHANGE
   // ==========================================
@@ -982,42 +1066,82 @@ backToTeamEnquiries(): void {
     this.callOutcome = '';
   }
 
-  saveCallLog(): void {
-
-    if (!this.leadId || !this.callOutcome) {
-      alert('Please select a call outcome.');
-      return;
-    }
-
-    this.isLoggingCall = true;
-
-    const request = {
-      type: 'CALL' as const,
-      description:
-        `Call outcome: ${this.callOutcome.replace('_', ' ')} | ` +
-        `Duration: ${this.formattedCallDuration} | ` +
-        `Notes: ${this.callNotes || 'No notes'}`
-    };
-
-    this.leadService.createActivity(this.leadId, request).subscribe({
-      next: () => {
-
-        this.isLoggingCall = false;
-        this.stopCallTimer();
-        this.showCallModal = false;
-
-        this.setActiveTab('history');
-        this.loadActivities();
-      },
-      error: (err) => {
-
-        this.isLoggingCall = false;
-
-        alert('Failed to save call log.');
-        console.error(err);
-      }
-    });
+saveCallLog(): void {
+  if (!this.leadId || !this.callOutcome) {
+    alert('Please select a call outcome.');
+    return;
   }
+
+  this.isLoggingCall = true;
+
+  const outcome = this.callOutcome;
+
+  const request = {
+    type: 'CALL' as const,
+    description:
+      `Call outcome: ${outcome.replace(/_/g, ' ')} | ` +
+      `Duration: ${this.formattedCallDuration} | ` +
+      `Notes: ${this.callNotes || 'No notes'}`
+  };
+
+  // First update main lead status automatically
+  this.leadService.updateCallOutcome(
+    this.leadId,
+    outcome
+  ).subscribe({
+
+    next: (updatedLead) => {
+
+      if (this.lead) {
+        this.lead.status = updatedLead.status;
+        this.loadStatusHistory();
+      }
+
+      // Then save call activity
+      this.leadService.createActivity(
+        this.leadId!,
+        request
+      ).subscribe({
+
+        next: () => {
+          this.isLoggingCall = false;
+          this.stopCallTimer();
+          this.showCallModal = false;
+
+          this.callNotes = '';
+          this.callOutcome = '';
+
+          this.setActiveTab('history');
+          this.loadActivities();
+
+          alert(
+            `Call logged successfully. Lead status updated to ${updatedLead.status}.`
+          );
+        },
+
+        error: (err) => {
+          this.isLoggingCall = false;
+          console.error(err);
+
+          alert(
+            'Lead status updated, but call activity could not be saved.'
+          );
+        }
+      });
+    },
+
+    error: (err) => {
+      this.isLoggingCall = false;
+      console.error(err);
+
+      alert(
+        err?.error?.message ||
+        'Failed to update lead status.'
+      );
+    }
+  });
+}
+
   // ==========================================
 // SCHEDULE CALL MANAGEMENT
 // ==========================================

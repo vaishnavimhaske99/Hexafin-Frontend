@@ -1,0 +1,318 @@
+
+<div class="my-enquiries-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-heading">
+      <div class="breadcrumb">
+        <span>Team Management</span>
+        <span class="breadcrumb-separator">›</span>
+        <span class="current">My Enquiries</span>
+      </div>
+
+      <h1>My Enquiries</h1>
+      <p>Manage your assigned enquiries and distribute them to your team.</p>
+    </div>
+
+    <button
+      type="button"
+      class="refresh-btn"
+      (click)="loadMyEnquiries()"
+      [disabled]="loading">
+      <span class="refresh-icon">↻</span>
+      Refresh
+    </button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon total-icon">▤</div>
+      <div class="summary-content">
+        <p>Total Enquiries</p>
+        <h2>{{ totalElements }}</h2>
+      </div>
+      <div class="summary-decoration">▥</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon selected-icon">✓</div>
+      <div class="summary-content">
+        <p>Selected Enquiries</p>
+        <h2>{{ selectedCount }}</h2>
+      </div>
+      <div class="summary-decoration">▥</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon team-icon">♟</div>
+      <div class="summary-content">
+        <p>Team Members</p>
+        <h2>{{ salesUsers.length }}</h2>
+      </div>
+      <div class="summary-decoration">♟</div>
+    </div>
+
+  </div>
+
+  <!-- Messages -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    <span>✓</span>
+    {{ successMessage }}
+    <button type="button" (click)="clearMessages()">×</button>
+  </div>
+
+  <div class="alert alert-error" *ngIf="errorMessage">
+    <span>!</span>
+    {{ errorMessage }}
+    <button type="button" (click)="clearMessages()">×</button>
+  </div>
+
+  <!-- Enquiries Panel -->
+  <div class="enquiries-panel">
+
+    <!-- Panel Header -->
+    <div class="panel-heading">
+      <div class="panel-title">
+        <span class="panel-title-icon">♟</span>
+        <h2>Enquiries List</h2>
+      </div>
+
+      <button
+        type="button"
+        class="select-enquiries-btn"
+        (click)="toggleSelectionMode()">
+        <span>{{ selectionMode ? '×' : '✓' }}</span>
+        {{ selectionMode ? 'Cancel Selection' : 'Select Enquiries' }}
+      </button>
+    </div>
+
+    <!-- Search and Selection Toolbar -->
+    <div class="toolbar">
+
+      <div class="search-container">
+        <span class="search-icon">⌕</span>
+        <input
+          type="text"
+          placeholder="Search by name, phone, email or enquiry ID..."
+          [(ngModel)]="searchText"
+          (ngModelChange)="applySearch()">
+      </div>
+
+      <div class="toolbar-count">
+        {{ filteredLeads.length }} enquiries on this page
+      </div>
+
+    </div>
+
+    <!-- Bulk Actions -->
+    <div class="bulk-actions" *ngIf="selectionMode">
+
+      <div class="selected-label">
+        <strong>{{ selectedCount }}</strong>
+        Enquiries Selected
+      </div>
+
+      <select
+        [(ngModel)]="selectedSalesUserId"
+        class="sales-select">
+
+        <option [ngValue]="null">Select Sales Member</option>
+
+        <option
+          *ngFor="let user of salesUsers"
+          [ngValue]="user.id">
+          {{ user.firstName }} {{ user.lastName }}
+        </option>
+
+      </select>
+
+      <button
+        type="button"
+        class="assign-btn"
+        (click)="assignSelectedLeads()"
+        [disabled]="assigning || selectedCount === 0 || selectedSalesUserId === null">
+
+        <span>♟</span>
+        {{ assigning ? 'Assigning...' : 'Assign Selected' }}
+      </button>
+
+      <button
+        type="button"
+        class="unassign-btn"
+        (click)="unassignSelectedLeads()"
+        [disabled]="unassigning || selectedCount === 0">
+
+        <span>⊖</span>
+        {{ unassigning ? 'Unassigning...' : 'Unassign' }}
+      </button>
+
+      <button
+        type="button"
+        class="cancel-btn"
+        (click)="cancelSelection()">
+        × Cancel
+      </button>
+
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="loading">
+      <div class="loader"></div>
+      <p>Loading enquiries...</p>
+    </div>
+
+    <!-- Enquiry Table -->
+    <div class="table-wrapper" *ngIf="!loading">
+
+      <table class="enquiry-table">
+
+        <thead>
+          <tr>
+
+            <th class="checkbox-column" *ngIf="selectionMode">
+              <input
+                type="checkbox"
+                [checked]="isAllSelected()"
+                (change)="toggleSelectAll($any($event.target).checked)">
+            </th>
+
+            <th>Enquiry ID</th>
+            <th>Customer Name</th>
+            <th>Contact Details</th>
+            <th>Loan Product</th>
+            <th>Status</th>
+            <th>Assigned To</th>
+            <th>Created Date</th>
+
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr
+  *ngFor="let lead of filteredLeads"
+  class="clickable-row"
+  (click)="openLeadProfile(lead.id)">
+
+            <td class="checkbox-column" *ngIf="selectionMode">
+              <input
+                type="checkbox"
+                [checked]="selectedLeadIds.includes(lead.id)"
+                (change)="toggleLeadSelection(
+                  lead.id,
+                  $any($event.target).checked
+                )">
+            </td>
+
+            <td>
+              <span class="enquiry-id">#{{ lead.id }}</span>
+            </td>
+
+            <td>
+              <div class="customer-name">
+                {{ lead.firstName }} {{ lead.lastName }}
+              </div>
+              <div class="customer-company" *ngIf="lead.companyName">
+                {{ lead.companyName }}
+              </div>
+            </td>
+
+            <td>
+              <div class="contact-phone">{{ lead.phone || '—' }}</div>
+              <div class="contact-email">{{ lead.email || '—' }}</div>
+            </td>
+
+            <td>
+              <span class="product-name">
+                {{ lead.product || '—' }}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="'status-' + (lead.status || 'new').toLowerCase()">
+                {{ (lead.status || 'NEW').replaceAll('_', ' ') }}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="assigned-user"
+                [class.unassigned-user]="!lead.assignedToName">
+                {{ lead.assignedToName || 'Unassigned' }}
+              </span>
+            </td>
+
+            <td>
+              <span class="created-date">
+                {{ lead.createdAt ? (lead.createdAt | date:'dd MMM yyyy') : '—' }}
+              </span>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="filteredLeads.length === 0">
+            <td
+              [attr.colspan]="selectionMode ? 8 : 7"
+              class="empty-state">
+
+              <div class="empty-icon">▤</div>
+              <h3>No Enquiries Found</h3>
+              <p>There are no enquiries matching your search.</p>
+
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="!loading">
+
+      <div class="pagination-info">
+        Showing
+        {{ totalElements === 0 ? 0 : (currentPage * pageSize) + 1 }}
+        –
+        {{ (currentPage * pageSize) + leads.length }}
+        of {{ totalElements }} enquiries
+      </div>
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          class="page-btn"
+          (click)="previousPage()"
+          [disabled]="currentPage === 0">
+          ‹
+        </button>
+
+        <span class="current-page">
+          {{ currentPage + 1 }}
+        </span>
+
+        <span class="total-pages">
+          of {{ totalPages || 1 }}
+        </span>
+
+        <button
+          type="button"
+          class="page-btn"
+          (click)="nextPage()"
+          [disabled]="currentPage >= totalPages - 1">
+          ›
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

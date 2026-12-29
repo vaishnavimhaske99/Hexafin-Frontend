@@ -323,12 +323,22 @@ selectedProduct: LoanProductType | '' = '';
       }
     });
   }
+openEnquiry(lead: Lead): void {
+  console.log('OPEN ENQUIRY METHOD CALLED');
+  console.log('SELECTED LEAD:', lead);
 
- openEnquiry(lead: Lead): void {
+  const leadIds = this.enquiries
+    .map(item => Number(item.id))
+    .filter(id => Number.isSafeInteger(id) && id > 0);
+
+  console.log('TEAM ENQUIRY IDS:', leadIds);
+
   this.router.navigate(['/leads', lead.id], {
-    queryParams: {
-      returnTo: 'team-enquiries'
+    state: {
+      leadIds: leadIds
     }
+  }).then(success => {
+    console.log('NAVIGATION SUCCESS:', success);
   });
 }
 

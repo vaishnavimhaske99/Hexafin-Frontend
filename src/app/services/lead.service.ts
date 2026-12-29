@@ -63,6 +63,7 @@ export interface PageResponse<T> {
   empty: boolean;
 }
 
+
 // ==========================================
 // SALES USER
 // ==========================================
@@ -453,6 +454,23 @@ getAssignableSalesUsers(): Observable<TeamSalesUser[]> {
 
     return this.http.get<ImportBatchHistory[]>(
       `${this.apiUrl}/import-batches`,
+      { headers: this.getAuthHeaders() }
+    );
+  }
+
+  // ==========================================
+  // CALL OUTCOME
+  // PUT /api/leads/{leadId}/call-outcome
+  // ==========================================
+
+  updateCallOutcome(
+    leadId: number,
+    callOutcome: string
+  ): Observable<Lead> {
+
+    return this.http.put<Lead>(
+      `${this.apiUrl}/${leadId}/call-outcome`,
+      { callOutcome },
       { headers: this.getAuthHeaders() }
     );
   }

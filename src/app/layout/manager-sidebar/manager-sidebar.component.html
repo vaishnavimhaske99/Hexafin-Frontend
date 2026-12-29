@@ -62,7 +62,18 @@
 
   <!-- Footer — User Info -->
   <div class="sidebar-footer">
+    <div>
+     <button
+      type="button"
+      (click)="logout()"
+      class="logout-btn">
+
+      <span class="menu-icon">🚪</span>
+      Logout
+
+    </button></div>
     <div class="user-card">
+      
       <div class="user-avatar">
         {{ userName.charAt(0).toUpperCase() }}
       </div>

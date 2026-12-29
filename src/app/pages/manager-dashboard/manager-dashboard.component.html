@@ -1,204 +1,463 @@
 <div class="manager-dashboard">
 
-  <!-- Header -->
-  <header class="dashboard-header">
-    <div>
-      <p class="eyebrow">MANAGER WORKSPACE</p>
-      <h1>Welcome, {{ currentUserName }} 👋</h1>
-      <p class="subtitle">Manage your team leads, sales users, and pipeline.</p>
+  <!-- Welcome Banner -->
+  <section class="welcome-banner">
+    <div class="welcome-icon">
+      <i class="fas fa-users"></i>
     </div>
-    <div class="header-actions">
-      <button class="btn-outline" (click)="refresh()" [disabled]="isLoading">
-        ⟳ Refresh
-      </button>
+    <div class="welcome-content">
+      <h2>Good Afternoon, {{ currentUserName }}! 👋</h2>
+      <p>Here's your team performance overview for today.</p>
     </div>
-  </header>
-
-  <!-- Loading -->
-  <div *ngIf="isLoading" class="state-message">
-    <div class="loader"></div>
-    <p>Loading dashboard...</p>
-  </div>
-
-  <!-- Error -->
-  <div *ngIf="!isLoading && errorMessage" class="error-message">
-    <p>{{ errorMessage }}</p>
-    <button class="btn-primary" (click)="refresh()">Retry</button>
-  </div>
-
-  <!-- Main Content -->
-  <ng-container *ngIf="!isLoading && !errorMessage">
-
-    <!-- Stats Cards -->
-    <section class="stats-grid">
-      <div class="stat-card" (click)="openTeamLeads()">
-        <div class="stat-icon blue">👔</div>
-        <div class="stat-content">
-          <span class="stat-label">Team Leads</span>
-          <strong>{{ stats.totalTeamLeads }}</strong>
-          <span class="stat-desc">Under me</span>
-        </div>
+    <div class="welcome-date">
+      <i class="far fa-calendar-alt"></i>
+      <div>
+        <strong>{{ today | date:'EEE, MMM d, y' }}</strong>
+        <small>Manager Dashboard</small>
       </div>
+    </div>
+  </section>
 
-      <div class="stat-card" (click)="openTeamLeads()">
-        <div class="stat-icon purple">👥</div>
-        <div class="stat-content">
-          <span class="stat-label">Sales Users</span>
-          <strong>{{ stats.totalSalesUsers }}</strong>
-          <span class="stat-desc">Under team leads</span>
-        </div>
+  <!-- KPI Cards -->
+  <section class="stats-grid">
+
+    <div class="stat-card blue">
+      <div class="stat-top">
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <span class="stat-label">Total Enquiries</span>
       </div>
+      <h2>{{ stats.totalLeads | number }}</h2>
+      <div class="stat-bottom"><span class="stat-subtitle">Assigned to your team</span></div>
+    </div>
 
-      <div class="stat-card" (click)="openLeads()">
-        <div class="stat-icon green">📋</div>
-        <div class="stat-content">
-          <span class="stat-label">Total Leads</span>
-          <strong>{{ stats.totalLeads }}</strong>
-          <span class="stat-desc">Team pipeline</span>
-        </div>
+    <div class="stat-card orange">
+      <div class="stat-top">
+        <div class="stat-icon"><i class="fas fa-envelope"></i></div>
+        <span class="stat-label">New Enquiries</span>
       </div>
+      <h2>{{ stats.newLeads | number }}</h2>
+      <div class="stat-bottom"><span class="stat-subtitle">Awaiting first action</span></div>
+    </div>
 
-      <div class="stat-card" (click)="openLeads()">
-        <div class="stat-icon orange">🏆</div>
-        <div class="stat-content">
-          <span class="stat-label">Won Leads</span>
-          <strong>{{ stats.wonLeads }}</strong>
-          <span class="stat-desc">Conversion: {{ stats.conversionRate }}%</span>
-        </div>
+    <div class="stat-card purple">
+      <div class="stat-top">
+        <div class="stat-icon"><i class="fas fa-bolt"></i></div>
+        <span class="stat-label">Active Enquiries</span>
       </div>
-    </section>
+      <h2>{{ stats.activeLeads | number }}</h2>
+      <div class="stat-bottom"><span class="stat-subtitle">Currently in progress</span></div>
+    </div>
 
-    <!-- Team Leads Section -->
-    <section class="panel">
-      <div class="panel-header">
+    <div class="stat-card green">
+      <div class="stat-top">
+        <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+        <span class="stat-label">Won Enquiries</span>
+      </div>
+      <h2>{{ stats.wonLeads | number }}</h2>
+      <div class="stat-bottom"><span class="stat-subtitle">Successfully converted</span></div>
+    </div>
+
+    <div class="stat-card red">
+      <div class="stat-top">
+        <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
+        <span class="stat-label">Lost Enquiries</span>
+      </div>
+      <h2>{{ stats.lostLeads | number }}</h2>
+      <div class="stat-bottom"><span class="stat-subtitle">Closed enquiries</span></div>
+    </div>
+
+    <div class="stat-card cyan">
+      <div class="stat-top">
+        <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+        <span class="stat-label">Conversion Rate</span>
+      </div>
+      <h2>{{ stats.conversionRate }}%</h2>
+      <div class="stat-bottom"><span class="stat-subtitle">Won / Total enquiries</span></div>
+    </div>
+
+  </section>
+
+  <!-- First Row -->
+  <section class="dashboard-grid first-grid">
+
+    <!-- Enquiry Pipeline -->
+    <div class="dashboard-card pipeline-card">
+      <div class="card-header">
         <div>
-          <h2>My Team Leads ({{ teamLeads.length }})</h2>
-          <p>Team leads reporting to you</p>
+          <h3><i class="fas fa-chart-bar"></i> Enquiry Pipeline</h3>
+          <p>Current status distribution across your team</p>
         </div>
-        <button class="btn-outline" (click)="openTeamLeads()">View All →</button>
+        <span class="period-badge">All Enquiries</span>
       </div>
 
-      <div class="team-grid" *ngIf="teamLeads.length > 0">
-        <div class="team-card" 
-             *ngFor="let tl of teamLeads"
-             (click)="openTeamLeadProfile(tl.id)">
-          <div class="avatar">{{ getInitials(tl) }}</div>
-          <div class="member-info">
-            <strong>{{ getFullName(tl) }}</strong>
-            <span class="role-badge">TEAM_LEAD</span>
-            <p class="email">{{ tl.email }}</p>
-            <p class="mobile" *ngIf="tl.mobile">📱 {{ tl.mobile }}</p>
+      <div class="pipeline-content">
+        <div class="donut-wrapper">
+          <div class="donut-chart"
+               [style.background]="getPipelineGradient()">
+            <div class="donut-inner">
+              <strong>{{ stats.totalLeads | number }}</strong>
+              <span>Total</span>
+            </div>
           </div>
-          <span class="arrow">→</span>
         </div>
-      </div>
 
-      <div *ngIf="teamLeads.length === 0" class="empty-state">
-        <span class="empty-icon">👔</span>
-        <h3>No Team Leads yet</h3>
-        <p>Ask Admin to add Team Leads under you.</p>
-      </div>
-    </section>
-
-    <!-- Sales Users Section -->
-    <section class="panel">
-      <div class="panel-header">
-        <div>
-          <h2>Sales Users ({{ salesUsers.length }})</h2>
-          <p>Sales users under your team leads</p>
-        </div>
-      </div>
-
-      <div class="team-grid" *ngIf="salesUsers.length > 0">
-        <div class="team-card" 
-             *ngFor="let su of salesUsers"
-             (click)="openSalesUserProfile(su.id)">
-          <div class="avatar avatar-green">{{ getInitials(su) }}</div>
-          <div class="member-info">
-            <strong>{{ getFullName(su) }}</strong>
-            <span class="role-badge role-sales">SALES</span>
-            <p class="email">{{ su.email }}</p>
-            <p class="mobile" *ngIf="su.mobile">📱 {{ su.mobile }}</p>
+        <div class="pipeline-legend">
+          <div class="legend-row">
+            <span class="legend-dot new-dot"></span>
+            <span>New</span>
+            <strong>{{ getStatusPercentage('NEW') }}% ({{ getStatusCount('NEW') | number }})</strong>
           </div>
-          <span class="arrow">→</span>
+          <div class="legend-row">
+            <span class="legend-dot contacted-dot"></span>
+            <span>Contacted</span>
+            <strong>{{ getStatusPercentage('CONTACTED') }}% ({{ getStatusCount('CONTACTED') | number }})</strong>
+          </div>
+          <div class="legend-row">
+            <span class="legend-dot qualified-dot"></span>
+            <span>Qualified</span>
+            <strong>{{ getStatusPercentage('QUALIFIED') }}% ({{ getStatusCount('QUALIFIED') | number }})</strong>
+          </div>
+          <div class="legend-row">
+            <span class="legend-dot follow-dot"></span>
+            <span>Follow-up</span>
+            <strong>{{ getStatusPercentage('FOLLOW_UP') }}% ({{ getStatusCount('FOLLOW_UP') | number }})</strong>
+          </div>
+          <div class="legend-row">
+            <span class="legend-dot proposal-dot"></span>
+            <span>Proposal</span>
+            <strong>{{ getStatusPercentage('PROPOSAL') }}% ({{ getStatusCount('PROPOSAL') | number }})</strong>
+          </div>
+          <div class="legend-row">
+            <span class="legend-dot won-dot"></span>
+            <span>Won</span>
+            <strong>{{ getStatusPercentage('WON') }}% ({{ getStatusCount('WON') | number }})</strong>
+          </div>
+          <div class="legend-row">
+            <span class="legend-dot lost-dot"></span>
+            <span>Lost</span>
+            <strong>{{ getStatusPercentage('LOST') }}% ({{ getStatusCount('LOST') | number }})</strong>
+          </div>
         </div>
       </div>
+    </div>
 
-      <div *ngIf="salesUsers.length === 0" class="empty-state">
-        <span class="empty-icon">👥</span>
-        <h3>No Sales Users yet</h3>
-        <p>Ask Team Leads to add Sales Users.</p>
-      </div>
-    </section>
-
-    <!-- Recent Leads Section -->
-    <section class="panel">
-      <div class="panel-header">
+    <!-- Team Leader Performance -->
+    <div class="dashboard-card team-performance-card">
+      <div class="card-header">
         <div>
-          <h2>Recent Leads ({{ allLeads.length }})</h2>
-          <p>Latest leads across your team</p>
+          <h3><i class="fas fa-user-friends"></i> Team Leader Performance</h3>
+          <p>Performance overview by team leader</p>
         </div>
-        <button class="btn-outline" (click)="openLeads()">View All Leads →</button>
+        <button class="text-action" (click)="openTeamLeads()">View All →</button>
       </div>
 
-      <div class="table-wrapper" *ngIf="recentLeads.length > 0">
-        <table class="leads-table">
+      <div class="table-responsive">
+        <table class="performance-table">
           <thead>
             <tr>
-              <th>Lead</th>
-              <th>Company</th>
-              <th>Status</th>
-              <th>Assigned To</th>
+              <th>Team Leader</th>
+              <th>Total Enquiries</th>
+              <th>Won</th>
+              <th>Conversion</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let lead of recentLeads" 
-                (click)="openLeadProfile(lead.id)"
-                class="clickable-row">
+            <tr *ngFor="let leader of teamLeads">
               <td>
-                <div class="lead-info">
-                  <span class="lead-avatar">{{ getLeadInitials(lead) }}</span>
-                  <div>
-                    <strong>{{ getLeadName(lead) }}</strong>
-                    <small>{{ lead.email }}</small>
-                  </div>
+                <div class="person-cell">
+                  <div class="avatar blue-avatar">{{ getInitials(leader) }}</div>
+                  {{ getFullName(leader) }}
                 </div>
               </td>
-              <td>{{ lead.companyName || '—' }}</td>
+              <td>{{ getTeamLeadSalesCount(leader.id) | number }}</td>
+              <td>{{ getTeamLeadWonCount(leader.id) | number }}</td>
               <td>
-                <span class="status-badge" 
-                      [ngClass]="'status-' + getStatusClass(lead.status)">
-                  {{ (lead.status || '').replace('_', ' ') }}
-                </span>
+                <strong>
+                  {{ getTeamLeadSalesCount(leader.id)
+                    ? (getTeamLeadWonCount(leader.id) / getTeamLeadSalesCount(leader.id) * 100 | number:'1.1-1')
+                    : 0 }}%
+                </strong>
               </td>
-              <td>{{ lead.assignedToName || 'Unassigned' }}</td>
+            </tr>
+            <tr *ngIf="!teamLeads.length">
+              <td colspan="4" class="empty-cell">No team leaders found.</td>
             </tr>
           </tbody>
         </table>
       </div>
+    </div>
 
-      <div *ngIf="recentLeads.length === 0" class="empty-state">
-        <span class="empty-icon">📋</span>
-        <h3>No leads yet</h3>
-        <p>Your team hasn't received any leads yet.</p>
+    <!-- Follow-up Monitoring -->
+    <div class="dashboard-card follow-monitor-card">
+      <div class="card-header">
+        <div>
+          <h3><i class="far fa-clock"></i> Follow-up Monitoring</h3>
+          <p>Follow-up enquiry overview</p>
+        </div>
+        <button class="text-action" (click)="openLeads()">View All →</button>
       </div>
-    </section>
+
+      <div class="monitor-grid">
+        <div class="monitor-box overdue">
+          <div class="monitor-icon"><i class="fas fa-calendar-times"></i></div>
+          <span>Follow-up</span>
+          <strong>{{ getStatusCount('FOLLOW_UP') }}</strong>
+          <small>Pending</small>
+        </div>
+        <div class="monitor-box today">
+          <div class="monitor-icon"><i class="fas fa-calendar-day"></i></div>
+          <span>New</span>
+          <strong>{{ getStatusCount('NEW') }}</strong>
+          <small>Enquiries</small>
+        </div>
+        <div class="monitor-box upcoming">
+          <div class="monitor-icon"><i class="fas fa-calendar-check"></i></div>
+          <span>Qualified</span>
+          <strong>{{ getStatusCount('QUALIFIED') }}</strong>
+          <small>Enquiries</small>
+        </div>
+        <div class="monitor-box missed">
+          <div class="monitor-icon"><i class="fas fa-phone"></i></div>
+          <span>Proposal</span>
+          <strong>{{ getStatusCount('PROPOSAL') }}</strong>
+          <small>Enquiries</small>
+        </div>
+      </div>
+
+      <div class="monitor-alert">
+        <i class="fas fa-info-circle"></i>
+        <span>Review pending follow-up enquiries with your team.</span>
+        <button (click)="openLeads()">View Details →</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Second Row -->
+  <section class="dashboard-grid second-grid">
+
+    <!-- Business Performance Trend -->
+    <div class="dashboard-card trend-card">
+      <div class="card-header">
+        <div>
+          <h3><i class="fas fa-chart-line"></i> Business Performance Trend</h3>
+          <p>Team enquiry performance overview</p>
+        </div>
+        <span class="period-badge">Current Overview</span>
+      </div>
+
+      <div class="trend-summary">
+        <div><span class="trend-blue-dot"></span> Total Enquiries <strong>{{ stats.totalLeads | number }}</strong></div>
+        <div><span class="trend-green-dot"></span> Won Enquiries <strong>{{ stats.wonLeads | number }}</strong></div>
+      </div>
+
+      <div class="trend-chart">
+        <div class="chart-y-labels">
+          <span>100%</span>
+          <span>75%</span>
+          <span>50%</span>
+          <span>25%</span>
+          <span>0%</span>
+        </div>
+
+        <div class="trend-chart-area">
+          <div class="chart-grid-lines">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="trend-bars">
+            <div class="trend-bar-group">
+              <div class="trend-bar blue-bar" [style.height.%]="stats.totalLeads ? 100 : 0"></div>
+              <span>Total</span>
+            </div>
+            <div class="trend-bar-group">
+              <div class="trend-bar green-bar" [style.height.%]="stats.totalLeads ? stats.wonLeads / stats.totalLeads * 100 : 0"></div>
+              <span>Won</span>
+            </div>
+            <div class="trend-bar-group">
+              <div class="trend-bar purple-bar" [style.height.%]="stats.totalLeads ? stats.activeLeads / stats.totalLeads * 100 : 0"></div>
+              <span>Active</span>
+            </div>
+            <div class="trend-bar-group">
+              <div class="trend-bar orange-bar" [style.height.%]="stats.totalLeads ? stats.newLeads / stats.totalLeads * 100 : 0"></div>
+              <span>New</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Performance -->
+    <div class="dashboard-card product-card">
+      <div class="card-header">
+        <div>
+          <h3><i class="fas fa-cube"></i> Product Performance</h3>
+          <p>Enquiries by product category</p>
+        </div>
+        <button class="text-action" (click)="openLeads()">View Details →</button>
+      </div>
+
+      <div class="product-chart">
+        <div class="product-column">
+          <strong>{{ getProductPercentage('HOME_LOAN') }}%</strong>
+          <div class="product-bar home-product" [style.height.%]="getProductPercentage('HOME_LOAN')"></div>
+          <span>Home<br>Loan</span>
+        </div>
+        <div class="product-column">
+          <strong>{{ getProductPercentage('PERSONAL_LOAN') }}%</strong>
+          <div class="product-bar personal-product" [style.height.%]="getProductPercentage('PERSONAL_LOAN')"></div>
+          <span>Personal<br>Loan</span>
+        </div>
+        <div class="product-column">
+          <strong>{{ getProductPercentage('BUSINESS_LOAN') }}%</strong>
+          <div class="product-bar business-product" [style.height.%]="getProductPercentage('BUSINESS_LOAN')"></div>
+          <span>Business<br>Loan</span>
+        </div>
+        <div class="product-column">
+          <strong>{{ getProductPercentage('LOAN_AGAINST_PROPERTY') }}%</strong>
+          <div class="product-bar lap-product" [style.height.%]="getProductPercentage('LOAN_AGAINST_PROPERTY')"></div>
+          <span>Loan Against<br>Property</span>
+        </div>
+        <div class="product-column">
+          <strong>{{ getProductPercentage('CAR_LOAN') }}%</strong>
+          <div class="product-bar car-product" [style.height.%]="getProductPercentage('CAR_LOAN')"></div>
+          <span>Car Loan</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manager Approvals -->
+    <div class="dashboard-card approvals-card">
+      <div class="card-header">
+        <div>
+          <h3><i class="fas fa-shield-alt"></i> Manager Approvals</h3>
+          <p>Items requiring manager review</p>
+        </div>
+        <span class="approval-count">{{ getStatusCount('LOST') }}</span>
+      </div>
+
+      <div class="approval-list">
+        <div class="approval-item">
+          <div class="approval-icon review-icon"><i class="fas fa-exclamation"></i></div>
+          <span>NOT_INTERESTED Review</span>
+          <strong>—</strong>
+          <i class="fas fa-chevron-right"></i>
+        </div>
+        <div class="approval-item">
+          <div class="approval-icon proposal-icon"><i class="fas fa-check"></i></div>
+          <span>Proposal Approval</span>
+          <strong>{{ getStatusCount('PROPOSAL') }}</strong>
+          <i class="fas fa-chevron-right"></i>
+        </div>
+        <div class="approval-item">
+          <div class="approval-icon won-icon"><i class="fas fa-star"></i></div>
+          <span>Won Confirmation</span>
+          <strong>{{ stats.wonLeads }}</strong>
+          <i class="fas fa-chevron-right"></i>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Bottom Row -->
+  <section class="dashboard-grid bottom-grid">
+
+    <!-- Recent Enquiries -->
+    <div class="dashboard-card recent-card">
+      <div class="card-header">
+        <div>
+          <h3><i class="far fa-file-alt"></i> Recent Enquiries</h3>
+          <p>Latest enquiries assigned to your team</p>
+        </div>
+        <button class="text-action" (click)="openLeads()">View All →</button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="recent-table">
+          <thead>
+            <tr>
+              <th>Customer Name</th>
+              <th>Company</th>
+              <th>Product</th>
+              <th>Assigned To</th>
+              <th>Status</th>
+              <th>Created On</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let lead of recentLeads"
+                (click)="openLeadProfile(lead.id)"
+                class="clickable-row">
+              <td>
+                <div class="person-cell">
+                  <div class="avatar small-avatar">{{ getLeadInitials(lead) }}</div>
+                  <strong>{{ getLeadName(lead) }}</strong>
+                </div>
+              </td>
+              <td>{{ lead.companyName || '—' }}</td>
+              <td>{{ lead.product || '—' }}</td>
+              <td>{{ lead.assignedToName || 'Unassigned' }}</td>
+              <td>
+                <span class="status-badge" [ngClass]="getStatusClass(lead.status)">
+                  {{ lead.status || 'NEW' }}
+                </span>
+              </td>
+              <td>{{ lead.createdAt ? (lead.createdAt | date:'dd MMM, hh:mm a') : '—' }}</td>
+            </tr>
+            <tr *ngIf="!recentLeads.length">
+              <td colspan="6" class="empty-cell">No recent enquiries available.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
 
     <!-- Quick Actions -->
-    <section class="quick-actions-grid">
-      <div class="quick-action-card" (click)="openCustomers()">
-        <span class="qa-icon">👥</span>
-        <h3>Customers</h3>
-        <p>View all converted customers</p>
+    <div class="dashboard-card quick-actions-card">
+      <div class="card-header">
+        <div>
+          <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+          <p>Quick access to important sections</p>
+        </div>
       </div>
 
-      <div class="quick-action-card" (click)="openTeamLeads()">
-        <span class="qa-icon">🏢</span>
-        <h3>Organization</h3>
-        <p>View team hierarchy</p>
+      <div class="quick-actions-grid">
+        <button class="quick-action organization-action" (click)="openTeamLeads()">
+          <i class="fas fa-users"></i>
+          <span>View<br>Organization</span>
+        </button>
+        <button class="quick-action enquiries-action" (click)="openLeads()">
+          <i class="fas fa-list-alt"></i>
+          <span>All Enquiries</span>
+        </button>
+        <button class="quick-action customers-action" (click)="openCustomers()">
+          <i class="fas fa-user-friends"></i>
+          <span>Customers</span>
+        </button>
+        <button class="quick-action performance-action" (click)="openTeamLeads()">
+          <i class="fas fa-chart-line"></i>
+          <span>Team<br>Performance</span>
+        </button>
+        <button class="quick-action reports-action" (click)="openLeads()">
+          <i class="fas fa-calendar-check"></i>
+          <span>Follow-up<br>Reports</span>
+        </button>
       </div>
-    </section>
+    </div>
 
-  </ng-container>
+  </section>
+
+  <!-- Loading -->
+  <div class="dashboard-loading" *ngIf="isLoading">
+    <div class="loader"></div>
+    <span>Loading manager dashboard...</span>
+  </div>
+
+  <!-- Error -->
+  <div class="dashboard-error" *ngIf="errorMessage">
+    <i class="fas fa-exclamation-circle"></i>
+    <span>{{ errorMessage }}</span>
+    <button (click)="refresh()">Try Again</button>
+  </div>
 
 </div>
