@@ -88,11 +88,28 @@
       </button>
     </div>
 
+    <!-- Status Navigation -->
+    <div class="status-navigation">
+
+      <button
+        type="button"
+        *ngFor="let status of enquiryStatuses"
+        class="status-nav-btn"
+        [class.active]="selectedStatus === status.value"
+        (click)="selectStatus(status.value)">
+
+        {{ status.label }}
+
+      </button>
+
+    </div>
+
     <!-- Search and Selection Toolbar -->
     <div class="toolbar">
 
       <div class="search-container">
         <span class="search-icon">⌕</span>
+
         <input
           type="text"
           placeholder="Search by name, phone, email or enquiry ID..."
@@ -192,14 +209,15 @@
         <tbody>
 
           <tr
-  *ngFor="let lead of filteredLeads"
-  class="clickable-row"
-  (click)="openLeadProfile(lead.id)">
+            *ngFor="let lead of filteredLeads"
+            class="clickable-row"
+            (click)="openLeadProfile(lead.id)">
 
             <td class="checkbox-column" *ngIf="selectionMode">
               <input
                 type="checkbox"
                 [checked]="selectedLeadIds.includes(lead.id)"
+                (click)="$event.stopPropagation()"
                 (change)="toggleLeadSelection(
                   lead.id,
                   $any($event.target).checked
@@ -214,14 +232,20 @@
               <div class="customer-name">
                 {{ lead.firstName }} {{ lead.lastName }}
               </div>
+
               <div class="customer-company" *ngIf="lead.companyName">
                 {{ lead.companyName }}
               </div>
             </td>
 
             <td>
-              <div class="contact-phone">{{ lead.phone || '—' }}</div>
-              <div class="contact-email">{{ lead.email || '—' }}</div>
+              <div class="contact-phone">
+                {{ lead.phone || '—' }}
+              </div>
+
+              <div class="contact-email">
+                {{ lead.email || '—' }}
+              </div>
             </td>
 
             <td>
@@ -260,8 +284,12 @@
               class="empty-state">
 
               <div class="empty-icon">▤</div>
+
               <h3>No Enquiries Found</h3>
-              <p>There are no enquiries matching your search.</p>
+
+              <p>
+                There are no enquiries matching your selected filter or search.
+              </p>
 
             </td>
           </tr>

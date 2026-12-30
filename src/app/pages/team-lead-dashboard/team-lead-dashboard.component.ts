@@ -96,6 +96,9 @@ export class TeamLeadDashboardComponent implements OnInit {
   mySalesTeam: UserDto[] = [];
   teamLeads: Lead[] = [];
 
+  // Total Team Enquiries from backend pagination
+  teamEnquiriesCount = 0;
+
   selectedFilter: LeadFilter = 'ALL';
   selectedView: ViewMode = 'DASHBOARD';
 
@@ -158,6 +161,8 @@ export class TeamLeadDashboardComponent implements OnInit {
 
       next: (response) => {
         this.teamLeads = response?.content || [];
+        this.teamEnquiriesCount =
+          response?.totalElements ?? 0;
       },
 
       error: (error) => {
@@ -170,7 +175,6 @@ export class TeamLeadDashboardComponent implements OnInit {
     });
   }
 
-  
   // ==========================================
   // AUTH HEADERS
   // ==========================================
@@ -218,6 +222,7 @@ export class TeamLeadDashboardComponent implements OnInit {
 
         this.mySalesTeam = [];
         this.teamLeads = [];
+        this.teamEnquiriesCount = 0;
 
         this.errorMessage =
           error?.error?.message ||
@@ -291,27 +296,6 @@ export class TeamLeadDashboardComponent implements OnInit {
 
     this.leadService.getTeamLeadsPage(0, 100).pipe(
 
-      map(response => {
-
-        const leads: Lead[] = response?.content || [];
-
-        // Team Leader + Sales Team + Unassigned enquiries
-        return leads.filter(lead => {
-
-          // Keep unassigned enquiries
-          if (lead.assignedToId == null) {
-            return true;
-          }
-
-          // Keep enquiries assigned to allowed users
-          return allowedUserIds.has(
-            Number(lead.assignedToId)
-          );
-
-        });
-
-      }),
-
       catchError(error => {
 
         console.error(
@@ -324,6 +308,7 @@ export class TeamLeadDashboardComponent implements OnInit {
           'Failed to load team enquiries.';
 
         this.teamLeads = [];
+        this.teamEnquiriesCount = 0;
 
         return EMPTY;
       }),
@@ -332,14 +317,40 @@ export class TeamLeadDashboardComponent implements OnInit {
         this.leadsLoading = false;
       })
 
-    ).subscribe(leads => {
+    ).subscribe(response => {
 
-      this.teamLeads = leads;
+      const leads: Lead[] = response?.content || [];
+
+      // Backend pagination total
+      this.teamEnquiriesCount =
+        response?.totalElements ?? 0;
+
+      // Team Leader + Sales Team + Unassigned enquiries
+      this.teamLeads = leads.filter(lead => {
+
+        // Keep unassigned enquiries
+        if (lead.assignedToId == null) {
+          return true;
+        }
+
+        // Keep enquiries assigned to allowed users
+        return allowedUserIds.has(
+          Number(lead.assignedToId)
+        );
+
+      });
 
       console.log('Team Leader ID:', this.currentUserId);
       console.log('Allowed User IDs:', [...allowedUserIds]);
       console.log('Team Sales Users:', this.mySalesTeam);
-      console.log('Visible Enquiries:', this.teamLeads.length);
+      console.log(
+        'Team Enquiries Total:',
+        this.teamEnquiriesCount
+      );
+      console.log(
+        'Loaded Team Enquiries:',
+        this.teamLeads.length
+      );
 
       console.log(
         'My Enquiries:',
@@ -429,6 +440,16 @@ export class TeamLeadDashboardComponent implements OnInit {
   }
 
   // ==========================================
+  // OPEN TEAM ENQUIRIES
+  // ==========================================
+
+  openTeamEnquiries(): void {
+
+    this.router.navigate(['/team-enquiries']);
+
+  }
+
+  // ==========================================
   // DASHBOARD STATISTICS
   // ==========================================
 
@@ -436,6 +457,10 @@ export class TeamLeadDashboardComponent implements OnInit {
 
     const allLeads = this.teamLeads;
     const periodLeads = this.getPeriodLeads();
+
+const newLeads = allLeads.filter(lead =>
+  this.normalizeStatus(lead.status) === 'NEW'
+).length;
 
     // Team Leader's own enquiries
     const myEnquiries = allLeads.filter(lead =>
@@ -455,9 +480,7 @@ export class TeamLeadDashboardComponent implements OnInit {
 
     const totalLeads = allLeads.length;
 
-    const newLeads = periodLeads.filter(lead =>
-      this.normalizeStatus(lead.status) === 'NEW'
-    ).length;
+ 
 
     const wonLeads = periodLeads.filter(lead =>
       this.normalizeStatus(lead.status) === 'WON'
@@ -481,6 +504,10 @@ export class TeamLeadDashboardComponent implements OnInit {
       totalSales: this.mySalesTeam.length,
       totalLeads,
       myEnquiries,
+
+      // Team Enquiries card count
+      teamEnquiries: this.teamEnquiriesCount,
+
       assignedEnquiries,
       unassignedEnquiries,
       newLeads,
@@ -946,6 +973,11 @@ export class TeamLeadDashboardComponent implements OnInit {
     );
 
   }
+openNewEnquiries(): void {
+  this.router.navigate(['/team-enquiries'], {
+    queryParams: { status: 'NEW' }
+  });
+}
 
   // ==========================================
   // TEAM MEMBER HELPERS

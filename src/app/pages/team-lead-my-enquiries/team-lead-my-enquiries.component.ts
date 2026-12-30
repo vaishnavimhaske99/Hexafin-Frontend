@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+
 import {
   LeadService,
   Lead,
@@ -28,6 +29,19 @@ export class TeamLeadMyEnquiriesComponent implements OnInit {
   selectedSalesUserId: number | null = null;
 
   searchText = '';
+  selectedStatus = '';
+
+  // Status navigation
+  enquiryStatuses = [
+    { label: 'ALL', value: '' },
+    { label: 'NEW', value: 'NEW' },
+    { label: 'CONTACTED', value: 'CONTACTED' },
+    { label: 'QUALIFIED', value: 'QUALIFIED' },
+    { label: 'FOLLOW UP', value: 'FOLLOW_UP' },
+    { label: 'PROPOSAL', value: 'PROPOSAL' },
+    { label: 'WON', value: 'WON' },
+    { label: 'LOST', value: 'LOST' }
+  ];
 
   currentPage = 0;
   pageSize = 100;
@@ -44,10 +58,10 @@ export class TeamLeadMyEnquiriesComponent implements OnInit {
   errorMessage = '';
   successMessage = '';
 
-constructor(
-  private leadService: LeadService,
-  private router: Router
-) {}
+  constructor(
+    private leadService: LeadService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.loadMyEnquiries();
@@ -86,7 +100,8 @@ constructor(
 
         console.error('My enquiries error:', error);
 
-        this.errorMessage = 'Unable to load your enquiries.';
+        this.errorMessage =
+          'Unable to load your enquiries.';
 
         this.loading = false;
       }
@@ -110,32 +125,68 @@ constructor(
 
         console.error('Sales users error:', error);
 
-        this.errorMessage = 'Unable to load team members.';
+        this.errorMessage =
+          'Unable to load team members.';
       }
 
     });
   }
 
   // ==============================
-  // SEARCH
+  // STATUS FILTER
+  // ==============================
+
+  selectStatus(status: string): void {
+
+    this.selectedStatus = status;
+
+    this.selectedLeadIds = [];
+    this.selectedSalesUserId = null;
+
+    this.applySearch();
+  }
+
+  private normalizeStatus(
+    status: string | null | undefined
+  ): string {
+
+    return (status || '')
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]+/g, '_');
+  }
+
+  // ==============================
+  // SEARCH + STATUS FILTER
   // ==============================
 
   applySearch(): void {
 
-    const search = this.searchText.trim().toLowerCase();
-
-    if (!search) {
-      this.filteredLeads = [...this.leads];
-      return;
-    }
+    const search =
+      this.searchText.trim().toLowerCase();
 
     this.filteredLeads = this.leads.filter(lead => {
 
+      // Status filter
+      const statusMatches =
+        !this.selectedStatus ||
+        this.normalizeStatus(lead.status) ===
+        this.normalizeStatus(this.selectedStatus);
+
+      if (!statusMatches) {
+        return false;
+      }
+
+      // Search filter
+      if (!search) {
+        return true;
+      }
+
       const searchableText = `
         ${lead.id}
-        ${lead.firstName}
+        ${lead.firstName || ''}
         ${lead.lastName || ''}
-        ${lead.phone}
+        ${lead.phone || ''}
         ${lead.email || ''}
         ${lead.product || ''}
         ${lead.status || ''}
@@ -143,6 +194,7 @@ constructor(
       `.toLowerCase();
 
       return searchableText.includes(search);
+
     });
   }
 
@@ -187,9 +239,10 @@ constructor(
 
     } else {
 
-      this.selectedLeadIds = this.selectedLeadIds.filter(
-        id => id !== leadId
-      );
+      this.selectedLeadIds =
+        this.selectedLeadIds.filter(
+          id => id !== leadId
+        );
 
     }
   }
@@ -212,13 +265,13 @@ constructor(
 
     } else {
 
-      const visibleIds = this.filteredLeads.map(
-        lead => lead.id
-      );
+      const visibleIds =
+        this.filteredLeads.map(lead => lead.id);
 
-      this.selectedLeadIds = this.selectedLeadIds.filter(
-        id => !visibleIds.includes(id)
-      );
+      this.selectedLeadIds =
+        this.selectedLeadIds.filter(
+          id => !visibleIds.includes(id)
+        );
 
     }
   }
@@ -239,13 +292,17 @@ constructor(
 
     if (this.selectedLeadIds.length === 0) {
 
-      this.errorMessage = 'Please select at least one enquiry.';
+      this.errorMessage =
+        'Please select at least one enquiry.';
+
       return;
     }
 
     if (this.selectedSalesUserId === null) {
 
-      this.errorMessage = 'Please select a Sales user.';
+      this.errorMessage =
+        'Please select a Sales user.';
+
       return;
     }
 
@@ -258,7 +315,9 @@ constructor(
 
     if (!selectedUser) {
 
-      this.errorMessage = 'Selected Sales user not found.';
+      this.errorMessage =
+        'Selected Sales user not found.';
+
       return;
     }
 
@@ -273,9 +332,6 @@ constructor(
     ).subscribe({
 
       next: (response) => {
-
-        // Update existing table rows.
-        // Do not reload the page after assignment.
 
         this.leads = this.leads.map(lead => {
 
@@ -321,9 +377,17 @@ constructor(
 
     });
   }
-openLeadProfile(leadId: number): void {
-  this.router.navigate(['/leads', leadId]);
-}
+
+  // ==============================
+  // OPEN LEAD PROFILE
+  // ==============================
+
+  openLeadProfile(leadId: number): void {
+
+    this.router.navigate(['/leads', leadId]);
+
+  }
+
   // ==============================
   // BULK UNASSIGN
   // ==============================
@@ -332,7 +396,9 @@ openLeadProfile(leadId: number): void {
 
     if (this.selectedLeadIds.length === 0) {
 
-      this.errorMessage = 'Please select enquiries to unassign.';
+      this.errorMessage =
+        'Please select enquiries to unassign.';
+
       return;
     }
 
@@ -348,8 +414,6 @@ openLeadProfile(leadId: number): void {
     ).subscribe({
 
       next: (response) => {
-
-        // Keep enquiries visible in current table.
 
         this.leads = this.leads.map(lead => {
 

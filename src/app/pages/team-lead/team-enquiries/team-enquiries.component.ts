@@ -1,7 +1,7 @@
 
 import { Component, OnInit } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import {
   LeadService,
@@ -46,13 +46,17 @@ export class TeamEnquiriesComponent implements OnInit {
 
   searchText = '';
   selectedStatus = '';
-selectedProduct: LoanProductType | '' = '';
+  selectedProduct: LoanProductType | '' = '';
+
+  // Dashboard navigation filter
+  isNewEnquiriesView = false;
 
   selectionMode = false;
   selectedLeadIds: number[] = [];
   selectedSalesUserId: number | null = null;
 
-  private readonly usersUrl = 'https://api.hexafin.cloud/api/users';
+  private readonly usersUrl =
+    'https://api.hexafin.cloud/api/users';
 
   readonly statuses = [
     'NEW',
@@ -76,15 +80,34 @@ selectedProduct: LoanProductType | '' = '';
   constructor(
     private leadService: LeadService,
     private http: HttpClient,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
+
+    // Read status filter passed from Team Lead Dashboard
+    this.route.queryParamMap.subscribe(params => {
+
+      const status = (params.get('status') || '').toUpperCase();
+
+      this.isNewEnquiriesView = status === 'NEW';
+
+      if (this.isNewEnquiriesView) {
+        this.selectedStatus = 'NEW';
+      } else {
+        this.selectedStatus = '';
+      }
+
+      this.loadEnquiries(0);
+
+    });
+
     this.loadSalesUsers();
-    this.loadEnquiries();
   }
 
   getHeaders(): HttpHeaders {
+
     const token =
       localStorage.getItem('crm_token') ||
       localStorage.getItem('token') ||
@@ -102,8 +125,10 @@ selectedProduct: LoanProductType | '' = '';
   }
 
   loadSalesUsers(): void {
+
     if (!this.currentUserId) {
-      this.errorMessage = 'Team Lead user information was not found.';
+      this.errorMessage =
+        'Team Lead user information was not found.';
       return;
     }
 
@@ -113,7 +138,9 @@ selectedProduct: LoanProductType | '' = '';
       `${this.usersUrl}/reports-to/${this.currentUserId}`,
       { headers: this.getHeaders() }
     ).subscribe({
+
       next: response => {
+
         const users = Array.isArray(response)
           ? response
           : response?.content ||
@@ -128,15 +155,20 @@ selectedProduct: LoanProductType | '' = '';
 
         this.loadingUsers = false;
       },
+
       error: () => {
+
         this.salesUsers = [];
         this.loadingUsers = false;
-        this.errorMessage = 'Unable to load your Sales Team.';
+        this.errorMessage =
+          'Unable to load your Sales Team.';
       }
+
     });
   }
 
   loadEnquiries(page: number = 0): void {
+
     this.currentPage = page;
     this.loading = true;
     this.errorMessage = '';
@@ -149,34 +181,60 @@ selectedProduct: LoanProductType | '' = '';
     );
 
     const request = hasFilters
+
       ? this.leadService.getFilteredLeads({
+
           search: this.searchText.trim(),
           status: this.selectedStatus || undefined,
           product: this.selectedProduct || undefined,
+
+          // Preserve existing assignment filter
           assignmentStatus: 'ASSIGNED'
+
         }, page, this.pageSize)
-      : this.leadService.getTeamLeadsPage(page, this.pageSize);
+
+      : this.leadService.getTeamLeadsPage(
+          page,
+          this.pageSize
+        );
 
     request.subscribe({
+
       next: (response: PageResponse<Lead>) => {
+
         this.setPageData(response);
         this.loading = false;
+
       },
+
       error: (error: HttpErrorResponse) => {
+
         this.loading = false;
+
         this.errorMessage =
           error.error?.message ||
           'Unable to load team enquiries. Please try again.';
+
       }
+
     });
   }
 
   private setPageData(response: PageResponse<Lead>): void {
+
     this.enquiries = response?.content || [];
-    this.totalElements = response?.totalElements || 0;
-    this.totalPages = response?.totalPages || 0;
-    this.currentPage = response?.number ?? this.currentPage;
-    this.pageSize = response?.size || this.pageSize;
+
+    this.totalElements =
+      response?.totalElements || 0;
+
+    this.totalPages =
+      response?.totalPages || 0;
+
+    this.currentPage =
+      response?.number ?? this.currentPage;
+
+    this.pageSize =
+      response?.size || this.pageSize;
   }
 
   applyFilters(): void {
@@ -184,28 +242,45 @@ selectedProduct: LoanProductType | '' = '';
   }
 
   clearFilters(): void {
+
     this.searchText = '';
-    this.selectedStatus = '';
     this.selectedProduct = '';
+
+    // Preserve dashboard NEW filter when in New Enquiries view
+    this.selectedStatus =
+      this.isNewEnquiriesView ? 'NEW' : '';
+
     this.loadEnquiries(0);
   }
 
   changePageSize(size: number | string): void {
+
     this.pageSize = Number(size);
     this.loadEnquiries(0);
   }
 
   goToPage(page: number): void {
-    if (page < 0 || page >= this.totalPages || this.loading) {
+
+    if (
+      page < 0 ||
+      page >= this.totalPages ||
+      this.loading
+    ) {
       return;
     }
+
     this.loadEnquiries(page);
   }
 
   get pageNumbers(): number[] {
+
     const pages: number[] = [];
-    const start = Math.max(0, this.currentPage - 2);
-    const end = Math.min(this.totalPages, start + 5);
+
+    const start =
+      Math.max(0, this.currentPage - 2);
+
+    const end =
+      Math.min(this.totalPages, start + 5);
 
     for (let i = start; i < end; i++) {
       pages.push(i);
@@ -215,12 +290,14 @@ selectedProduct: LoanProductType | '' = '';
   }
 
   get startRecord(): number {
+
     return this.totalElements === 0
       ? 0
       : this.currentPage * this.pageSize + 1;
   }
 
   get endRecord(): number {
+
     return Math.min(
       (this.currentPage + 1) * this.pageSize,
       this.totalElements
@@ -228,6 +305,7 @@ selectedProduct: LoanProductType | '' = '';
   }
 
   enableSelectionMode(): void {
+
     this.selectionMode = true;
     this.selectedLeadIds = [];
     this.selectedSalesUserId = null;
@@ -235,6 +313,7 @@ selectedProduct: LoanProductType | '' = '';
   }
 
   cancelSelection(): void {
+
     this.selectionMode = false;
     this.selectedLeadIds = [];
     this.selectedSalesUserId = null;
@@ -244,48 +323,75 @@ selectedProduct: LoanProductType | '' = '';
     return this.selectedLeadIds.includes(leadId);
   }
 
-  toggleSelection(leadId: number, checked: boolean): void {
+  toggleSelection(
+    leadId: number,
+    checked: boolean
+  ): void {
+
     if (checked) {
+
       if (!this.isSelected(leadId)) {
-        this.selectedLeadIds = [...this.selectedLeadIds, leadId];
+        this.selectedLeadIds = [
+          ...this.selectedLeadIds,
+          leadId
+        ];
       }
+
     } else {
+
       this.selectedLeadIds =
         this.selectedLeadIds.filter(id => id !== leadId);
+
     }
   }
 
   isAllSelected(): boolean {
+
     return this.enquiries.length > 0 &&
-      this.enquiries.every(lead => this.isSelected(lead.id));
+      this.enquiries.every(lead =>
+        this.isSelected(lead.id)
+      );
   }
 
   toggleSelectAll(checked: boolean): void {
+
     if (checked) {
+
       this.selectedLeadIds = Array.from(new Set([
         ...this.selectedLeadIds,
         ...this.enquiries.map(lead => lead.id)
       ]));
+
     } else {
-      const currentPageIds = this.enquiries.map(lead => lead.id);
+
+      const currentPageIds =
+        this.enquiries.map(lead => lead.id);
+
       this.selectedLeadIds =
-        this.selectedLeadIds.filter(id => !currentPageIds.includes(id));
+        this.selectedLeadIds.filter(
+          id => !currentPageIds.includes(id)
+        );
+
     }
   }
 
   clearSelection(): void {
+
     this.selectedLeadIds = [];
     this.selectedSalesUserId = null;
   }
 
   bulkAssign(): void {
+
     if (!this.selectedLeadIds.length) {
-      this.errorMessage = 'Please select at least one enquiry.';
+      this.errorMessage =
+        'Please select at least one enquiry.';
       return;
     }
 
     if (!this.selectedSalesUserId) {
-      this.errorMessage = 'Please select a Sales User.';
+      this.errorMessage =
+        'Please select a Sales User.';
       return;
     }
 
@@ -294,7 +400,8 @@ selectedProduct: LoanProductType | '' = '';
     );
 
     if (!targetUser) {
-      this.errorMessage = 'Please select a valid member of your Sales Team.';
+      this.errorMessage =
+        'Please select a valid member of your Sales Team.';
       return;
     }
 
@@ -306,71 +413,94 @@ selectedProduct: LoanProductType | '' = '';
       this.selectedLeadIds,
       Number(this.selectedSalesUserId)
     ).subscribe({
+
       next: () => {
+
         this.successMessage =
           `${this.selectedLeadIds.length} enquiries assigned to ` +
           `${targetUser.firstName} ${targetUser.lastName}.`;
 
         this.assigning = false;
+
         this.cancelSelection();
+
         this.loadEnquiries(this.currentPage);
       },
+
       error: (error: HttpErrorResponse) => {
+
         this.assigning = false;
+
         this.errorMessage =
           error.error?.message ||
           'Enquiry assignment failed. Please try again.';
+
       }
+
     });
   }
-openEnquiry(lead: Lead): void {
-  console.log('OPEN ENQUIRY METHOD CALLED');
-  console.log('SELECTED LEAD:', lead);
 
-  const leadIds = this.enquiries
-    .map(item => Number(item.id))
-    .filter(id => Number.isSafeInteger(id) && id > 0);
+  openEnquiry(lead: Lead): void {
 
-  console.log('TEAM ENQUIRY IDS:', leadIds);
+    const leadIds = this.enquiries
+      .map(item => Number(item.id))
+      .filter(id =>
+        Number.isSafeInteger(id) && id > 0
+      );
 
-  this.router.navigate(['/leads', lead.id], {
-    state: {
-      leadIds: leadIds
-    }
-  }).then(success => {
-    console.log('NAVIGATION SUCCESS:', success);
-  });
-}
+    this.router.navigate(
+      ['/leads', lead.id],
+      {
+        state: {
+          leadIds: leadIds
+        }
+      }
+    );
+  }
 
   getFullName(lead: Lead): string {
-    return `${lead.firstName || ''} ${lead.lastName || ''}`.trim() || 'Unknown';
+
+    return (
+      `${lead.firstName || ''} ${lead.lastName || ''}`.trim()
+      || 'Unknown'
+    );
   }
 
   getInitials(lead: Lead): string {
-    const first = lead.firstName?.charAt(0) || '';
-    const last = lead.lastName?.charAt(0) || '';
+
+    const first =
+      lead.firstName?.charAt(0) || '';
+
+    const last =
+      lead.lastName?.charAt(0) || '';
+
     return (first + last).toUpperCase() || 'EN';
   }
 
   getSalesUserName(lead: Lead): string {
+
     return (lead as any).assignedToName || 'Unassigned';
   }
 
+  formatProduct(
+    product: LoanProductType | string | null | undefined
+  ): string {
 
-  
+    if (!product) {
+      return '—';
+    }
 
-formatProduct(product: LoanProductType | string | null | undefined): string {
-  if (!product) {
-    return '—';
+    return String(product)
+      .toLowerCase()
+      .split('_')
+      .map(word =>
+        word.charAt(0).toUpperCase() + word.slice(1)
+      )
+      .join(' ');
   }
 
-  return String(product)
-    .toLowerCase()
-    .split('_')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-}
   formatStatus(status: string | undefined): string {
+
     if (!status) return 'Unknown';
 
     return status
@@ -380,29 +510,40 @@ formatProduct(product: LoanProductType | string | null | undefined): string {
   }
 
   getStatusClass(status: string | undefined): string {
-    return (status || 'unknown').toLowerCase().replace(/_/g, '-');
+
+    return (status || 'unknown')
+      .toLowerCase()
+      .replace(/_/g, '-');
   }
 
   get assignedTeamCount(): number {
+
     return this.enquiries.filter(
       lead => !!(lead as any).assignedToName
     ).length;
   }
 
   get wonCount(): number {
+
     return this.enquiries.filter(
       lead => lead.status === 'WON'
     ).length;
   }
 
   get followUpCount(): number {
+
     return this.enquiries.filter(
       lead => lead.status === 'FOLLOW_UP'
     ).length;
   }
 
   get conversionRate(): string {
+
     if (!this.enquiries.length) return '0%';
-    return `${((this.wonCount / this.enquiries.length) * 100).toFixed(1)}%`;
+
+    return `${(
+      (this.wonCount / this.enquiries.length) * 100
+    ).toFixed(1)}%`;
   }
+
 }

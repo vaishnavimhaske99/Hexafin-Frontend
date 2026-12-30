@@ -798,3 +798,38 @@
 .checkbox-column input {
   cursor: pointer;
 }
+.status-navigation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  overflow-x: auto;
+  border-bottom: 1px solid #e9edf3;
+  scrollbar-width: thin;
+}
+
+.status-nav-btn {
+  flex-shrink: 0;
+  border: 1px solid #dce3ec;
+  background: #fff;
+  color: #526174;
+  padding: 9px 17px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.status-nav-btn:hover {
+  background: #f1f5ff;
+  border-color: #4169e1;
+  color: #3156c8;
+}
+
+.status-nav-btn.active {
+  background: #3156c8;
+  color: #fff;
+  border-color: #3156c8;
+}
