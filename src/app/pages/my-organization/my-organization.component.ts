@@ -729,16 +729,19 @@ closeTransferModal(): void {
         this.clearSuccessLater();
       },
 
-      error: (err) => {
+     error: (err) => {
 
-        this.transferSaving = false;
+  this.transferSaving = false;
 
-        this.transferError =
-          err?.error?.message ||
-          err?.error?.error ||
-          'Failed to transfer team. Please try again.';
+  console.error('TRANSFER TEAM ERROR:', err);
+  console.error('STATUS:', err.status);
+  console.error('ERROR BODY:', err.error);
 
-      }
+  this.transferError =
+    err?.error?.message ||
+    err?.error?.error ||
+    'Failed to transfer team. Please try again.';
+}
 
     });
 

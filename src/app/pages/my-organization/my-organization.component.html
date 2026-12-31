@@ -355,6 +355,9 @@
 <!-- ============================================================ -->
 <!-- RECURSIVE TREE TEMPLATE - ADMIN / MANAGER                    -->
 <!-- ============================================================ -->
+<!-- ============================================================ -->
+<!-- RECURSIVE TREE TEMPLATE - ADMIN / MANAGER                    -->
+<!-- ============================================================ -->
 
 <ng-template #treeTemplate let-nodes>
 
@@ -396,6 +399,8 @@
           {{ node.reportsToName }}
         </div>
 
+        <!-- CARD FOOTER -->
+
         <div class="card-footer">
 
           <!-- ADD USER -->
@@ -409,21 +414,7 @@
             Add
 
           </button>
-<!-- TRANSFER TEAM -->
 
-<button
-  class="btn-transfer"
-  *ngIf="
-    (node.role === 'MANAGER' || node.role === 'TEAM_LEAD') &&
-    node.children.length > 0
-  "
-  (click)="openTransferTeam(node); $event.stopPropagation()"
-  title="Transfer complete team">
-
-  <i class="fa fa-exchange"></i>
-  Transfer Team
-
-</button>
           <!-- UNLINK USER -->
 
           <button
@@ -445,6 +436,28 @@
             title="{{ node.status === 'ACTIVE' ? 'Deactivate User' : 'Activate User' }}">
 
             {{ node.status === 'ACTIVE' ? 'Deactivate' : 'Activate' }}
+
+          </button>
+
+        </div>
+
+        <!-- TRANSFER TEAM - BELOW CARD FOOTER -->
+
+        <div
+          class="transfer-action-row"
+          *ngIf="
+            (node.role === 'MANAGER' || node.role === 'TEAM_LEAD') &&
+            node.children.length > 0
+          ">
+
+          <button
+            type="button"
+            class="btn-transfer"
+            (click)="openTransferTeam(node); $event.stopPropagation()"
+            title="Transfer complete team">
+
+            <i class="fa fa-exchange"></i>
+            Transfer Team
 
           </button>
 
