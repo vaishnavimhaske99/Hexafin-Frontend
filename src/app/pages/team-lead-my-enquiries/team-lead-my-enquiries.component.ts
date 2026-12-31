@@ -485,6 +485,16 @@ export class TeamLeadMyEnquiriesComponent implements OnInit {
       this.loadMyEnquiries();
     }
   }
+getStatusCount(status: string): number {
+  if (!status) {
+    return this.totalElements;
+  }
+
+  return this.leads.filter(lead =>
+    this.normalizeStatus(lead.status) === this.normalizeStatus(status)
+  ).length;
+}
+
 
   // ==============================
   // MESSAGES

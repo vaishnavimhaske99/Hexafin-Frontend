@@ -38,7 +38,23 @@ export class MyOrganizationComponent implements OnInit {
   // =====================================
   // MODAL STATE
   // =====================================
+// =====================================
+// TRANSFER TEAM MODAL STATE
+// =====================================
 
+showTransferModal = false;
+
+transferSource: UserResponseDTO | null = null;
+
+transferTargetId: number | null = null;
+
+transferEligibleUsers: UserResponseDTO[] = [];
+
+transferMemberCount = 0;
+
+transferSaving = false;
+
+transferError = '';
   showModal = false;
 
   modalParent: UserResponseDTO | null = null;
@@ -546,6 +562,188 @@ export class MyOrganizationComponent implements OnInit {
 
     });
   }
+  // =====================================
+// TRANSFER TEAM ACTIONS
+// =====================================
+
+openTransferTeam(user: UserResponseDTO): void {
+
+  if (this.isTeamLeadView) {
+    return;
+  }
+
+  if (
+    user.role !== 'MANAGER' &&
+    user.role !== 'TEAM_LEAD'
+  ) {
+    return;
+  }
+
+  const members = this.childrenOf(user.id);
+
+  if (members.length === 0) {
+    return;
+  }
+
+  this.transferSource = user;
+
+  this.transferMemberCount = members.length;
+
+  // Only same-role supervisors are eligible
+  this.transferEligibleUsers = this.users.filter(target => {
+
+    if (target.id === user.id) {
+      return false;
+    }
+
+    if (target.role !== user.role) {
+      return false;
+    }
+
+    if (target.status !== 'ACTIVE') {
+      return false;
+    }
+
+    // Prevent circular hierarchy
+    if (this.isAncestorOf(user.id, target.id)) {
+      return false;
+    }
+
+    return true;
+  });
+
+  this.transferTargetId = null;
+
+  this.transferError = '';
+
+  this.showTransferModal = true;
+}
+
+
+// =====================================
+// CLOSE TRANSFER MODAL
+// =====================================
+
+closeTransferModal(): void {
+
+  if (this.transferSaving) {
+    return;
+  }
+
+  this.showTransferModal = false;
+
+  this.transferSource = null;
+
+  this.transferTargetId = null;
+
+  this.transferEligibleUsers = [];
+
+  this.transferMemberCount = 0;
+
+  this.transferError = '';
+}
+
+
+// =====================================
+// CONFIRM TRANSFER TEAM
+// =====================================
+
+  // =====================================
+  // CONFIRM TRANSFER TEAM
+  // =====================================
+
+  confirmTransferTeam(): void {
+
+    this.transferError = '';
+
+    if (this.transferSaving) {
+      return;
+    }
+
+    if (!this.transferSource) {
+      this.transferError = 'Source supervisor not found.';
+      return;
+    }
+
+    if (!this.transferTargetId) {
+      this.transferError = 'Please select a new supervisor.';
+      return;
+    }
+
+    const source = this.transferSource;
+
+    const target = this.transferEligibleUsers.find(
+      u => u.id === this.transferTargetId
+    );
+
+    if (!target) {
+      this.transferError = 'Invalid target supervisor.';
+      return;
+    }
+
+    if (source.role !== target.role) {
+      this.transferError =
+        'Both supervisors must have the same role.';
+      return;
+    }
+
+    if (source.id === target.id) {
+      this.transferError =
+        'Cannot transfer team to the same supervisor.';
+      return;
+    }
+
+    const confirmed = confirm(
+      `Transfer ${this.transferMemberCount} team member(s) from ` +
+      `${this.displayName(source)} to ${this.displayName(target)}?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.transferSaving = true;
+
+    this.userService.transferTeam(
+      source.id,
+      target.id
+    ).subscribe({
+
+      next: (response) => {
+
+        this.transferSaving = false;
+
+        this.showTransferModal = false;
+
+        this.successMessage =
+          response?.message ||
+          'Team transferred successfully.';
+
+        this.transferSource = null;
+        this.transferTargetId = null;
+        this.transferEligibleUsers = [];
+        this.transferMemberCount = 0;
+
+        this.loadUsers();
+
+        this.clearSuccessLater();
+      },
+
+      error: (err) => {
+
+        this.transferSaving = false;
+
+        this.transferError =
+          err?.error?.message ||
+          err?.error?.error ||
+          'Failed to transfer team. Please try again.';
+
+      }
+
+    });
+
+  }
+
 
   // =====================================
   // UNASSIGN USER

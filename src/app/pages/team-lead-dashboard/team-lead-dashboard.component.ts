@@ -458,10 +458,6 @@ export class TeamLeadDashboardComponent implements OnInit {
     const allLeads = this.teamLeads;
     const periodLeads = this.getPeriodLeads();
 
-const newLeads = allLeads.filter(lead =>
-  this.normalizeStatus(lead.status) === 'NEW'
-).length;
-
     // Team Leader's own enquiries
     const myEnquiries = allLeads.filter(lead =>
       Number(lead.assignedToId) === Number(this.currentUserId)
@@ -480,7 +476,9 @@ const newLeads = allLeads.filter(lead =>
 
     const totalLeads = allLeads.length;
 
- 
+    const newLeads = periodLeads.filter(lead =>
+      this.normalizeStatus(lead.status) === 'NEW'
+    ).length;
 
     const wonLeads = periodLeads.filter(lead =>
       this.normalizeStatus(lead.status) === 'WON'
@@ -973,8 +971,9 @@ const newLeads = allLeads.filter(lead =>
     );
 
   }
-openNewEnquiries(): void {
-  this.router.navigate(['/team-enquiries'], {
+
+  openNewEnquiries(): void {
+  this.router.navigate(['/leads'], {
     queryParams: { status: 'NEW' }
   });
 }

@@ -409,7 +409,21 @@
             Add
 
           </button>
+<!-- TRANSFER TEAM -->
 
+<button
+  class="btn-transfer"
+  *ngIf="
+    (node.role === 'MANAGER' || node.role === 'TEAM_LEAD') &&
+    node.children.length > 0
+  "
+  (click)="openTransferTeam(node); $event.stopPropagation()"
+  title="Transfer complete team">
+
+  <i class="fa fa-exchange"></i>
+  Transfer Team
+
+</button>
           <!-- UNLINK USER -->
 
           <button
@@ -564,6 +578,137 @@
         {{ saving ? 'Saving...' : 'Save' }}
 
       </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- TRANSFER TEAM MODAL                                          -->
+<!-- ============================================================ -->
+
+<div
+  *ngIf="showTransferModal"
+  class="modal-backdrop"
+  (click)="closeTransferModal()">
+
+  <div
+    class="modal-box transfer-modal"
+    (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+
+      <div>
+        <h2>Transfer Team</h2>
+        <p>Move complete team to another supervisor.</p>
+      </div>
+
+      <button
+        class="btn-close"
+        (click)="closeTransferModal()">
+        ✕
+      </button>
+
+    </div>
+
+    <div class="modal-body">
+
+      <!-- CURRENT SUPERVISOR -->
+
+      <label class="field-label">
+        Current Supervisor
+      </label>
+
+      <div class="transfer-current-user">
+        <i class="fa fa-user-circle"></i>
+
+        <div>
+          <strong>{{ transferSource ? displayName(transferSource) : '' }}</strong>
+
+          <small>
+            {{ transferSource ? roleLabel(transferSource.role) : '' }}
+          </small>
+        </div>
+      </div>
+
+      <!-- TEAM COUNT -->
+
+      <div class="transfer-info">
+
+        <i class="fa fa-users"></i>
+
+        <span>
+          {{ transferMemberCount }} team members will be transferred.
+        </span>
+
+      </div>
+
+      <!-- NEW SUPERVISOR -->
+
+      <label class="field-label">
+        Select New Supervisor
+      </label>
+
+      <select
+        class="field-input"
+        [(ngModel)]="transferTargetId">
+
+        <option [ngValue]="null">
+          -- Select New Supervisor --
+        </option>
+
+        <option
+          *ngFor="let target of transferEligibleUsers"
+          [ngValue]="target.id">
+
+          {{ displayName(target) }} ({{ roleLabel(target.role) }})
+
+        </option>
+
+      </select>
+
+      <!-- WARNING -->
+
+      <div class="warn-box">
+        <i class="fa fa-info-circle"></i>
+
+        The existing internal reporting hierarchy will be preserved.
+      </div>
+
+      <!-- ERROR -->
+
+      <div
+        *ngIf="transferError"
+        class="alert alert-error">
+
+        {{ transferError }}
+
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+
+      <button
+        class="btn-cancel"
+        (click)="closeTransferModal()"
+        [disabled]="transferSaving">
+
+        Cancel
+
+      </button>
+
+    <button
+  type="button"
+  class="btn-save"
+  (click)="confirmTransferTeam()"
+  [disabled]="transferSaving || !transferTargetId">
+
+  {{ transferSaving ? 'Transferring...' : 'Transfer Team' }}
+
+</button>
 
     </div>
 

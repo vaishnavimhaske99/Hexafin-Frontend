@@ -24,7 +24,7 @@
     </button>
   </div>
 
-  <!-- Summary Cards -->
+  <!-- Main Summary Cards -->
   <div class="summary-grid">
 
     <div class="summary-card">
@@ -54,6 +54,56 @@
       <div class="summary-decoration">♟</div>
     </div>
 
+  </div>
+
+  <!-- Status Summary Cards -->
+  <div class="status-summary-section">
+
+    <div class="status-summary-heading">
+      <div>
+        <h2>Enquiry Status Overview</h2>
+        <p>Click any card to view enquiries by status.</p>
+      </div>
+    </div>
+
+    <div class="status-summary-grid">
+
+      <div
+        *ngFor="let status of enquiryStatuses"
+        class="status-summary-card"
+        [class.active]="selectedStatus === status.value"
+        [class.status-all]="status.value === ''"
+        [class.status-new]="status.value === 'NEW'"
+        [class.status-contacted]="status.value === 'CONTACTED'"
+        [class.status-qualified]="status.value === 'QUALIFIED'"
+        [class.status-followup]="status.value === 'FOLLOW_UP'"
+        [class.status-proposal]="status.value === 'PROPOSAL'"
+        [class.status-won]="status.value === 'WON'"
+        [class.status-lost]="status.value === 'LOST'"
+        (click)="selectStatus(status.value)">
+
+        <div class="status-summary-top">
+          <span class="status-summary-label">
+            {{ status.label }}
+          </span>
+
+          <span class="status-summary-icon">
+            {{ status.value === '' ? '▤' : '●' }}
+          </span>
+        </div>
+
+        <h2>{{ getStatusCount(status.value) }}</h2>
+
+        <div class="status-summary-footer">
+          <span>
+            {{ status.value === '' ? 'All Enquiries' : status.label + ' Enquiries' }}
+          </span>
+          <span>→</span>
+        </div>
+
+      </div>
+
+    </div>
   </div>
 
   <!-- Messages -->
@@ -97,14 +147,12 @@
         class="status-nav-btn"
         [class.active]="selectedStatus === status.value"
         (click)="selectStatus(status.value)">
-
         {{ status.label }}
-
       </button>
 
     </div>
 
-    <!-- Search and Selection Toolbar -->
+    <!-- Search Toolbar -->
     <div class="toolbar">
 
       <div class="search-container">
@@ -284,7 +332,6 @@
               class="empty-state">
 
               <div class="empty-icon">▤</div>
-
               <h3>No Enquiries Found</h3>
 
               <p>

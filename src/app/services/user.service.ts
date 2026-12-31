@@ -122,6 +122,27 @@ getMyOrganization(): Observable<OrganizationHierarchyResponse> {
   );
 }
 
+// =========================================
+// TRANSFER COMPLETE TEAM
+// PUT /api/users/{id}/transfer-team
+// =========================================
+
+transferTeam(
+  sourceSupervisorId: number,
+  targetSupervisorId: number
+): Observable<any> {
+
+  return this.http.put<any>(
+    `${this.apiUrl}/${sourceSupervisorId}/transfer-team`,
+    {
+      targetSupervisorId: targetSupervisorId
+    },
+    {
+      headers: this.getHeaders()
+    }
+  );
+}
+
   deactivateUser(id: number, reason: string): Observable<UserResponseDTO> {
     return this.http.put<UserResponseDTO>(
       `${this.apiUrl}/${id}/deactivate?reason=${encodeURIComponent(reason)}`, 
