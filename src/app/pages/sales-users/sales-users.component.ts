@@ -1,5 +1,5 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -12,13 +12,24 @@ interface SalesUser {
   email: string;
   mobile: string;
   status: string;
+
   role?: string | {
     name?: string;
     roleName?: string;
   };
+
   roleName?: string;
   reportsToId?: number;
   reportsToName?: string;
+
+  employeeCode?: string;
+  profilePhotoUrl?: string;
+  designation?: string;
+  department?: string;
+  joiningDate?: string;
+  employmentType?: string;
+  alternateMobile?: string;
+  workLocation?: string;
 }
 
 @Component({
@@ -28,7 +39,7 @@ interface SalesUser {
   templateUrl: './sales-users.component.html',
   styleUrls: ['./sales-users.component.css']
 })
-export class SalesUsersComponent implements OnInit {
+export class SalesUsersComponent implements OnInit, OnDestroy {
 
   salesUsers: SalesUser[] = [];
 
@@ -51,6 +62,13 @@ export class SalesUsersComponent implements OnInit {
 
   selectedUser: SalesUser | null = null;
 
+  // Profile photo
+  selectedProfilePhoto: File | null = null;
+  profilePhotoPreview = '';
+  existingProfilePhotoUrl = '';
+
+  private objectUrl = '';
+
   // User form
   userForm = {
     firstName: '',
@@ -58,13 +76,24 @@ export class SalesUsersComponent implements OnInit {
     email: '',
     mobile: '',
     password: '',
-    role: 'SALES'
+    role: 'SALES',
+
+    employeeCode: '',
+    designation: '',
+    department: '',
+    joiningDate: '',
+    employmentType: '',
+    alternateMobile: '',
+    workLocation: ''
   };
 
   deleteUserId: number | null = null;
 
   private readonly usersUrl =
     'https://api.hexafin.cloud/api/users';
+
+  private readonly apiBaseUrl =
+    'https://api.hexafin.cloud';
 
   constructor(
     private http: HttpClient,
@@ -73,6 +102,10 @@ export class SalesUsersComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadSalesUsers();
+  }
+
+  ngOnDestroy(): void {
+    this.clearObjectUrl();
   }
 
   // =====================================
@@ -108,6 +141,132 @@ export class SalesUsersComponent implements OnInit {
   }
 
   // =====================================
+  // GET PROFILE PHOTO URL
+  // =====================================
+  getProfilePhotoUrl(photoUrl?: string): string {
+
+    if (!photoUrl) return '';
+
+    if (
+      photoUrl.startsWith('http://') ||
+      photoUrl.startsWith('https://') ||
+      photoUrl.startsWith('blob:')
+    ) {
+      return photoUrl;
+    }
+
+    return `${this.apiBaseUrl}${
+      photoUrl.startsWith('/') ? '' : '/'
+    }${photoUrl}`;
+  }
+
+  // =====================================
+  // PHOTO OBJECT URL CLEANUP
+  // =====================================
+  private clearObjectUrl(): void {
+
+    if (this.objectUrl) {
+      URL.revokeObjectURL(this.objectUrl);
+      this.objectUrl = '';
+    }
+  }
+
+  private resetProfilePhoto(): void {
+
+    this.clearObjectUrl();
+
+    this.selectedProfilePhoto = null;
+    this.profilePhotoPreview = '';
+    this.existingProfilePhotoUrl = '';
+
+  }
+
+  // =====================================
+  // SELECT PROFILE PHOTO
+  // =====================================
+  onProfilePhotoSelected(event: Event): void {
+
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+      'image/png',
+      'image/jpeg'
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+
+      this.errorMessage =
+        'Only PNG, JPG and JPEG images are allowed.';
+
+      input.value = '';
+      return;
+
+    }
+
+    const maxSize = 2 * 1024 * 1024;
+
+    if (file.size > maxSize) {
+
+      this.errorMessage =
+        'Profile photo size must not exceed 2 MB.';
+
+      input.value = '';
+      return;
+
+    }
+
+    this.errorMessage = '';
+
+    this.clearObjectUrl();
+
+    this.selectedProfilePhoto = file;
+
+    this.objectUrl = URL.createObjectURL(file);
+
+    this.profilePhotoPreview = this.objectUrl;
+
+  }
+
+  // =====================================
+  // REMOVE SELECTED PROFILE PHOTO
+  // =====================================
+  removeSelectedProfilePhoto(): void {
+
+    // Existing server photo is not deleted by this action.
+    // This action clears only a newly selected replacement.
+
+    if (!this.selectedProfilePhoto) {
+
+      this.errorMessage =
+        'To change the existing photo, please select a new photo.';
+
+      return;
+
+    }
+
+    this.clearObjectUrl();
+
+    this.selectedProfilePhoto = null;
+
+    this.profilePhotoPreview =
+      this.existingProfilePhotoUrl
+        ? this.getProfilePhotoUrl(this.existingProfilePhotoUrl)
+        : '';
+
+    const input = document.getElementById(
+      'profilePhoto'
+    ) as HTMLInputElement | null;
+
+    if (input) {
+      input.value = '';
+    }
+
+  }
+
+  // =====================================
   // GET ROLE NAME
   // =====================================
   getRoleName(user: SalesUser): string {
@@ -126,11 +285,41 @@ export class SalesUsersComponent implements OnInit {
   }
 
   // =====================================
-  // OPEN EXISTING USER PROFILE
-openSalesUserDashboard(userId: number): void {
-  if (!userId) return;
-  this.router.navigate(['/users', userId, 'profile']);
-}
+  // OPEN USER PROFILE
+  // =====================================
+  openSalesUserDashboard(userId: number): void {
+
+    if (!userId) return;
+
+    this.router.navigate(['/users', userId, 'profile']);
+
+  }
+
+  // =====================================
+  // RESET USER FORM
+  // =====================================
+  private resetUserForm(): void {
+
+    this.userForm = {
+      firstName: '',
+      lastName: '',
+      email: '',
+      mobile: '',
+      password: '',
+      role: 'SALES',
+
+      employeeCode: '',
+      designation: '',
+      department: '',
+      joiningDate: '',
+      employmentType: '',
+      alternateMobile: '',
+      workLocation: ''
+    };
+
+    this.resetProfilePhoto();
+
+  }
 
   // =====================================
   // ADD USER MODAL
@@ -140,18 +329,12 @@ openSalesUserDashboard(userId: number): void {
     this.isEditMode = false;
     this.selectedUser = null;
 
-    this.userForm = {
-      firstName: '',
-      lastName: '',
-      email: '',
-      mobile: '',
-      password: '',
-      role: 'SALES'
-    };
+    this.resetUserForm();
 
     this.showUserModal = true;
     this.successMessage = '';
     this.errorMessage = '';
+
   }
 
   // =====================================
@@ -164,18 +347,37 @@ openSalesUserDashboard(userId: number): void {
     this.isEditMode = true;
     this.selectedUser = user;
 
+    this.resetUserForm();
+
     this.userForm = {
+
       firstName: user.firstName || '',
       lastName: user.lastName || '',
       email: user.email || '',
       mobile: user.mobile || '',
       password: '',
-      role: this.getRoleName(user) || 'SALES'
+      role: this.getRoleName(user) || 'SALES',
+
+      employeeCode: user.employeeCode || '',
+      designation: user.designation || '',
+      department: user.department || '',
+      joiningDate: user.joiningDate || '',
+      employmentType: user.employmentType || '',
+      alternateMobile: user.alternateMobile || '',
+      workLocation: user.workLocation || ''
+
     };
+
+    this.existingProfilePhotoUrl =
+      user.profilePhotoUrl || '';
+
+    this.profilePhotoPreview =
+      this.getProfilePhotoUrl(user.profilePhotoUrl);
 
     this.showUserModal = true;
     this.successMessage = '';
     this.errorMessage = '';
+
   }
 
   // =====================================
@@ -187,7 +389,50 @@ openSalesUserDashboard(userId: number): void {
 
     this.showUserModal = false;
     this.selectedUser = null;
+
+    this.resetProfilePhoto();
+
     this.errorMessage = '';
+
+  }
+
+  // =====================================
+  // BUILD USER PAYLOAD
+  // =====================================
+  private buildUserPayload(): any {
+
+    return {
+
+      firstName: this.userForm.firstName.trim(),
+      lastName: this.userForm.lastName.trim(),
+      email: this.userForm.email.trim(),
+      mobile: this.userForm.mobile.trim(),
+
+      role: this.userForm.role,
+
+      employeeCode:
+        this.userForm.employeeCode.trim(),
+
+      designation:
+        this.userForm.designation.trim(),
+
+      department:
+        this.userForm.department.trim(),
+
+      joiningDate:
+        this.userForm.joiningDate || null,
+
+      employmentType:
+        this.userForm.employmentType,
+
+      alternateMobile:
+        this.userForm.alternateMobile.trim(),
+
+      workLocation:
+        this.userForm.workLocation.trim()
+
+    };
+
   }
 
   // =====================================
@@ -207,6 +452,7 @@ openSalesUserDashboard(userId: number): void {
         'First Name, Email आणि Role आवश्यक आहेत.';
 
       return;
+
     }
 
     if (!this.isEditMode && this.userForm.password.length < 8) {
@@ -215,20 +461,54 @@ openSalesUserDashboard(userId: number): void {
         'Password कमीत कमी 8 characters चा असावा.';
 
       return;
+
+    }
+
+    if (
+      !this.isEditMode &&
+      this.userForm.employeeCode.trim() === ''
+    ) {
+
+      // Employee Code is optional.
+      // No validation required.
+
+    }
+
+    if (this.isEditMode && !this.selectedUser) {
+
+      this.errorMessage = 'User information not found.';
+      return;
+
     }
 
     this.isSaving = true;
     this.errorMessage = '';
 
-    const payload: any = {
+    const payload = this.buildUserPayload();
 
-      firstName: this.userForm.firstName.trim(),
-      lastName: this.userForm.lastName.trim(),
-      email: this.userForm.email.trim(),
-      mobile: this.userForm.mobile.trim(),
-      role: this.userForm.role
+    if (!this.isEditMode) {
+      payload.password = this.userForm.password;
+    }
 
-    };
+    // Multipart request for backend @RequestPart("user")
+    const formData = new FormData();
+
+    formData.append(
+      'user',
+      new Blob(
+        [JSON.stringify(payload)],
+        { type: 'application/json' }
+      )
+    );
+
+    if (this.selectedProfilePhoto) {
+
+      formData.append(
+        'photo',
+        this.selectedProfilePhoto
+      );
+
+    }
 
     let request;
 
@@ -236,16 +516,14 @@ openSalesUserDashboard(userId: number): void {
 
       request = this.http.put(
         `${this.usersUrl}/${this.selectedUser.id}`,
-        payload
+        formData
       );
 
     } else {
 
-      payload.password = this.userForm.password;
-
       request = this.http.post(
         this.usersUrl,
-        payload
+        formData
       );
 
     }
@@ -256,6 +534,8 @@ openSalesUserDashboard(userId: number): void {
 
         this.isSaving = false;
         this.showUserModal = false;
+
+        this.resetProfilePhoto();
 
         this.successMessage = this.isEditMode
           ? 'User details updated successfully.'
@@ -277,7 +557,9 @@ openSalesUserDashboard(userId: number): void {
           'User save करताना error आला.';
 
       }
+
     });
+
   }
 
   // =====================================
@@ -347,7 +629,9 @@ openSalesUserDashboard(userId: number): void {
         );
 
       }
+
     });
+
   }
 
   // =====================================
@@ -431,7 +715,9 @@ openSalesUserDashboard(userId: number): void {
         );
 
       }
+
     });
+
   }
 
   // =====================================
@@ -500,7 +786,9 @@ openSalesUserDashboard(userId: number): void {
         );
 
       }
+
     });
+
   }
 
   // =====================================
@@ -514,11 +802,17 @@ openSalesUserDashboard(userId: number): void {
 
       const matchesSearch =
         !search ||
+
         `${user.firstName || ''} ${user.lastName || ''}`
           .toLowerCase()
           .includes(search) ||
+
         (user.email || '').toLowerCase().includes(search) ||
+
         (user.mobile || '').includes(search) ||
+
+        (user.employeeCode || '').toLowerCase().includes(search) ||
+
         String(user.id).includes(search);
 
       const matchesStatus =
@@ -529,8 +823,8 @@ openSalesUserDashboard(userId: number): void {
       return matchesSearch && matchesStatus;
 
     });
+
   }
-  
 
   // =====================================
   // RESET FILTERS
@@ -541,4 +835,5 @@ openSalesUserDashboard(userId: number): void {
     this.selectedStatus = 'ALL';
 
   }
+
 }

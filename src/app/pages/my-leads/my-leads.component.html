@@ -2,35 +2,46 @@
 <div class="my-leads-page">
 
   <!-- PAGE HEADER -->
-  <div class="page-heading">
-    <div>
-      <div class="page-breadcrumb">
-        <span>CRM Workspace</span>
-        <i class="bi bi-chevron-right"></i>
-        <span>My Enquiries</span>
-      <p>View and manage all enquiries assigned to your account.</p>
-    </div>
-   
-    <div class="heading-actions">
-      <div class="lead-count">
-        <i class="bi bi-people"></i>
-        <span>{{ leads.length }} Enquiries</span>
-      </div>
+  <!-- PAGE HEADER -->
+<div class="page-heading">
 
-      <button
-        type="button"
-        class="refresh-button"
-        (click)="loadMyLeads()"
-        [disabled]="loading">
-        <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i>
-        Refresh
-      </button>
+  <div class="heading-content">
+    <div class="page-breadcrumb">
+      <span>CRM Workspace</span>
+      <i class="bi bi-chevron-right"></i>
+      <span>My Enquiries</span>
     </div>
+
+    <h1>My Enquiries</h1>
+    <p>View and manage all enquiries assigned to your account.</p>
   </div>
-<h1>My Enquiries</h1></div> <div><button class="btn btn-primary" (click)="openAddLead()">
-        + Add Enquiry
-      </button></div>  
 
+  <div class="heading-actions">
+
+    <div class="lead-count">
+      <i class="bi bi-people"></i>
+      <span>{{ leads.length }} Enquiries</span>
+    </div>
+
+    <button
+      type="button"
+      class="refresh-button"
+      (click)="loadMyLeads()"
+      [disabled]="loading">
+      <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i>
+      Refresh
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="openAddLead()">
+      <i class="bi bi-plus-lg"></i>
+      Add Enquiry
+    </button>
+
+  </div>
+</div>
       
   <!-- LOADING -->
   <div *ngIf="loading" class="message loading-message">
@@ -60,6 +71,79 @@
     <h4>No Enquiries Assigned</h4>
     <p>Enquiries assigned to you will appear here.</p>
   </div>
+<!-- STATUS FILTER SECTION -->
+
+<!-- STATUS FILTER SECTION -->
+<div class="filter-section">
+
+  <div class="filter-heading">
+    <div>
+      <span class="filter-kicker">ENQUIRY MANAGEMENT</span>
+      <h3>Filter Enquiries</h3>
+      <p>View enquiries based on their current status.</p>
+    </div>
+
+    <span class="filter-total">
+      {{ filteredLeads.length }} Records
+    </span>
+  </div>
+
+  <div class="filter-controls">
+
+    <div class="status-dropdown">
+      <label for="statusFilter">
+        <i class="bi bi-funnel"></i>
+        Enquiry Status
+      </label>
+
+      <select
+        id="statusFilter"
+        class="form-select"
+        [value]="selectedFilter"
+        (change)="filterByStatus($any($event.target).value)">
+
+        <option value="ALL">
+          All Enquiries ({{ getFilterCount('ALL') }})
+        </option>
+
+        <option value="NEW">
+          New ({{ getFilterCount('NEW') }})
+        </option>
+
+        <option value="CONTACTED">
+          Contacted ({{ getFilterCount('CONTACTED') }})
+        </option>
+
+        <option value="QUALIFIED">
+          Qualified ({{ getFilterCount('QUALIFIED') }})
+        </option>
+
+        <option value="FOLLOW_UP">
+          Follow Up ({{ getFilterCount('FOLLOW_UP') }})
+        </option>
+
+        <option value="PROPOSAL">
+          Proposal ({{ getFilterCount('PROPOSAL') }})
+        </option>
+
+        <option value="WON">
+          Won ({{ getFilterCount('WON') }})
+        </option>
+
+        <option value="LOST">
+          Lost ({{ getFilterCount('LOST') }})
+        </option>
+
+      </select>
+    </div>
+
+    <div class="selected-status-info">
+      <i class="bi bi-check-circle-fill"></i>
+      Showing: {{ selectedFilter === 'ALL' ? 'All Enquiries' : selectedFilter.replace('_', ' ') }}
+    </div>
+
+  </div>
+</div>
 
   <!-- TABLE -->
   <div
@@ -138,28 +222,32 @@
             </td>
 
             <td>
-              <div class="row-actions">
+  <div class="row-actions">
 
-               <button
-  type="button"
-  class="icon-action edit-action"
-  title="Edit Enquiry"
-  aria-label="Edit Enquiry"
-  (click)="$event.stopPropagation(); editLead(lead.id)">
-  <i class="bi bi-pencil-square"></i>
-</button>
+    <!-- VIEW -->
+    <button
+      type="button"
+      class="icon-action view-action"
+      title="View Enquiry"
+      aria-label="View Enquiry"
+      (click)="$event.stopPropagation(); openLead(lead.id)">
 
-                <button
-                  type="button"
-                  class="icon-action edit-action"
-                  title="Edit Enquiry"
-                  aria-label="Edit Enquiry"
-                  (click)="editLead(lead.id)">
-                  <i class="bi bi-pencil-square"></i>
-                </button>
+      <i class="bi bi-eye"></i>
+    </button>
 
-              </div>
-            </td>
+    <!-- EDIT -->
+    <button
+      type="button"
+      class="icon-action edit-action"
+      title="Edit Enquiry"
+      aria-label="Edit Enquiry"
+      (click)="$event.stopPropagation(); editLead(lead.id)">
+
+      <i class="bi bi-pencil-square"></i>
+    </button>
+
+  </div>
+</td>
 
           </tr>
 

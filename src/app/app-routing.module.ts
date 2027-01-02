@@ -74,6 +74,7 @@ const routes: Routes = [
 
     children: [
       { path: 'announcements', component: AnnouncementsComponent },
+      { path: 'sales-user-leads/:userId', component: MyLeadsComponent },
     { path: 'location-tracking', component: AdminLocationDashboardComponent },
 { path: 'chat', component: ChatComponent },
 { path: 'tasks', component: TaskComponent },
@@ -122,6 +123,7 @@ const routes: Routes = [
     children: [
 
       { path: 'manager-dashboard', component: ManagerDashboardComponent },
+      { path: 'sales-user-leads/:userId', component: MyLeadsComponent },
 { path: 'follow-ups', component: FollowUpComponent },
       { path: 'my-organization', component: MyOrganizationComponent },
 
@@ -160,6 +162,7 @@ const routes: Routes = [
     children: [
 
       { path: 'team-lead-dashboard', component: TeamLeadDashboardComponent },
+      { path: 'sales-user-leads/:userId', component: MyLeadsComponent },
       { path: 'my-sales-team', component: MySalesTeamComponent },
 { path: 'team-enquiries', component: TeamEnquiriesComponent },
  {   path: 'team-lead/my-enquiries',
@@ -210,6 +213,7 @@ const routes: Routes = [
 
     children: [
   { path: 'announcements', component: AnnouncementsComponent },
+  { path: 'sales-user-leads/:userId', component: MyLeadsComponent },
   { path: 'chat', component: ChatComponent },
   { path: 'location-tracking', component: LocationTrackingComponent },
 { path: 'follow-ups', component: FollowUpComponent },
@@ -217,6 +221,7 @@ const routes: Routes = [
 { path: 'tasks', component: TaskComponent },
   { path: 'activities', component: ActivitiesComponent },
 { path: 'leads/add', component: AddLeadComponent },
+{ path: 'leads/:id', component: LeadProfileComponent },
 { path: 'call-tracking', component: CallTrackingComponent },
   { path: 'user-profile', component: UserProfileComponent },
 

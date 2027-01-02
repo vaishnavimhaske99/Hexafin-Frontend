@@ -482,3 +482,13 @@
     padding-bottom: 15px;
   }
 }
+.new-enquiry-badge {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}

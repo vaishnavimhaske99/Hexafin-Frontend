@@ -7,7 +7,15 @@ import {
   LeadService
 } from '../../services/lead.service';
 
-type LeadFilter = 'ALL' | 'NEW' | 'ACTIVE' | 'WON' | 'LOST';
+type LeadFilter =
+  | 'ALL'
+  | 'NEW'
+  | 'CONTACTED'
+  | 'QUALIFIED'
+  | 'FOLLOW_UP'
+  | 'PROPOSAL'
+  | 'WON'
+  | 'LOST';
 
 @Component({
   selector: 'app-my-leads',
@@ -28,19 +36,16 @@ export class MyLeadsComponent implements OnInit {
   readonly pageSize = 100;
   currentPage = 1;
 
+  // Available Status Filters
   readonly filters: LeadFilter[] = [
     'ALL',
     'NEW',
-    'ACTIVE',
-    'WON',
-    'LOST'
-  ];
-
-  readonly activeStatuses = [
     'CONTACTED',
     'QUALIFIED',
     'FOLLOW_UP',
-    'PROPOSAL'
+    'PROPOSAL',
+    'WON',
+    'LOST'
   ];
 
   constructor(
@@ -49,13 +54,18 @@ export class MyLeadsComponent implements OnInit {
     private route: ActivatedRoute
   ) {}
 
+  // INITIALIZE
   ngOnInit(): void {
 
     this.route.queryParamMap.subscribe(params => {
 
-      const status = params.get('status')?.trim().toUpperCase();
+      const status = params.get('status')
+        ?.trim()
+        .toUpperCase();
 
-      this.selectedFilter = this.filters.includes(status as LeadFilter)
+      this.selectedFilter = this.filters.includes(
+        status as LeadFilter
+      )
         ? status as LeadFilter
         : 'ALL';
 
@@ -64,8 +74,6 @@ export class MyLeadsComponent implements OnInit {
 
     this.loadMyLeads();
   }
-
-  // LOAD ASSIGNED LEADS
 
   // LOAD ALL ASSIGNED LEADS
   loadMyLeads(): void {
@@ -102,7 +110,10 @@ export class MyLeadsComponent implements OnInit {
 
           error: (error) => {
 
-            console.error('Unable to load assigned leads:', error);
+            console.error(
+              'Unable to load assigned leads:',
+              error
+            );
 
             if (error.status === 401) {
               this.errorMessage =
@@ -126,16 +137,23 @@ export class MyLeadsComponent implements OnInit {
     loadNextPage();
   }
 
-  // FILTER SELECTION
-  selectFilter(filter: LeadFilter): void {
+  // STATUS FILTER SELECTION
+  filterByStatus(filter: LeadFilter): void {
+
+    this.currentPage = 1;
 
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
-        status: filter
+        status: filter === 'ALL' ? null : filter
       },
       queryParamsHandling: 'merge'
     });
+  }
+
+  // BACKWARD COMPATIBILITY
+  selectFilter(filter: LeadFilter): void {
+    this.filterByStatus(filter);
   }
 
   // FILTERED AND SORTED LEADS
@@ -160,11 +178,9 @@ export class MyLeadsComponent implements OnInit {
 
     return sortedLeads.filter(lead => {
 
-      const status = (lead.status ?? '').trim().toUpperCase();
-
-      if (this.selectedFilter === 'ACTIVE') {
-        return this.activeStatuses.includes(status);
-      }
+      const status = (lead.status ?? '')
+        .trim()
+        .toUpperCase();
 
       return status === this.selectedFilter;
     });
@@ -182,7 +198,8 @@ export class MyLeadsComponent implements OnInit {
   // CURRENT PAGE LEADS
   get paginatedLeads(): Lead[] {
 
-    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const startIndex =
+      (this.currentPage - 1) * this.pageSize;
 
     return this.filteredLeads.slice(
       startIndex,
@@ -227,11 +244,14 @@ export class MyLeadsComponent implements OnInit {
   get pageTitle(): string {
 
     const titles: Record<LeadFilter, string> = {
-      ALL: 'All My Leads',
-      NEW: 'New Leads',
-      ACTIVE: 'Active Leads',
-      WON: 'Won Leads',
-      LOST: 'Lost Leads'
+      ALL: 'All My Enquiries',
+      NEW: 'New Enquiries',
+      CONTACTED: 'Contacted Enquiries',
+      QUALIFIED: 'Qualified Enquiries',
+      FOLLOW_UP: 'Follow-up Enquiries',
+      PROPOSAL: 'Proposal Enquiries',
+      WON: 'Won Enquiries',
+      LOST: 'Lost Enquiries'
     };
 
     return titles[this.selectedFilter];
@@ -246,33 +266,32 @@ export class MyLeadsComponent implements OnInit {
 
     return this.leads.filter(lead => {
 
-      const status = (lead.status ?? '').trim().toUpperCase();
-
-      if (filter === 'ACTIVE') {
-        return this.activeStatuses.includes(status);
-      }
+      const status = (lead.status ?? '')
+        .trim()
+        .toUpperCase();
 
       return status === filter;
     }).length;
   }
 
   // VIEW LEAD PROFILE
-openLead(id: number): void {
+  openLead(id: number): void {
 
-  const leadIds = this.filteredLeads.map(lead => lead.id);
-
-  this.router.navigate(
-    ['/my-leads', id],
-    {
-      state: {
-        leadIds: leadIds
+    this.router.navigate(
+      ['/my-leads', id],
+      {
+        state: {
+          leadIds: this.filteredLeads.map(lead => lead.id)
+        }
       }
-    }
-  );
-}
-openAddLead(): void {
+    );
+  }
+
+  // ADD NEW LEAD
+  openAddLead(): void {
     this.router.navigate(['/leads/add']);
   }
+
   // EDIT LEAD
   editLead(leadId: number): void {
 
@@ -289,8 +308,8 @@ openAddLead(): void {
   // DISPLAY LEAD NAME
   getLeadName(lead: Lead): string {
 
-    return `${lead.firstName ?? ''} ${lead.lastName ?? ''}`.trim()
-      || 'Unnamed Lead';
+    return `${lead.firstName ?? ''} ${lead.lastName ?? ''}`
+      .trim() || 'Unnamed Lead';
   }
 
   // STATUS LABEL
@@ -301,7 +320,6 @@ openAddLead(): void {
       .toUpperCase()
       .replace(/_/g, ' ') || 'Unknown';
   }
-  
 
   // STATUS CLASS
   getStatusClass(status: string): string {

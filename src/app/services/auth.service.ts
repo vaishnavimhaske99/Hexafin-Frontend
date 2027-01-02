@@ -185,6 +185,29 @@ private readonly apiUrl = 'https://api.hexafin.cloud/api/auth';
   }
 
 
+  // SIGNUP WITH PROFILE PHOTO
+  signupWithPhoto(
+    request: SignupRequest,
+    photo: File
+  ): Observable<SignupResponse> {
+
+    const formData = new FormData();
+
+    formData.append(
+      'user',
+      new Blob([JSON.stringify(request)], {
+        type: 'application/json'
+      })
+    );
+
+    formData.append('photo', photo, photo.name);
+
+    return this.http.post<SignupResponse>(
+      `${this.apiUrl}/signup`,
+      formData
+    );
+  }
+
 // CHECK LOGIN
 isLoggedIn(): boolean {
   const token = this.getToken();

@@ -49,7 +49,31 @@
       </span>
       <span class="nav-label">My Dashboard</span>
     </a>
+<!-- NEW ENQUIRIES -->
+<a
+  routerLink="/my-leads"
+  [queryParams]="{ status: 'NEW' }"
+  routerLinkActive="active"
+  class="nav-item"
+  (click)="closeMenu()">
 
+  <span class="nav-icon">
+    <svg viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+      <circle cx="10" cy="7" r="4"/>
+      <path d="M20 8v6M17 11h6"/>
+    </svg>
+  </span>
+
+  <span class="nav-label">New Calling Data </span>
+
+  <span class="new-enquiry-badge">NEW</span>
+</a>
     <a routerLink="/my-leads" routerLinkActive="active" class="nav-item">
       <span class="nav-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
