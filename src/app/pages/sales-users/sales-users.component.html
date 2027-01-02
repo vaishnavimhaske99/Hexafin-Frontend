@@ -107,11 +107,8 @@
           <tr>
             <th>Sr. No.</th>
             <th>User Details</th>
-            <th>Employee Code</th>
             <th>Email</th>
             <th>Mobile</th>
-            <th>Designation</th>
-            <th>Department</th>
             <th>Role</th>
             <th>Status</th>
             <th class="action-heading">Actions</th>
@@ -123,40 +120,29 @@
 
             <td class="serial-number">{{ i + 1 }}</td>
 
-            <!-- USER DETAILS -->
+            <!-- CLICK USER NAME TO OPEN PROFILE -->
             <td>
-              <button
-                type="button"
-                class="user-name user-profile-link"
-                (click)="openSalesUserDashboard(user.id)">
+             <button
+  type="button"
+  class="user-name user-profile-link"
+  (click)="openSalesUserDashboard(user.id)">
 
-                <span class="user-avatar">
-                  <img
-                    *ngIf="user.profilePhotoUrl"
-                  [src]="getProfilePhotoUrl(user.profilePhotoUrl)"
-                    [alt]="user.firstName + ' profile photo'">
+  <span class="user-avatar">
+    {{ (user.firstName || '?').charAt(0).toUpperCase() }}
+  </span>
 
-                  <ng-container *ngIf="!user.profilePhotoUrl">
-                    {{ (user.firstName || '?').charAt(0).toUpperCase() }}
-                  </ng-container>
-                </span>
+  <span class="user-info">
+    <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+    <small>User ID: #{{ user.id }}</small>
+    <small class="profile-hint">View Profile →</small>
+  </span>
 
-                <span class="user-info">
-                  <strong>{{ user.firstName }} {{ user.lastName }}</strong>
-                  <small>User ID: #{{ user.id }}</small>
-                  <small class="profile-hint">View Profile →</small>
-                </span>
-
-              </button>
+</button>
             </td>
 
-            <td>{{ user.employeeCode || '—' }}</td>
             <td class="email-cell">{{ user.email || '—' }}</td>
             <td>{{ user.mobile || '—' }}</td>
-            <td>{{ user.designation || '—' }}</td>
-            <td>{{ user.department || '—' }}</td>
 
-            <!-- ROLE -->
             <td>
               <span
                 class="role-badge"
@@ -165,7 +151,6 @@
               </span>
             </td>
 
-            <!-- STATUS -->
             <td>
               <span
                 class="status-badge"
@@ -179,6 +164,7 @@
             <td>
               <div class="action-buttons">
 
+                <!-- VIEW PROFILE -->
                 <button
                   type="button"
                   class="action-btn view-btn"
@@ -187,6 +173,7 @@
                   <i class="bi bi-eye-fill"></i>
                 </button>
 
+                <!-- EDIT -->
                 <button
                   type="button"
                   class="action-btn edit-btn"
@@ -195,6 +182,7 @@
                   <i class="bi bi-pencil-square"></i>
                 </button>
 
+                <!-- CHANGE ROLE -->
                 <button
                   type="button"
                   class="action-btn role-btn"
@@ -204,6 +192,7 @@
                   <i class="bi bi-person-gear"></i>
                 </button>
 
+                <!-- ACTIVATE / DEACTIVATE -->
                 <button
                   type="button"
                   class="action-btn"
@@ -217,6 +206,7 @@
                   </i>
                 </button>
 
+                <!-- DELETE -->
                 <button
                   type="button"
                   class="action-btn delete-btn"
@@ -231,7 +221,7 @@
 
           <!-- EMPTY STATE -->
           <tr *ngIf="filteredSalesUsers.length === 0">
-            <td colspan="10" class="empty-state">
+            <td colspan="7" class="empty-state">
               <i class="bi bi-people"></i>
               <strong>No Users Found</strong>
               <p>Try changing your search or status filter.</p>
@@ -243,7 +233,6 @@
   </section>
 </div>
 
-
 <!-- ADD / EDIT USER MODAL -->
 <div
   class="modal-backdrop-custom"
@@ -252,9 +241,7 @@
 
   <div class="user-modal" (click)="$event.stopPropagation()">
 
-    <!-- MODAL HEADER -->
     <div class="modal-header-custom">
-
       <div class="modal-title-icon">
         <i
           class="bi"
@@ -266,7 +253,7 @@
         <h2>{{ isEditMode ? 'Edit User' : 'Add New User' }}</h2>
         <p>
           {{ isEditMode
-            ? 'Update user account and employee information'
+            ? 'Update user account information'
             : 'Create a new user account for your team' }}
         </p>
       </div>
@@ -280,61 +267,8 @@
       </button>
     </div>
 
-
     <div class="modal-body-custom">
 
-      <!-- ================= PROFILE PHOTO ================= -->
-      <div class="form-section-title">
-        <i class="bi bi-camera-fill"></i>
-        Profile Photo
-        <small class="optional-label">Optional</small>
-      </div>
-
-      <div class="profile-photo-upload">
-
-        <div class="profile-photo-preview">
-
-          <img
-            *ngIf="profilePhotoPreview"
-            [src]="profilePhotoPreview"
-            alt="Profile Photo">
-
-          <span *ngIf="!profilePhotoPreview">
-            {{ (userForm.firstName || '?').charAt(0).toUpperCase() }}
-          </span>
-
-        </div>
-
-        <div class="profile-photo-controls">
-
-          <label for="profilePhoto" class="upload-photo-btn">
-            <i class="bi bi-cloud-arrow-up-fill"></i>
-            Choose Photo
-          </label>
-
-          <input
-            type="file"
-            id="profilePhoto"
-            accept="image/png,image/jpeg"
-            (change)="onProfilePhotoSelected($event)"
-            hidden>
-
-          <button
-            type="button"
-            class="remove-photo-btn"
-            *ngIf="profilePhotoPreview"
-            (click)="removeSelectedProfilePhoto()">
-            <i class="bi bi-trash"></i>
-            Remove Photo
-          </button>
-
-          <small>PNG, JPG or JPEG. Maximum size: 2 MB.</small>
-
-        </div>
-      </div>
-
-
-      <!-- ================= PERSONAL INFORMATION ================= -->
       <div class="form-section-title">
         <i class="bi bi-person-vcard"></i>
         Personal Information
@@ -381,91 +315,8 @@
             placeholder="Enter mobile number"
             autocomplete="tel">
         </div>
-
-        <div class="form-group">
-          <label>Alternate Mobile Number</label>
-          <input
-            type="tel"
-            name="alternateMobile"
-            [(ngModel)]="userForm.alternateMobile"
-            placeholder="Enter alternate mobile number">
-        </div>
-
       </div>
 
-
-      <!-- ================= EMPLOYEE INFORMATION ================= -->
-      <div class="form-section-title account-title">
-        <i class="bi bi-briefcase-fill"></i>
-        Employee Information
-      </div>
-
-      <div class="form-grid">
-
-        <div class="form-group">
-          <label>Employee Code</label>
-          <input
-            type="text"
-            name="employeeCode"
-            [(ngModel)]="userForm.employeeCode"
-            placeholder="Enter employee code">
-        </div>
-
-        <div class="form-group">
-          <label>Designation</label>
-          <input
-            type="text"
-            name="designation"
-            [(ngModel)]="userForm.designation"
-            placeholder="e.g. Sales Executive">
-        </div>
-
-        <div class="form-group">
-          <label>Department</label>
-          <input
-            type="text"
-            name="department"
-            [(ngModel)]="userForm.department"
-            placeholder="e.g. Sales">
-        </div>
-
-        <div class="form-group">
-          <label>Joining Date</label>
-          <input
-            type="date"
-            name="joiningDate"
-            [(ngModel)]="userForm.joiningDate">
-        </div>
-
-        <div class="form-group">
-          <label>Employment Type</label>
-          <select
-            name="employmentType"
-            [(ngModel)]="userForm.employmentType">
-
-            <option value="">Select Employment Type</option>
-            <option value="FULL_TIME">Full Time</option>
-            <option value="PART_TIME">Part Time</option>
-            <option value="CONTRACT">Contract</option>
-            <option value="INTERN">Intern</option>
-            <option value="PROBATION">Probation</option>
-
-          </select>
-        </div>
-
-        <div class="form-group full-width">
-          <label>Work Location</label>
-          <input
-            type="text"
-            name="workLocation"
-            [(ngModel)]="userForm.workLocation"
-            placeholder="Enter office / branch location">
-        </div>
-
-      </div>
-
-
-      <!-- ================= ACCOUNT INFORMATION ================= -->
       <div class="form-section-title account-title">
         <i class="bi bi-shield-lock"></i>
         Account Information
@@ -493,22 +344,15 @@
             autocomplete="new-password">
           <small>Password must contain at least 8 characters.</small>
         </div>
-
       </div>
 
-
-      <!-- MODAL ERROR -->
       <div class="modal-error" *ngIf="errorMessage">
         <i class="bi bi-exclamation-circle-fill"></i>
         {{ errorMessage }}
       </div>
-
     </div>
 
-
-    <!-- MODAL FOOTER -->
     <div class="modal-footer-custom">
-
       <button
         type="button"
         class="cancel-btn"
@@ -532,16 +376,12 @@
         </i>
 
         {{ isSaving ? 'Saving...' : (isEditMode ? 'Update User' : 'Create User') }}
-
       </button>
-
     </div>
-
   </div>
 </div>
 
-
-<!-- ================= PERMANENT DELETE MODAL ================= -->
+<!-- PERMANENT DELETE CONFIRMATION MODAL -->
 <div
   class="modal-backdrop-custom delete-backdrop"
   *ngIf="showDeleteModal"
@@ -570,7 +410,6 @@
     </p>
 
     <div class="delete-modal-actions">
-
       <button
         type="button"
         class="cancel-btn"
@@ -590,9 +429,7 @@
         <i *ngIf="!isDeleting" class="bi bi-trash3-fill"></i>
 
         {{ isDeleting ? 'Deleting...' : 'Delete Permanently' }}
-
       </button>
-
     </div>
   </div>
 </div>
